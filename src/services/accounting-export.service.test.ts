@@ -69,6 +69,10 @@ describe('Area 6: India Ecosystem — Accounting Software Export (Tally Prime & 
     },
   ];
 
+  it('rejects a current seller mismatch and impossible invoice dates instead of creating tax ledgers',()=>{
+    expect(()=>accountingExportService.exportSalesToTallyXml({...testOrg,gstin:'37'+testOrg.gstin!.slice(2)},invoices,customers)).toThrow(/jurisdiction/);
+    expect(()=>accountingExportService.exportSalesToTallyXml(testOrg,[{...invoices[0],invoiceDate:'2026-02-30'}],customers)).toThrow(/date/);
+  });
   it('generates valid Tally Prime XML envelope with debit/credit balance', () => {
     const xml = accountingExportService.exportSalesToTallyXml(testOrg, invoices, customers);
 

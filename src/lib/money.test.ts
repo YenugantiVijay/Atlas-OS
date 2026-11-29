@@ -750,3 +750,19 @@ describe('Financial and Money Calculation Engine', () => {
 it('matches decimal half-paise rounding for fractional quantities', () => {
   expect(calculateLineItem(1.005, 1, 0, 0).grossAmount).toBe(1.01);
 });
+
+describe('Audit: financial bounds and precision',()=>{
+ it('rejects finite inputs that overflow integer paise',()=>{
+  expect(()=>calculateLineItem(1e100,1e100,0,18)).toThrow(/precision/);
+  expect(()=>calculateDocumentTotals([{quantity:1,unitPrice:40000000000000,taxRate:40},{quantity:1,unitPrice:40000000000000,taxRate:40}])).toThrow(/precision/);
+  expect(()=>calculateDocumentTotals([{quantity:1,unitPrice:50000000000000,taxRate:0},{quantity:1,unitPrice:50000000000000,taxRate:0}])).toThrow(/precision/);
+ });
+ it('calculates using the same two-decimal unit price that will be saved',()=>{
+  const result=calculateLineItem(3,.005,0,0);expect(result.unitPrice).toBe(.01);expect(result.grossAmount).toBe(.03);
+ });
+ it('preserves exact cumulative document discount shares for large safe values',()=>{
+  const result=calculateDocumentTotals([{quantity:1,unitPrice:40000000000.01,taxRate:5},{quantity:1,unitPrice:40000000000.03,taxRate:18}],12345678901.23);
+  expect(result.items.reduce((sum,item)=>sum+toPaise(item.documentDiscountShare!),0)).toBe(toPaise(result.documentDiscount));
+  expect(toPaise(result.taxableAmount)+toPaise(result.taxAmount)).toBe(toPaise(result.totalAmount));
+ });
+});

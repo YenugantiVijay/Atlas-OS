@@ -4,6 +4,8 @@
  * Generates review-required Tally-oriented XML and BUSY-oriented CSV drafts.
  */
 
+import { isCalendarDate } from '@/lib/dates';
+import { INDIAN_GST_STATES } from '@/lib/gst';
 import { splitGstPaise, UTGST_STATE_CODES } from '@/lib/gst-components';
 import { fromPaise, toPaise } from '@/lib/money';
 import { Organization, Customer, Invoice } from '@/types';
@@ -42,7 +44,7 @@ export const accountingExportService = {
     for (const inv of invoices) {
       if (inv.status === 'CANCELLED' || inv.status === 'DRAFT') continue;
 
-      const customer = customers.find((c) => c.id === inv.customerId);
+      const customer = inv.buyerSnapshot ?? customers.find((c) => c.id === inv.customerId);
       if (!customer) {
         throw new Error(`Invoice ${inv.invoiceNumber} has no matching customer record.`);
       }
@@ -53,6 +55,8 @@ export const accountingExportService = {
       if (inv.taxAmount > 0 && !inv.gstJurisdiction) {
         throw new Error(`Invoice ${inv.invoiceNumber} needs a confirmed place of supply before Tally export.`);
       }
+      const seller={...org,...inv.sellerSnapshot};
+      if(inv.gstJurisdiction&&(!INDIAN_GST_STATES[inv.gstJurisdiction.placeOfSupplyCode]||!INDIAN_GST_STATES[inv.gstJurisdiction.sellerStateCode]||inv.gstJurisdiction.sellerStateCode!==seller.gstin?.slice(0,2)))throw new Error('Invoice seller GSTIN and confirmed jurisdiction do not match.');
       const isInterstate = inv.gstJurisdiction
         ? inv.gstJurisdiction.sellerStateCode !== inv.gstJurisdiction.placeOfSupplyCode
         : false;
@@ -75,7 +79,7 @@ export const accountingExportService = {
       if (netSubtotalPaise < 0 || taxPaise < 0 || totalPaise !== netSubtotalPaise + taxPaise) {
         throw new Error(`Invoice ${inv.invoiceNumber} totals do not reconcile; export was stopped.`);
       }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(inv.invoiceDate) || Number.isNaN(Date.parse(inv.invoiceDate))) {
+      if (!isCalendarDate(inv.invoiceDate)) {
         throw new Error(`Invoice ${inv.invoiceNumber} has an invalid invoice date.`);
       }
       const dateFormatted = inv.invoiceDate.replace(/-/g, ''); // YYYYMMDD for Tally
@@ -199,7 +203,7 @@ export const accountingExportService = {
           .every(Number.isFinite)) {
           throw new Error(`Invoice ${inv.invoiceNumber} contains a non-finite line-item value.`);
         }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(inv.invoiceDate) || Number.isNaN(Date.parse(inv.invoiceDate))) {
+        if (!isCalendarDate(inv.invoiceDate)) {
           throw new Error(`Invoice ${inv.invoiceNumber} has an invalid invoice date.`);
         }
         rows.push([

@@ -28,6 +28,23 @@ export async function runPortalAcceptance({client,withRoleContext,recordTest,org
    await as(null,async()=>assert.rejects(()=>access(org,product,'owner'),{code:'42501'}));
   });
  }
+ await check('AUDIT-SNAPSHOT-01','Issued invoices freeze supplier/buyer identity and reject later mutation',async()=>{
+  const org=await createProductFixture(client,orgAId,'stationery_trade');
+  const customer=(await client.query("INSERT INTO public.customers(organization_id,name,billing_address) VALUES($1,'Original buyer','Original address') RETURNING id",[org])).rows[0].id;
+  const product=(await client.query("INSERT INTO public.products(organization_id,name,sku,category,uom,purchase_cost,selling_price,tax_rate) VALUES($1,'Audit product','AUDIT-SNAPSHOT','Acceptance','Nos',10,100,18) RETURNING id",[org])).rows[0].id;
+  const key=randomUUID();
+  await as(ownerAId,async()=>{
+   await client.query("SELECT public.record_stock_adjustment($1,$2,5,'Audit opening stock',$3)",[org,product,randomUUID()]);
+   const invoice=(await client.query("SELECT public.create_invoice_atomic(p_org_id:=$1,p_customer_id:=$2,p_items:=$3,p_idempotency_key:=$4) result",[org,customer,JSON.stringify([{product_id:product,quantity:1,unit_price:100,tax_rate:18}]),key])).rows[0].result;
+   const before=(await client.query('SELECT seller_snapshot,buyer_snapshot FROM public.invoices WHERE id=$1',[invoice.id])).rows[0];
+   assert.equal(before.buyer_snapshot.name,'Original buyer');assert.equal(before.seller_snapshot.id,org);
+   await client.query("UPDATE public.customers SET name='Edited buyer',billing_address='Edited address' WHERE id=$1",[customer]);
+   await client.query("UPDATE public.organizations SET name='Edited supplier' WHERE id=$1",[org]);
+   const after=(await client.query('SELECT seller_snapshot,buyer_snapshot FROM public.invoices WHERE id=$1',[invoice.id])).rows[0];assert.deepEqual(after,before);
+   try{const write=await client.query("UPDATE public.invoices SET buyer_snapshot='{}' WHERE id=$1 RETURNING id",[invoice.id]);assert.equal(write.rowCount,0,'Authenticated caller must not mutate an issued snapshot');}catch(error){assert.ok(['23514','42501'].includes(error.code));}
+  });
+  await assert.rejects(()=>client.query("UPDATE public.invoices SET seller_snapshot='{}' WHERE organization_id=$1",[org]),{code:'23514'});
+ });
  await check('PORTAL-01','Workspace product is pinned and cannot be changed through owner declarations or raw writes',async()=>{
   await as(ownerAId,async()=>{
    assert.equal((await access(school,'school','school_admin')).allowed,true);

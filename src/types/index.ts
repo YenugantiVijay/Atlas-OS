@@ -247,6 +247,8 @@ export interface Invoice {
   totalAmount: number;
   totalPaid: number;
   totalsVersion?: number;
+  sellerSnapshot?: Partial<Organization>;
+  buyerSnapshot?: Customer;
   gstJurisdiction?: { placeOfSupplyCode: string; sellerStateCode: string };
   notes?: string;
   createdBy?: string;

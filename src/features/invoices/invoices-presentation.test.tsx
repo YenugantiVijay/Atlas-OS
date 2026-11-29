@@ -120,9 +120,9 @@ describe('InvoicesPage — Statutory Tax Invoice Presentation and Compliance', (
     vi.clearAllMocks();
   });
 
-  it('renders verified organization details and interstate Place of Supply from customer GSTIN', async () => {
+  it('renders confirmed invoice jurisdiction independently of current customer registration', async () => {
     setupOrg();
-    vi.mocked(invoicesService.getInvoices).mockResolvedValue([sampleInvoice]);
+    vi.mocked(invoicesService.getInvoices).mockResolvedValue([{...sampleInvoice,gstJurisdiction:{sellerStateCode:'29',placeOfSupplyCode:'27'}}]);
 
     render(
       <MemoryRouter>
@@ -185,7 +185,7 @@ describe('InvoicesPage — Statutory Tax Invoice Presentation and Compliance', (
     expect(screen.queryByText('29ABCDE1234F1Z5')).not.toBeInTheDocument();
   });
 
-  it('handles unregistered customers and resolves place of supply safely from address', async () => {
+  it('does not infer unregistered customer place of supply from an address', async () => {
     const unregisteredCustomerInvoice: Invoice = {
       ...sampleInvoice,
       customer: {
@@ -217,6 +217,7 @@ describe('InvoicesPage — Statutory Tax Invoice Presentation and Compliance', (
     // Recipient is marked Unregistered
     expect(screen.getByText(/GSTIN: Unregistered/i)).toBeInTheDocument();
     // Place of Supply resolved from verified address state
-    expect(screen.getByText('30 - Goa')).toBeInTheDocument();
+    expect(screen.getByText('Not Available (Action Required)')).toBeInTheDocument();
+    expect(screen.queryByText('30 - Goa')).not.toBeInTheDocument();
   });
 });

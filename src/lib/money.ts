@@ -3,6 +3,11 @@
  * Avoids binary floating-point representation bugs by operating on rounded minor units (paise).
  */
 
+function safePaise(value: number): number {
+ if(!Number.isSafeInteger(value))throw new Error('Amount exceeds safe financial precision.');
+ return value;
+}
+
 function decimalParts(value: number): { coefficient: bigint; scale: number } {
   const [mantissa, exponent = '0'] = String(value).split('e');
   const [integer, fraction = ''] = mantissa.split('.');
@@ -14,11 +19,11 @@ function roundDecimalProduct(left: number, right: number, decimalPlaces: number)
   const b = decimalParts(right);
   const coefficient = a.coefficient * b.coefficient;
   const scale = a.scale + b.scale - decimalPlaces;
-  if (scale <= 0) return Number(coefficient * 10n ** BigInt(-scale));
+  if (scale <= 0) return safePaise(Number(coefficient * 10n ** BigInt(-scale)));
   const divisor = 10n ** BigInt(scale);
   const magnitude = coefficient < 0n ? -coefficient : coefficient;
   const rounded = (magnitude + divisor / 2n) / divisor;
-  return Number(coefficient < 0n ? -rounded : rounded);
+  return safePaise(Number(coefficient < 0n ? -rounded : rounded));
 }
 
 export function toPaise(rupees: number): number {
@@ -108,15 +113,16 @@ export function calculateLineItem(
   if (typeof discountPercent !== 'number' || !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) {
     throw new Error('Line discount percentage must be between 0% and 100%');
   }
-  if (taxRate === undefined || taxRate === null || typeof taxRate !== 'number' || !Number.isFinite(taxRate) || taxRate < 0) {
+  if (taxRate === undefined || taxRate === null || typeof taxRate !== 'number' || !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) {
     throw new Error('Tax rate cannot be negative or invalid');
   }
 
-  const grossPaise = roundDecimalProduct(quantity, unitPrice, 2);
+  const normalizedPrice = roundMoney(unitPrice);
+  const grossPaise = roundDecimalProduct(quantity, normalizedPrice, 2);
   const discountPaise = roundDecimalProduct(grossPaise, discountPercent, -2);
   const taxablePaise = grossPaise - discountPaise;
   const taxPaise = roundDecimalProduct(taxablePaise, taxRate, -2);
-  const totalPaise = taxablePaise + taxPaise;
+  const totalPaise = safePaise(taxablePaise + taxPaise);
 
   return {
     quantity,
@@ -180,8 +186,9 @@ export function calculateDocumentTotals(
             it.discountPercent ?? 0,
             parseTaxRate(it.taxRate)
           );
-    grossPaise += toPaise(line.grossAmount);
-    lineDiscountPaise += toPaise(line.discountAmount);
+    if (![line.grossAmount,line.discountAmount,line.taxableAmount,line.taxAmount,line.totalAmount].every(value=>Number.isFinite(value)&&value>=0))throw new Error('Invalid calculated line amounts.');
+    grossPaise = safePaise(grossPaise + toPaise(line.grossAmount));
+    lineDiscountPaise = safePaise(lineDiscountPaise + toPaise(line.discountAmount));
     return line;
   });
 
@@ -205,7 +212,7 @@ export function calculateDocumentTotals(
 
   if (docDiscountPaise === 0) {
     adjustedItems = lineCalcs.map((line) => {
-      taxPaise += toPaise(line.taxAmount);
+      taxPaise = safePaise(taxPaise + toPaise(line.taxAmount));
       return {
         ...line,
         documentDiscountShare: 0,
@@ -228,7 +235,7 @@ export function calculateDocumentTotals(
 
       // Cumulative target discount share for the prefix sum of taxable bases
       const cumSharePaise = rawLineTaxablePaise > 0
-        ? Math.round((docDiscountPaise * cumTaxablePaise) / rawLineTaxablePaise)
+        ? Number((BigInt(docDiscountPaise) * BigInt(cumTaxablePaise) + BigInt(rawLineTaxablePaise) / 2n) / BigInt(rawLineTaxablePaise))
         : 0;
 
       // The marginal discount share apportioned to this specific line item
@@ -238,7 +245,7 @@ export function calculateDocumentTotals(
       const adjTaxablePaise = lineTaxable - lineShare;
       const adjTaxPaise = roundDecimalProduct(adjTaxablePaise, line.taxRate, -2);
       const adjTotalPaise = adjTaxablePaise + adjTaxPaise;
-      taxPaise += adjTaxPaise;
+      taxPaise = safePaise(taxPaise + adjTaxPaise);
 
       return {
         ...line,
@@ -251,7 +258,7 @@ export function calculateDocumentTotals(
     });
   }
 
-  const totalPaise = taxablePaise + taxPaise;
+  const totalPaise = safePaise(taxablePaise + taxPaise);
 
   return {
     grossSubtotal: fromPaise(grossPaise),

@@ -7,6 +7,7 @@
 
 import { Organization, Customer, Invoice } from '@/types';
 import { calculateLineItem, toPaise, fromPaise } from '@/lib/money';
+import { getBusinessDate, isCalendarDate } from '@/lib/dates';
 import { INDIAN_GST_STATES } from '@/lib/gst';
 
 export const E_WAY_BILL_STATUTORY_THRESHOLD = 50000; // ₹50,000 statutory consignment limit under CGST Rule 138
@@ -166,7 +167,8 @@ export interface EWayBillValidationResult {
     docDate: string;
     fromGstin: string;
     toGstin: string;
-    totalValue: number;
+    totalValue: number; // Taxable value, excluding GST
+    totInvValue: number; // Gross invoice value
     cgstValue: number;
     sgstValue: number;
     igstValue: number;
@@ -178,12 +180,9 @@ export interface EWayBillValidationResult {
 }
 
 function formatNicDate(dateStr: string): string {
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return '';
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const year = d.getFullYear();
-  return `${day}/${month}/${year}`;
+  if(!isCalendarDate(dateStr))return '';
+  const [year,month,day]=dateStr.split('-');
+  return day+'/'+month+'/'+year;
 }
 
 export const indiaComplianceService = {
@@ -196,8 +195,14 @@ export const indiaComplianceService = {
     invoice: Invoice,
     placeOfSupplyCode?: string
   ): EInvoiceValidationResult {
+    org={...org,...invoice.sellerSnapshot};
+    customer=invoice.buyerSnapshot??customer;
     const missingFields: string[] = [];
+    if(invoice.organizationId!==org.id||!customer||customer.organizationId!==org.id||invoice.customerId!==customer.id)missingFields.push('Invoice, supplier and recipient must belong to the same workspace.');
+    if(!['ISSUED','PARTIALLY_PAID','PAID'].includes(invoice.status))missingFields.push('An issued invoice is required.');
+    if(!/^[A-Za-z0-9][A-Za-z0-9/\-]{0,15}$/.test(invoice.invoiceNumber))missingFields.push('Invoice number: 1 to 16 letters, digits, slash or hyphen.');
 
+    if(![invoice.subtotal,invoice.discountAmount,invoice.taxAmount,invoice.totalAmount].every(value=>Number.isFinite(value)&&value>=0&&Number.isSafeInteger(Math.round(value*100))))return {eligible:null,fieldsComplete:false,missingFields:['Invoice amounts must be finite and within safe financial precision.']};
     // Seller checks
     if (!org.gstin || !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(org.gstin.trim())) {
       missingFields.push('Seller GSTIN (must be a valid 15-character GSTIN)');
@@ -249,14 +254,16 @@ export const indiaComplianceService = {
     let totalSgst = 0;
     let totalIgst = 0;
     let totalLineDiscountPaise = 0;
+    let cumulativeTaxPaise=0;
+    let allocatedCentralPaise=0;
 
     const itemList: NicItemDetail[] = [];
 
     (invoice.items || []).forEach((item, idx) => {
       const itemNo = idx + 1;
       const hsn = (item.hsnCode || '').trim();
-      if (!/^\d{4,8}$/.test(hsn)) {
-        missingFields.push(`Item ${itemNo} (${item.productName || 'Line'}): provide a 4-to-8 digit HSN code.`);
+      if (!/^\d{4}(?:\d{2}){0,2}$/.test(hsn)) {
+        missingFields.push(`Item ${itemNo} (${item.productName || 'Line'}): provide a 4, 6 or 8 digit HSN code.`);
       }
 
       const priorIssues = missingFields.length;
@@ -271,7 +278,8 @@ export const indiaComplianceService = {
       if (!item.productName) missingFields.push(`Item ${itemNo}: product description is required.`);
 
       if (missingFields.length !== priorIssues) return;
-      const line = calculateLineItem(qty, unitPrice, discount, taxRate);
+      let line;
+      try{line=calculateLineItem(qty, unitPrice, discount, taxRate);}catch{missingFields.push('Item '+itemNo+': amount exceeds supported financial precision.');return;}
       const allocatedShare = item.documentDiscountShare ?? 0;
       const allocatedPaise = toPaise(allocatedShare);
       if (!Number.isFinite(allocatedShare) || allocatedPaise < 0 || allocatedPaise > toPaise(line.taxableAmount)) {
@@ -298,7 +306,10 @@ export const indiaComplianceService = {
         totalIgst = fromPaise(toPaise(totalIgst) + igstPaise);
       } else {
         const totalTaxPaise = lineTaxPaise;
-        const cgstPaise = Math.floor(totalTaxPaise / 2);
+        cumulativeTaxPaise+=totalTaxPaise;
+        const centralTarget=Math.floor(cumulativeTaxPaise/2);
+        const cgstPaise=centralTarget-allocatedCentralPaise;
+        allocatedCentralPaise=centralTarget;
         const sgstPaise = totalTaxPaise - cgstPaise;
         cgstAmt = fromPaise(cgstPaise);
         sgstAmt = fromPaise(sgstPaise);
@@ -315,7 +326,7 @@ export const indiaComplianceService = {
         IsServc: 'N',
         HsnCd: hsn,
         Qty: qty,
-        Unit: item.uom.substring(0, 3).toUpperCase(),
+        Unit: ({Nos:'NOS',Coils:'OTH',Meters:'MTR',Boxes:'BOX',Bundles:'BDL',Sets:'SET',Rolls:'ROL',Bags:'BAG',Kg:'KGS',Litres:'LTR',Packs:'PAC'} as Record<string,string>)[item.uom]??'OTH',
         UnitPrice: unitPrice,
         TotAmt: line.grossAmount,
         Discount: fromPaise(lineDiscountPaise),
@@ -420,7 +431,10 @@ export const indiaComplianceService = {
     invoice: Invoice,
     transportDetails?: { transporterId?: string; vehicleNo?: string; distanceKm?: number }
   ): EWayBillValidationResult {
-    const totalAmount = Number(invoice.totalAmount || 0);
+    org={...org,...invoice.sellerSnapshot};
+    customer=invoice.buyerSnapshot??customer;
+    const totalAmount = Number(invoice.totalAmount);
+    if(!Number.isFinite(totalAmount)||totalAmount<0)return {required:null,thresholdExceeded:false,fieldsComplete:false,missingFields:['Valid non-negative invoice total'],reason:'Invalid invoice total.'};
     const thresholdExceeded = totalAmount > E_WAY_BILL_STATUTORY_THRESHOLD;
 
     if (!thresholdExceeded) {
@@ -434,6 +448,22 @@ export const indiaComplianceService = {
     }
 
     const missingFields: string[] = [];
+    if(invoice.organizationId!==org.id||!customer||customer.organizationId!==org.id||invoice.customerId!==customer.id)missingFields.push('Invoice, supplier and recipient must belong to the same workspace.');
+    if(!['ISSUED','PARTIALLY_PAID','PAID'].includes(invoice.status))missingFields.push('An issued invoice is required.');
+    if(!/^[A-Za-z0-9][A-Za-z0-9/\-]{0,15}$/.test(invoice.invoiceNumber))missingFields.push('Valid invoice number (maximum 16 characters)');
+    if(!isCalendarDate(invoice.invoiceDate))missingFields.push('Valid invoice calendar date');
+    else {
+      const age=(Date.parse(getBusinessDate()+'T00:00:00Z')-Date.parse(invoice.invoiceDate+'T00:00:00Z'))/86400000;
+      if(age<0||age>180)missingFields.push('Document date must be within the last 180 days and cannot be in the future.');
+    }
+    const header=[invoice.subtotal,invoice.discountAmount,invoice.taxAmount,invoice.totalAmount];
+    if(!header.every(value=>Number.isFinite(value)&&value>=0&&Number.isSafeInteger(Math.round(value*100)))||toPaise(invoice.subtotal)-toPaise(invoice.discountAmount)+toPaise(invoice.taxAmount)!==toPaise(totalAmount))missingFields.push('Invoice totals must reconcile before drafting.');
+    if(!invoice.gstJurisdiction)missingFields.push('Confirm the invoice place of supply before drafting.');
+    if(org.gstin&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(org.gstin))missingFields.push('Valid supplier GSTIN');
+    if(customer?.gstin&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(customer.gstin))missingFields.push('Valid recipient GSTIN or unregistered recipient');
+    if(transportDetails?.vehicleNo&&!/^[A-Z0-9]{7,15}$/.test(transportDetails.vehicleNo))missingFields.push('Valid vehicle number');
+    if(transportDetails?.transporterId&&!/^[0-9]{2}[A-Z0-9]{13}$/.test(transportDetails.transporterId))missingFields.push('Valid 15-character transporter ID');
+    if((transportDetails?.distanceKm??0)>4000)missingFields.push('Transport distance cannot exceed 4000 kilometres.');
     if (!org.gstin) missingFields.push('Supplier GSTIN');
     if (!customer?.name) missingFields.push('Recipient Name');
     if (!transportDetails?.vehicleNo && !transportDetails?.transporterId) {
@@ -446,7 +476,7 @@ export const indiaComplianceService = {
     const sellerStateCode = org.gstin?.substring(0, 2) ?? '';
     const jurisdiction = invoice.gstJurisdiction;
     const placeOfSupplyCode = jurisdiction?.placeOfSupplyCode
-      ?? (customer?.gstin || org.gstin || '').substring(0, 2);
+      ?? '';
     if (!Object.prototype.hasOwnProperty.call(INDIAN_GST_STATES, placeOfSupplyCode)) {
       missingFields.push('Valid place of supply');
     }
@@ -455,7 +485,8 @@ export const indiaComplianceService = {
     }
     const isInterstate = sellerStateCode !== placeOfSupplyCode;
 
-    const taxAmount = Number(invoice.taxAmount || 0);
+    const taxAmount = Number(invoice.taxAmount);
+    if(missingFields.length)return {required:null,thresholdExceeded:true,fieldsComplete:false,missingFields,reason:'Review invoice identity, jurisdiction, totals and transport details before drafting.'};
     const totalTaxPaise = toPaise(taxAmount);
     const cgstPaise = isInterstate ? 0 : Math.floor(totalTaxPaise / 2);
     const sgstPaise = isInterstate ? 0 : totalTaxPaise - cgstPaise;
@@ -468,7 +499,8 @@ export const indiaComplianceService = {
       docDate: formatNicDate(invoice.invoiceDate),
       fromGstin: org.gstin || '',
       toGstin: customer?.gstin || 'URP', // Unregistered person
-      totalValue: totalAmount,
+      totalValue: fromPaise(toPaise(invoice.subtotal)-toPaise(invoice.discountAmount)),
+      totInvValue: totalAmount,
       cgstValue: fromPaise(cgstPaise),
       sgstValue: fromPaise(sgstPaise),
       igstValue: isInterstate ? taxAmount : 0,

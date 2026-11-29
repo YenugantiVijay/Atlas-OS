@@ -36,7 +36,8 @@ const measuredTables = [
 ];
 
 async function snapshot(client) {
-  const { rows } = await client.query(measuredTables.map(table =>
+  const allTables=(await client.query("SELECT quote_ident(schemaname)||'.'||quote_ident(tablename) name FROM pg_tables WHERE schemaname IN ('public','atlas_private','atlas_school','auth','storage') ORDER BY 1")).rows.map(row=>row.name);
+  const { rows } = await client.query(allTables.map(table =>
     `SELECT '${table}' AS table_name, count(*)::int AS records,
       md5(string_agg(to_jsonb(t)::text, chr(10) ORDER BY to_jsonb(t)::text)) AS checksum FROM ${table} t`
   ).join(' UNION ALL ') + ' ORDER BY table_name');
@@ -65,7 +66,7 @@ export async function runDisposableRestoreAcceptance({ client, maintenance, sour
   const restoredName = sourceName.replace('atlas_test_', 'atlas_restore_');
   destination.pathname = '/' + restoredName;
   const before = await snapshot(client);
-  for (const table of before) assert(table.records > 0, `Missing fixture data in ${table.table_name}`);
+  for (const table of before.filter(row=>measuredTables.includes(row.table_name))) assert(table.records > 0, `Missing fixture data in ${table.table_name}`);
 
   const folder = await mkdtemp(join(tmpdir(), 'atlas-disposable-restore-'));
   const archive = join(folder, 'acceptance.dump');

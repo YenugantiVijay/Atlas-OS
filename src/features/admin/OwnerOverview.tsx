@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Activity, ArrowUpRight, Bell, Building2, CircleHelp, CreditCard, IndianRupee, ReceiptText, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/lib/money';
@@ -35,12 +35,12 @@ function PurchaseWave({ months }: { months: PurchaseMonth[] }) {
     {total === 0 && <p className="owner-muted">No purchases have been recorded in this period.</p>}
     <svg className="owner-wave" viewBox="0 0 600 174" aria-hidden="true">
       <defs><linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-        <stop stopColor="#9c72f2" stopOpacity=".46" /><stop offset="1" stopColor="#9c72f2" stopOpacity=".03" />
+        <stop stopColor="#38a58e" stopOpacity=".46" /><stop offset="1" stopColor="#38a58e" stopOpacity=".03" />
       </linearGradient></defs>
-      {[35, 77, 118, 158].map(y => <line key={y} x1="20" x2="580" y1={y} y2={y} stroke="#e5dff5" strokeDasharray="4 5" />)}
+      {[35, 77, 118, 158].map(y => <line key={y} x1="20" x2="580" y1={y} y2={y} stroke="#e5ebf0" strokeDasharray="4 5" />)}
       <path d={fill} fill={`url(#${gradient})`} className="owner-wave-fill" />
-      <path d={stroke} pathLength="1" stroke="#7047cd" strokeWidth="3.5" fill="none" strokeLinecap="round" className="owner-wave-line" />
-      {points.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r="4" fill="white" stroke="#7047cd" strokeWidth="2" />)}
+      <path d={stroke} pathLength="1" stroke="#178b7b" strokeWidth="3.5" fill="none" strokeLinecap="round" className="owner-wave-line" />
+      {points.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r="4" fill="white" stroke="#178b7b" strokeWidth="2" />)}
     </svg>
     <ul className="owner-month-list">{months.map(item => <li key={item.month}>
       <span>{monthName(item.month)}</span>
@@ -49,8 +49,8 @@ function PurchaseWave({ months }: { months: PurchaseMonth[] }) {
   </section>;
 }
 
-export function OwnerOverviewScreen({ snapshot, navigate, openAssistant }: {
-  snapshot: OwnerOverview; navigate: (section: OwnerSection) => void; openAssistant: () => void;
+export function OwnerOverviewScreen({ snapshot, navigate, openAssistant, priorities }: {
+  priorities?:ReactNode; snapshot: OwnerOverview; navigate: (section: OwnerSection) => void; openAssistant: () => void;
 }) {
   const lastMonth = snapshot.months.at(-1);
   const signals = getOwnerInsights(snapshot);
@@ -70,6 +70,7 @@ export function OwnerOverviewScreen({ snapshot, navigate, openAssistant }: {
         <ArrowUpRight className="owner-metric-arrow" size={17} aria-hidden="true" />
       </button>)}
     </div>
+    {priorities}
     <div className="owner-overview-grid">
       <PurchaseWave months={snapshot.months} />
       <section className="owner-panel">
