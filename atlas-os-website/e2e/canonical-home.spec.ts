@@ -108,7 +108,7 @@ test('Industries spans the desktop header and supports keyboard dismissal', asyn
   expect(bounds?.x).toBe(header?.x);
   expect(bounds?.width).toBe(header?.width);
   await page.keyboard.press('Tab');
-  await expect(panel.getByRole('link', { name: 'Client walkthrough' })).toBeFocused();
+  await expect(panel.getByRole('link', { name: 'Inventory management', exact:true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(toggle).toBeFocused();

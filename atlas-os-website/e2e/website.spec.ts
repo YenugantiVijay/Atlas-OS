@@ -402,19 +402,15 @@ test('installation centre opens the shared app without forcing an industry', asy
   expect(onlineUrl.searchParams.has('tool')).toBe(false);
 });
 
-test('Industries groups electrical and electronics and lists the other tools individually and Products exposes truthful plan cards', async ({page}) => {
+test('Industries presents one unified industry grid and Products exposes truthful plan cards', async ({page}) => {
   await page.setViewportSize({width:1920,height:1080}); await page.goto('/');
   await page.getByRole('button',{name:'Industries',exact:true}).click();
   const panel=page.locator('#industries-panel'); const cards=panel.locator('.industry-links > li');
   await expect(cards).toHaveCount(11);
-  const electrical=panel.locator('section[aria-labelledby="industry-menu-electrical-electronics"]');
-  await expect(electrical.locator('.industry-links > li')).toHaveCount(2);
-  await expect(electrical.getByRole('link',{name:/Electrical Distributors/})).toBeVisible();
-  await expect(electrical.getByRole('link',{name:/Electronics Wholesalers/})).toBeVisible();
-  const others=panel.locator('section[aria-labelledby="industry-menu-other-tools"]');
-  await expect(others.locator('.industry-links > li')).toHaveCount(9);
-  const otherCards=others.locator('.industry-links > li');
-  const first=await otherCards.nth(0).boundingBox();const fourth=await otherCards.nth(3).boundingBox();const fifth=await otherCards.nth(4).boundingBox();
+  await expect(panel.getByRole('heading',{name:'Electrical & Electronics',exact:true})).toHaveCount(0);
+  await expect(panel.getByRole('heading',{name:'Other industry tools',exact:true})).toHaveCount(0);
+  await expect(panel.getByRole('list',{name:'Industry solutions'})).toHaveCount(1);
+  const first=await cards.nth(0).boundingBox();const fourth=await cards.nth(3).boundingBox();const fifth=await cards.nth(4).boundingBox();
   expect(Math.abs(first!.y-fourth!.y)).toBeLessThan(2);expect(fifth!.y).toBeGreaterThan(first!.y);
   await page.keyboard.press('Escape'); await page.getByRole('button',{name:'Products',exact:true}).click();
   const products=page.locator('#products-panel'); await expect(products.getByRole('link',{name:/Atlas Sprout/})).toBeVisible();

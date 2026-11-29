@@ -2,19 +2,16 @@
 import {GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
 import {INDUSTRY_COLORS} from '../../data/industry-colors';
 import {industryDownloadHref} from '../../data/industry-downloads';
-import {INDUSTRY_GROUPS} from '../../data/industry-groups';
 import {INDUSTRY_NAVIGATION} from '../../data/navigation';
 const icons={school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
 ---
-{INDUSTRY_GROUPS.map(group=><section class="mb-5" aria-labelledby={'industry-menu-'+group.id}>
- <h3 id={'industry-menu-'+group.id} class="mb-3 text-xs font-semibold uppercase tracking-wider text-content-secondary">{group.label}</h3>
- <ul class="industry-links">{INDUSTRY_NAVIGATION.filter(link=>group.tools.some(id=>link.href===`/solutions/${id}/`)).map(({icon,label,href,description},index)=>{
+<ul class="industry-links" aria-label="Industry solutions">{INDUSTRY_NAVIGATION.map(({icon,label,href,description},index)=>{
   const Icon=icons[icon];const key=href.split('/').filter(Boolean).at(-1) as keyof typeof INDUSTRY_COLORS;const {color,tint}=INDUSTRY_COLORS[key];
   return <li class="min-w-0"><a data-industry={key} href={industryDownloadHref(key)} title={description} style={`--icon-accent:${color};--industry-tint:${tint};--motion-delay:${index*110}ms`} class="industry-link">
    <span class="industry-icon"><Icon size={21} aria-hidden="true"/></span><span class="industry-label">{label}</span>
   </a></li>;
  })}</ul>
-</section>)}
+
 <style>
  .industry-links{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
  .industry-link{display:flex;align-items:center;gap:.75rem;min-height:4.25rem;height:100%;padding:.8rem 1rem;border:1px solid transparent;border-radius:.8rem;background:#f7f8fa;color:#172b4d;transition:background-color 200ms ease,border-color 200ms ease}

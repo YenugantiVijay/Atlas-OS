@@ -6,7 +6,7 @@ Atlas is suitable for a guided sales demonstration of the implemented workflows.
 
 Use the public [Client walkthrough & first-day setup](https://atlas-os-8328y.web.app/client-guide/) page. It covers all eleven tools, staff portals, a meeting sequence, online installation, uncertain-save recovery and an opening-day checklist. Use a labelled demo or training workspace; school writes require an initialized cloud workspace, while the school demo entry is a preview.
 
-The [industry directory](https://atlas-os-8328y.web.app/solutions/) and [download centre](https://atlas-os-8328y.web.app/download/) combine only Electrical Distribution and Electronics Wholesale under Electrical & Electronics. The remaining tools are listed individually under Other industry tools. These are presentation groups. Existing product identifiers, entitlements, subscriptions and company-data boundaries are unchanged.
+The [industry directory](https://atlas-os-8328y.web.app/solutions/) and [download centre](https://atlas-os-8328y.web.app/download/) present all eleven tools together under Industry solutions, without separate category headings. These are presentation groups. Existing product identifiers, entitlements, subscriptions and company-data boundaries are unchanged.
 
 ## Explain these limits
 
@@ -20,6 +20,6 @@ The [industry directory](https://atlas-os-8328y.web.app/solutions/) and [downloa
 
 The ERP live JavaScript matches its tested build by SHA-256. Fresh mobile smoke checks passed for stall, distribution and school sign-in pages. The preceding ERP CI runs passed; the full unit suite passed 991 tests with 39 existing skips. The interface release passed 88 browser tests. Earlier database acceptance passed 409 checks and a 41-table restore comparison using synthetic fixtures.
 
-For this website update, Astro checking/build and all existing static website checks passed. Browser checks confirmed 56 normal routes respond, eleven grouped tool links, two electrical/electronics entries, eleven walkthrough workflows, three phone layouts without overflow and zero page errors. Desktop categories and phone guide screenshots were visually inspected. These results do not replace reconciliation with real client records or certify a bug-free system.
+For this website update, Astro checking/build and all existing static website checks passed. Browser checks confirmed 56 normal routes respond, eleven grouped tool links, one unified industry grid, eleven walkthrough workflows, three phone layouts without overflow and zero page errors. Desktop categories and phone guide screenshots were visually inspected. These results do not replace reconciliation with real client records or certify a bug-free system.
 
 Before a client starts live: create the correct workspace and plan, invite role-scoped accounts, configure business/school details, verify opening records, check one complete sample transaction/receipt/report, confirm support and recovery arrangements, and obtain client sign-off. For eight stalls, verify each location independently. Retain the filled handover workbook and approved reconciliation results.
