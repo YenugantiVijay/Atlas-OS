@@ -414,8 +414,8 @@ test('Industries groups electrical and electronics and lists the other tools ind
   const others=panel.locator('section[aria-labelledby="industry-menu-other-tools"]');
   await expect(others.locator('.industry-links > li')).toHaveCount(9);
   const otherCards=others.locator('.industry-links > li');
-  const first=await otherCards.nth(0).boundingBox();const fifth=await otherCards.nth(4).boundingBox();const sixth=await otherCards.nth(5).boundingBox();
-  expect(Math.abs(first!.y-fifth!.y)).toBeLessThan(2);expect(sixth!.y).toBeGreaterThan(first!.y);
+  const first=await otherCards.nth(0).boundingBox();const fourth=await otherCards.nth(3).boundingBox();const fifth=await otherCards.nth(4).boundingBox();
+  expect(Math.abs(first!.y-fourth!.y)).toBeLessThan(2);expect(fifth!.y).toBeGreaterThan(first!.y);
   await page.keyboard.press('Escape'); await page.getByRole('button',{name:'Products',exact:true}).click();
   const products=page.locator('#products-panel'); await expect(products.getByRole('link',{name:/Atlas Sprout/})).toBeVisible();
   await expect(products.getByRole('link',{name:/Atlas Stride/})).toBeVisible(); await expect(products.getByRole('link',{name:/Atlas Summit/})).toContainText('Planned');

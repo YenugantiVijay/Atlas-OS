@@ -5,21 +5,51 @@ import {industryDownloadHref} from '../../data/industry-downloads';
 import {INDUSTRY_GROUPS} from '../../data/industry-groups';
 import {INDUSTRY_NAVIGATION} from '../../data/navigation';
 const icons={school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
-const links=INDUSTRY_NAVIGATION;
 ---
 {INDUSTRY_GROUPS.map(group=><section class="mb-5" aria-labelledby={'industry-menu-'+group.id}>
- <h3 id={'industry-menu-'+group.id} class="mb-3 text-sm font-semibold">{group.label}</h3>
- <ul class="industry-links">{links.filter(link=>group.tools.some(id=>link.href===`/solutions/${id}/`)).map(({icon,label,href,description})=>{
+ <h3 id={'industry-menu-'+group.id} class="mb-3 text-xs font-semibold uppercase tracking-wider text-content-secondary">{group.label}</h3>
+ <ul class="industry-links">{INDUSTRY_NAVIGATION.filter(link=>group.tools.some(id=>link.href===`/solutions/${id}/`)).map(({icon,label,href,description},index)=>{
   const Icon=icons[icon];const key=href.split('/').filter(Boolean).at(-1) as keyof typeof INDUSTRY_COLORS;const {color,tint}=INDUSTRY_COLORS[key];
-  return <li class="min-w-0"><a href={industryDownloadHref(key)} style={`--icon-accent:${color};--industry-tint:${tint}`} class="atlas-icon-card flex h-full items-start gap-3 rounded-xl border border-border bg-surface-secondary p-3.5 text-content-primary transition-colors hover:border-[var(--icon-accent)] hover:bg-[var(--industry-tint)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
-   <span class="atlas-card-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg"><Icon size={18} aria-hidden="true"/></span>
-   <span class="min-w-0"><span class="block text-sm font-semibold leading-snug">{label}</span><span class="mt-1 hidden text-xs leading-relaxed text-content-secondary lg:block">{description}</span></span>
+  return <li class="min-w-0"><a data-industry={key} href={industryDownloadHref(key)} title={description} style={`--icon-accent:${color};--industry-tint:${tint};--motion-delay:${index*110}ms`} class="industry-link">
+   <span class="industry-icon"><Icon size={21} aria-hidden="true"/></span><span class="industry-label">{label}</span>
   </a></li>;
  })}</ul>
 </section>)}
 <style>
- .industry-links{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+ .industry-links{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
+ .industry-link{display:flex;align-items:center;gap:.75rem;min-height:4.25rem;height:100%;padding:.8rem 1rem;border:1px solid transparent;border-radius:.8rem;background:#f7f8fa;color:#172b4d;transition:background-color 200ms ease,border-color 200ms ease}
+ .industry-link:hover,.industry-link:focus-visible{background:var(--industry-tint);border-color:var(--icon-accent)}
+ .industry-link:focus-visible{outline:2px solid var(--icon-accent);outline-offset:3px}
+ .industry-icon{display:grid;place-items:center;flex-shrink:0;width:1.65rem;height:1.65rem;color:var(--icon-accent)}
+ .industry-label{font-size:.9rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
  @media(min-width:490px){.industry-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(min-width:900px){.industry-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
- @media(min-width:1440px){.industry-links{grid-template-columns:repeat(5,minmax(0,1fr))}}
+ @media(min-width:1440px){.industry-links{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ @media(prefers-reduced-motion:no-preference){
+  .industry-icon :global(svg){animation-duration:3.6s;animation-delay:var(--motion-delay);animation-iteration-count:2;animation-timing-function:ease-in-out;transform-origin:center}
+  .industry-link:is(:hover,:focus-visible) .industry-icon :global(svg){animation-iteration-count:infinite}
+  [data-industry="electrical"] .industry-icon :global(svg){animation-name:industry-bolt}
+  [data-industry="electronics"] .industry-icon :global(svg){animation-name:industry-circuit}
+  [data-industry="hardware"] .industry-icon :global(svg){animation-name:industry-wrench}
+  [data-industry="agricultural-inputs"] .industry-icon :global(svg){animation-name:industry-leaf}
+  [data-industry="ice-cream-distribution"] .industry-icon :global(svg){animation-name:industry-cold}
+  [data-industry="retail-wholesale"] .industry-icon :global(svg){animation-name:industry-basket}
+  [data-industry="small-business"] .industry-icon :global(svg){animation-name:industry-shop}
+  [data-industry="ecommerce"] .industry-icon :global(svg){animation-name:industry-delivery}
+  [data-industry="banner-print-studio"] .industry-icon :global(svg){animation-name:industry-print}
+  [data-industry="ice-cream-stalls"] .industry-icon :global(svg){animation-name:industry-cone}
+  [data-industry="school"] .industry-icon :global(svg){animation-name:industry-school}
+ }
+ @keyframes industry-bolt{0%,30%,55%,100%{opacity:1;transform:scale(1)}40%{opacity:.55;transform:scale(1.12)}48%{opacity:1;transform:scale(.98)}}
+ @keyframes industry-circuit{0%,100%{transform:scale(1)}40%,60%{transform:scale(1.12)}}
+ @keyframes industry-wrench{0%,100%{transform:rotate(0)}40%{transform:rotate(-18deg)}65%{transform:rotate(8deg)}}
+ @keyframes industry-leaf{0%,100%{transform:rotate(0)}35%{transform:rotate(-10deg) translateY(-2px)}70%{transform:rotate(8deg)}}
+ @keyframes industry-cold{0%,100%{transform:rotate(0)}50%{transform:rotate(60deg)}}
+ @keyframes industry-basket{0%,100%{transform:rotate(0)}35%{transform:rotate(-7deg)}65%{transform:rotate(7deg)}}
+ @keyframes industry-shop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+ @keyframes industry-delivery{0%,100%{transform:translateX(0)}40%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+ @keyframes industry-print{0%,100%{transform:translateY(0)}35%{transform:translateY(2px)}55%{transform:translateY(-2px)}}
+ @keyframes industry-cone{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-8deg) translateY(-3px)}}
+ @keyframes industry-school{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-5deg)}}
+ @media(prefers-reduced-motion:reduce){.industry-icon :global(svg){animation:none!important;transform:none!important}}
 </style>

@@ -181,24 +181,33 @@ const faqs = [
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (topics?.dataset.heroTopics && output && !motion.matches) {
     const phrases: string[] = JSON.parse(topics.dataset.heroTopics);
-    const start = performance.now();
-    const interval = 1500;
-    const typingDuration = 560;
+    let index=0, count=phrases[0].length, phase:'hold'|'erase'|'type'='hold';
+    let elapsed=0, previous=performance.now(), frame=0;
     topics.classList.add('is-typing');
-    const type = (now: number) => {
-      const elapsed = Math.max(0, now - start);
-      if (motion.matches || elapsed >= interval * phrases.length) {
-        output.textContent = phrases[0];
-        topics.classList.remove('is-typing');
-        return;
-      }
-      const phrase = phrases[Math.floor(elapsed / interval)];
-      const fraction = Math.min(1, (elapsed % interval) / typingDuration);
-      const text = phrase.slice(0, Math.floor(phrase.length * fraction));
-      if (output.textContent !== text) output.textContent = text;
-      requestAnimationFrame(type);
+    const finish=()=>{
+      cancelAnimationFrame(frame);output.textContent=phrases[0];topics.classList.remove('is-typing');
+      motion.removeEventListener('change',onMotion);document.removeEventListener('visibilitychange',onVisibility);
     };
-    requestAnimationFrame(type);
+    const onMotion=()=>{if(motion.matches)finish();};
+    const onVisibility=()=>{previous=performance.now();};
+    const tick=(now:number)=>{
+      const delta=document.hidden?0:Math.min(64,Math.max(0,now-previous));previous=now;elapsed+=delta;
+      const duration=phase==='hold'?1100:phase==='erase'?24:48;
+      if(elapsed>=duration){
+        elapsed-=duration;
+        if(phase==='hold'){phase='erase';elapsed=0;}
+        else if(phase==='erase'){
+          count=Math.max(0,count-1);output.textContent=phrases[index%phrases.length].slice(0,count);
+          if(count===0){index++;phase='type';elapsed=-180;}
+        }else{
+          const phrase=phrases[index%phrases.length];count=Math.min(phrase.length,count+1);output.textContent=phrase.slice(0,count);
+          if(count===phrase.length){if(index===phrases.length){finish();return;}phase='hold';elapsed=0;}
+        }
+      }
+      frame=requestAnimationFrame(tick);
+    };
+    motion.addEventListener('change',onMotion);document.addEventListener('visibilitychange',onVisibility);
+    frame=requestAnimationFrame(tick);
   }
 </script>
 
@@ -207,7 +216,7 @@ const faqs = [
     padding-block: clamp(3rem, 6vw, 6rem);
     background: radial-gradient(ellipse at 50% 0%, #ebf6f2, transparent 65%), #fff;
   }
-  .hero-intro { max-width: 52rem; margin-inline: auto; text-align: center; }
+  .hero-intro { --hero-copy-size:clamp(1rem,1.5vw,1.15rem); max-width: 52rem; margin-inline: auto; text-align: center; }
   .hero-audience { margin-bottom: 1.15rem; color: #14665d; font-size: .875rem; font-weight: 700; }
   .hero-title {
     font-size: clamp(2.15rem, 4.1vw, 3.55rem);
@@ -225,16 +234,18 @@ const faqs = [
     border-radius: .55rem;
     background: #edf7f4;
     color: #0d7267;
-    font-size: clamp(1rem, 2.1vw, 1.35rem);
-    font-weight: 750;
-    line-height: 1.25;
+    font-size: var(--hero-copy-size);
+    font-weight: 600;
+    line-height: 1.65;
     letter-spacing: -.025em;
   }
   .hero-topics > span { grid-area: 1 / 1; }
   .hero-topic-size { visibility: hidden; padding-inline-end: .45rem; }
   .hero-caret { display: none; width: .095em; height: .78em; margin-inline-start: .16em; background: currentColor; }
-  .is-typing .hero-caret { display: inline-block; }
-  .hero-description { max-width: 58ch; margin: 1rem auto 0; color: #445673; font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.65; }
+  .is-typing .hero-caret { display: inline-block; animation:hero-caret-blink 900ms step-end infinite; }
+  @keyframes hero-caret-blink{50%{opacity:0}}
+  @media(prefers-reduced-motion:reduce){.hero-caret{animation:none!important}}
+  .hero-description { max-width: 58ch; margin: 1rem auto 0; color: #445673; font-size:var(--hero-copy-size); line-height: 1.65; }
   .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.65rem; }
   .home-section { padding-block: clamp(3.5rem, 6.2vw, 6.25rem); }
   .section-intro { margin: 0 auto 2rem; max-width: 48rem; text-align: center; }

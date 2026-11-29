@@ -1,0 +1,16 @@
+---
+import {Boxes,ClipboardList,ShoppingCart,Receipt,CreditCard,CalendarCheck,ShieldCheck,FileSpreadsheet} from 'lucide-react';
+const features=[
+ {label:'Inventory management',href:'/features#inventory',Icon:Boxes},
+ {label:'Quotations',href:'/features',Icon:ClipboardList},
+ {label:'Sales orders',href:'/features',Icon:ShoppingCart},
+ {label:'GST invoicing',href:'/features#invoicing',Icon:Receipt},
+ {label:'Payments & ledger',href:'/features#payments',Icon:CreditCard},
+ {label:'Staff attendance',href:'/client-guide/#portal-guide',Icon:CalendarCheck},
+ {label:'Role-based access',href:'/features#security',Icon:ShieldCheck},
+ {label:'Excel reports',href:'/features#reports',Icon:FileSpreadsheet},
+];
+---
+<ul aria-label="Atlas workflow features" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2">
+ {features.map(({label,href,Icon})=><li><a href={href} class="flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-content-primary transition-colors hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-brand-100 bg-brand-50 text-brand-700"><Icon size={19} aria-hidden="true"/></span><span>{label}</span></a></li>)}
+</ul>
