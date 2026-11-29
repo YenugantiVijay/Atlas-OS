@@ -406,8 +406,10 @@ test('installation centre opens the shared app without forcing an industry', asy
 test('Industries presents one unified industry grid and Products exposes truthful plan cards', async ({page}) => {
   await page.setViewportSize({width:1920,height:1080}); await page.goto('/');
   await page.getByRole('button',{name:'Industries',exact:true}).click();
-  const panel=page.locator('#industries-panel'); const cards=panel.locator('.industry-links > li');
+  const panel=page.locator('#industries-panel'); const cards=panel.locator('.industry-links > li:has(a)');
   await expect(cards).toHaveCount(Object.keys(INDUSTRY_TOOLS).length);
+  const summary=panel.getByRole('listitem',{name:'Industry coverage'});await expect(summary).toBeVisible();await expect(summary).toContainText(String(Object.keys(INDUSTRY_TOOLS).length));
+  const grid=await panel.locator('.industry-links').boundingBox();const last=await cards.last().boundingBox();const coverage=await summary.boundingBox();expect(Math.abs(last!.y-coverage!.y)).toBeLessThan(2);expect(Math.abs(coverage!.x+coverage!.width-grid!.x-grid!.width)).toBeLessThan(2);
   await expect(panel.getByRole('heading',{name:'Electrical & Electronics',exact:true})).toHaveCount(0);
   await expect(panel.getByRole('heading',{name:'Other industry tools',exact:true})).toHaveCount(0);
   await expect(panel.getByRole('list',{name:'Industry solutions'})).toHaveCount(1);

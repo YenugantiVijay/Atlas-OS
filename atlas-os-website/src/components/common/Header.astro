@@ -7,7 +7,7 @@ import IndustryFeatures from './IndustryFeatures.astro';
 import ResourceMenu from './ResourceMenu.astro';
 import ProductMenu from './ProductMenu.astro';
 import { GST_GROUPS, RESOURCE_GROUPS } from '../../data/resource-links';
-import { MAIN_NAVIGATION } from '../../data/navigation';
+import { INDUSTRY_NAVIGATION, MAIN_NAVIGATION } from '../../data/navigation';
 
 interface Props {
   currentPath?: string;
@@ -62,7 +62,7 @@ const onSolutions = currentPath === '/solutions' || currentPath.startsWith('/sol
                         </div>
                         <div class="min-w-0">
                           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <h2 class="text-sm font-semibold text-content-primary">Industry solutions</h2>
+                            <div class="flex items-center gap-2"><h2 class="text-sm font-semibold text-content-primary">Industry solutions</h2><span class="rounded-full bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">{INDUSTRY_NAVIGATION.length} industries</span></div>
                             <a href="/solutions" class="rounded text-sm font-semibold text-brand-700 hover:underline">View all industries</a>
                           </div>
                           <IndustryLinks />
