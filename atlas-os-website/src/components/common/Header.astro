@@ -3,6 +3,7 @@ import BrandLogo from './BrandLogo.astro';
 import Button from './Button.astro';
 import Container from './Container.astro';
 import IndustryLinks from './IndustryLinks.astro';
+import IndustryFeatures from './IndustryFeatures.astro';
 import ResourceMenu from './ResourceMenu.astro';
 import ProductMenu from './ProductMenu.astro';
 import { GST_GROUPS, RESOURCE_GROUPS } from '../../data/resource-links';
@@ -50,15 +51,16 @@ const onSolutions = currentPath === '/solutions' || currentPath.startsWith('/sol
                     </button>
                     <div id={key + '-panel'} data-mega-panel hidden
                       class="mega-panel site-nav-surface absolute inset-x-0 top-full overflow-y-auto overscroll-contain border-y border-border shadow-xl">
-                      {isProducts ? <Container size="wide" class="py-7"><div class="mb-4 flex items-center justify-between"><h2 class="text-sm font-semibold">Atlas OS products & plans</h2><a href="/product" class="text-sm font-semibold text-brand-700">Product overview</a></div><ProductMenu /></Container> : groups ? <Container size="wide" class="py-7"><ResourceMenu groups={groups} /></Container> : <Container size="wide" class="grid gap-7 py-7 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]">
+                      {isProducts ? <Container size="wide" class="py-7"><div class="mb-4 flex items-center justify-between"><h2 class="text-sm font-semibold">Atlas OS products & plans</h2><a href="/product" class="text-sm font-semibold text-brand-700">Product overview</a></div><ProductMenu /></Container> : groups ? <Container size="wide" class="py-7"><ResourceMenu groups={groups} /></Container> : <Container size="wide" class="grid gap-7 py-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                         <div class="border-r border-border pr-5">
-                          <h2 class="mb-3 text-sm font-semibold text-content-primary">Explore Atlas OS</h2>
+                          <h2 class="mb-3 text-sm font-semibold text-content-primary">Features</h2>
                           <div class="grid gap-1 text-sm text-content-secondary">
                             <a href="/client-guide/" class="rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700">Client walkthrough</a>
                             <a href="/features" class="rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700">Feature directory</a>
                             <a href="/receipt-templates" class="rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700">Receipt templates</a>
                             <a href="/request-demo" class="rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700">Request a workflow demo</a>
                           </div>
+                          <IndustryFeatures/>
                         </div>
                         <div class="min-w-0">
                           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">

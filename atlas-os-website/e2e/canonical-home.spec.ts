@@ -579,11 +579,11 @@ test('homepage typing settles and respects reduced motion, and the mobile footer
   const topics = page.locator('[data-hero-topics]');
   const word = page.locator('[data-hero-word]');
   await expect(topics).toHaveClass(/is-typing/);
-  await page.clock.runFor(2200);
+  await page.clock.runFor(3000);
   await expect(word).toHaveText('Create GST invoices');
-  await page.clock.runFor(1500);
+  await page.clock.runFor(2700);
   await expect(word).toHaveText('Track customer payments');
-  await page.clock.runFor(2200);
+  await page.clock.runFor(4000);
   await expect(topics).not.toHaveClass(/is-typing/);
   await expect(word).toHaveText('Check stock availability');
   await page.clock.resume();
@@ -652,4 +652,20 @@ test('portal sign-in directory separates product and role entry links without mo
  await expect(school.getByRole('link',{name:'Employee sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=employee#\/attendance\/my$/);
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+
+test('hero copy shares one font scale and industry icons respect motion preferences',async({page},testInfo)=>{
+ await page.setViewportSize({width:1920,height:1080});await page.goto('/');
+ const sizes=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-description')!).fontSize]);expect(sizes[0]).toBe(sizes[1]);
+ await page.getByRole('button',{name:'Industries',exact:true}).click();const panel=page.locator('#industries-panel');
+ const icons=panel.locator('.industry-icon svg');await expect(icons).toHaveCount(11);
+ const names=await icons.evaluateAll(elements=>elements.map(element=>getComputedStyle(element).animationName));expect(new Set(names).size).toBe(11);expect(names.every(name=>name.includes('industry-'))).toBe(true);
+ await expect(panel.getByRole('list',{name:'Atlas workflow features'}).getByRole('link')).toHaveCount(8);
+ await page.screenshot({path:testInfo.outputPath('industry-menu-desktop.png')});
+ await page.emulateMedia({reducedMotion:'reduce'});expect(await icons.evaluateAll(elements=>elements.every(element=>getComputedStyle(element).animationName==='none'))).toBe(true);
+ await page.keyboard.press('Escape');await expect(page.locator('[data-hero-topics]')).not.toHaveClass(/is-typing/);await expect(page.locator('[data-hero-word]')).toHaveText('Check stock availability');
+ await page.screenshot({path:testInfo.outputPath('hero-desktop.png')});
+ await page.setViewportSize({width:390,height:844});await page.reload();
+ const mobile=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-description')!).fontSize]);expect(mobile[0]).toBe(mobile[1]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:testInfo.outputPath('hero-mobile.png')});
 });
