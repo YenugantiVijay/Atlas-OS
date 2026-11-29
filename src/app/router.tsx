@@ -28,6 +28,7 @@ const ProductsPage = React.lazy(() =>
 const ImportPreviewPage = React.lazy(() =>
   import('@/features/import-preview/ImportPreviewPage').then((m) => ({ default: m.ImportPreviewPage }))
 );
+const RetailTradePage=React.lazy(()=>import('@/features/retail/RetailTradePage'));
 const StockCountPage = React.lazy(() => import('@/features/stock-count/StockCountPage'));
 const InventoryPage = React.lazy(() =>
   import('@/features/inventory/InventoryPage').then((m) => ({ default: m.InventoryPage }))
@@ -198,6 +199,7 @@ export const router = createHashRouter([
         { path: 'team/staff', element: <RequirePermission action="members:manage"><StaffPaySetupPage /></RequirePermission> },
         { path: 'team/advances', element: <RequirePermission action="members:manage"><StaffAdvancesPage /></RequirePermission> },
         { path: 'attendance', element: <StaffAttendancePage /> },
+        {path:'retail-desk',element:<RequirePermission action="data:read"><RetailTradePage/></RequirePermission>},
         { path: 'attendance/my', element: <StaffClockPage /> },
         {
           path: 'audit',

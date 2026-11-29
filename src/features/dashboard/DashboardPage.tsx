@@ -41,7 +41,7 @@ export const DashboardPage: React.FC = () => {
   const primary = tool?.primary ?? { label: 'New Sales Order', path: '/orders?action=create' };
   const dailyTasks = tool?.tasks.filter(task => hasPermission(currentRole, toolTaskPermissions[task.path]));
   const orderList = tool?.id === 'ecommerce' ? '/ecommerce' : '/orders';
-  const primaryPermission = primary.path.startsWith('/quotations') ? 'quotations:create'
+  const primaryPermission = primary.path==='/retail-desk'?'data:read':primary.path.startsWith('/quotations') ? 'quotations:create'
     : primary.path === '/receiving' ? 'inventory:receive' : 'orders:create';
   const primaryAction = check(primaryPermission);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);

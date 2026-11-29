@@ -1,3 +1,4 @@
+import {runRetailAcceptance} from './retail_acceptance.mjs';
 import { runInvoiceReviewAcceptance } from './invoice_review_acceptance.mjs';
 import { runReconciliationAcceptance } from './reconciliation_acceptance.mjs';
 import { runLocationAcceptance } from './location_acceptance.mjs';
@@ -1460,6 +1461,7 @@ async function runAcceptance() {
     });
     await runStaffClockAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, orgBId, ownerAId: userAId, ownerBId: userBId, salesAId: ledgerSalesId });
     await runPortalAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, ownerAId: userAId, salesAId: ledgerSalesId, ownerBId: userBId });
+    await runRetailAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,salesAId:ledgerSalesId,ownerBId:userBId});
     await runInvoiceReviewAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, ownerAId: userAId, salesAId: ledgerSalesId, ownerBId: userBId });
     await runReconciliationAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, ownerAId: userAId, salesAId: ledgerSalesId });
     await runLocationAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, ownerAId: userAId, salesAId: ledgerSalesId, ownerBId: userBId });

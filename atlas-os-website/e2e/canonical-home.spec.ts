@@ -99,7 +99,7 @@ test('Industries spans the desktop header and supports keyboard dismissal', asyn
   await toggle.focus();
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.locator('.industry-links a')).toHaveCount(11);
+  await expect(panel.locator('.industry-links a')).toHaveCount(Object.keys(INDUSTRY_TOOLS).length);
   await expect(panel.getByRole('link', { name: /Retail & Wholesale Counters/ })).toBeVisible();
   await expect(panel.getByRole('link', { name: /Fertilizers & Agri Inputs/ })).toBeVisible();
   await expect(panel.getByRole('link', { name: 'View all industries' })).toBeVisible();
@@ -108,7 +108,7 @@ test('Industries spans the desktop header and supports keyboard dismissal', asyn
   expect(bounds?.x).toBe(header?.x);
   expect(bounds?.width).toBe(header?.width);
   await page.keyboard.press('Tab');
-  await expect(panel.getByRole('link', { name: 'Client walkthrough' })).toBeFocused();
+  await expect(panel.getByRole('link', { name: 'Inventory management', exact:true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(toggle).toBeFocused();
@@ -659,8 +659,8 @@ test('hero copy shares one font scale and industry icons respect motion preferen
  await page.setViewportSize({width:1920,height:1080});await page.goto('/');
  const sizes=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-description')!).fontSize]);expect(sizes[0]).toBe(sizes[1]);
  await page.getByRole('button',{name:'Industries',exact:true}).click();const panel=page.locator('#industries-panel');
- const icons=panel.locator('.industry-icon svg');await expect(icons).toHaveCount(11);
- const names=await icons.evaluateAll(elements=>elements.map(element=>getComputedStyle(element).animationName));expect(new Set(names).size).toBe(11);expect(names.every(name=>name.includes('industry-'))).toBe(true);
+ const icons=panel.locator('.industry-icon svg');await expect(icons).toHaveCount(Object.keys(INDUSTRY_TOOLS).length);
+ const names=await icons.evaluateAll(elements=>elements.map(element=>getComputedStyle(element).animationName));expect(new Set(names).size).toBe(Object.keys(INDUSTRY_TOOLS).length);expect(names.every(name=>name.includes('industry-'))).toBe(true);
  await expect(panel.getByRole('list',{name:'Atlas workflow features'}).getByRole('link')).toHaveCount(8);
  await page.screenshot({path:testInfo.outputPath('industry-menu-desktop.png')});
  await page.emulateMedia({reducedMotion:'reduce'});expect(await icons.evaluateAll(elements=>elements.every(element=>getComputedStyle(element).animationName==='none'))).toBe(true);

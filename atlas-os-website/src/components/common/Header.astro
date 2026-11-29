@@ -7,7 +7,7 @@ import IndustryFeatures from './IndustryFeatures.astro';
 import ResourceMenu from './ResourceMenu.astro';
 import ProductMenu from './ProductMenu.astro';
 import { GST_GROUPS, RESOURCE_GROUPS } from '../../data/resource-links';
-import { MAIN_NAVIGATION } from '../../data/navigation';
+import { INDUSTRY_NAVIGATION, MAIN_NAVIGATION } from '../../data/navigation';
 
 interface Props {
   currentPath?: string;
@@ -53,18 +53,16 @@ const onSolutions = currentPath === '/solutions' || currentPath.startsWith('/sol
                       class="mega-panel site-nav-surface absolute inset-x-0 top-full overflow-y-auto overscroll-contain border-y border-border shadow-xl">
                       {isProducts ? <Container size="wide" class="py-7"><div class="mb-4 flex items-center justify-between"><h2 class="text-sm font-semibold">Atlas OS products & plans</h2><a href="/product" class="text-sm font-semibold text-brand-700">Product overview</a></div><ProductMenu /></Container> : groups ? <Container size="wide" class="py-7"><ResourceMenu groups={groups} /></Container> : <Container size="wide" class="grid gap-7 py-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                         <div class="border-r border-border pr-5">
-                          <h2 class="mb-3 text-sm font-semibold text-content-primary">Features</h2>
-                          <div class="grid gap-1 text-sm text-content-secondary">
-                            <a href="/client-guide/" class="rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700">Client walkthrough</a>
-                            <a href="/features" class="rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700">Feature directory</a>
-                            <a href="/receipt-templates" class="rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700">Receipt templates</a>
-                            <a href="/request-demo" class="rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700">Request a workflow demo</a>
-                          </div>
+                          <h2 class="mb-3 text-sm font-semibold text-content-primary">Everyday tools</h2>
                           <IndustryFeatures/>
+                          <div class="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-sm font-semibold text-brand-700">
+                            <a href="/client-guide/" class="rounded py-1 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600">Client walkthrough</a>
+                            <a href="/features" class="rounded py-1 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600">Feature directory</a>
+                          </div>
                         </div>
                         <div class="min-w-0">
                           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <h2 class="text-sm font-semibold text-content-primary">Industry solutions</h2>
+                            <div class="flex items-center gap-2"><h2 class="text-sm font-semibold text-content-primary">Industry solutions</h2><span class="rounded-full bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">{INDUSTRY_NAVIGATION.length} industries</span></div>
                             <a href="/solutions" class="rounded text-sm font-semibold text-brand-700 hover:underline">View all industries</a>
                           </div>
                           <IndustryLinks />

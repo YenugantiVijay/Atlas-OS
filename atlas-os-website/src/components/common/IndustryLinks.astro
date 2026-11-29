@@ -1,33 +1,34 @@
 ---
-import {GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
+import {Pill,ShoppingCart,GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
 import {INDUSTRY_COLORS} from '../../data/industry-colors';
 import {industryDownloadHref} from '../../data/industry-downloads';
-import {INDUSTRY_GROUPS} from '../../data/industry-groups';
 import {INDUSTRY_NAVIGATION} from '../../data/navigation';
-const icons={school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
+const icons={pharmacy:Pill,grocery:ShoppingCart,school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
+const summaryStyle=[2,3,4].map(columns=>`--summary-span-${columns}:${columns-INDUSTRY_NAVIGATION.length%columns};--summary-display-${columns}:${INDUSTRY_NAVIGATION.length%columns?'flex':'none'}`).join(';');
 ---
-{INDUSTRY_GROUPS.map(group=><section class="mb-5" aria-labelledby={'industry-menu-'+group.id}>
- <h3 id={'industry-menu-'+group.id} class="mb-3 text-xs font-semibold uppercase tracking-wider text-content-secondary">{group.label}</h3>
- <ul class="industry-links">{INDUSTRY_NAVIGATION.filter(link=>group.tools.some(id=>link.href===`/solutions/${id}/`)).map(({icon,label,href,description},index)=>{
+<ul style={summaryStyle} class="industry-links" aria-label="Industry solutions">{INDUSTRY_NAVIGATION.map(({icon,label,href,description},index)=>{
   const Icon=icons[icon];const key=href.split('/').filter(Boolean).at(-1) as keyof typeof INDUSTRY_COLORS;const {color,tint}=INDUSTRY_COLORS[key];
   return <li class="min-w-0"><a data-industry={key} href={industryDownloadHref(key)} title={description} style={`--icon-accent:${color};--industry-tint:${tint};--motion-delay:${index*110}ms`} class="industry-link">
    <span class="industry-icon"><Icon size={21} aria-hidden="true"/></span><span class="industry-label">{label}</span>
   </a></li>;
- })}</ul>
-</section>)}
+ })}<li class="industry-summary" aria-label="Industry coverage"><strong>{INDUSTRY_NAVIGATION.length}</strong><span><span class="block font-semibold">Industry tools</span><span class="block text-sm">Choose the workspace for your business.</span></span></li></ul>
+
 <style>
  .industry-links{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
+ .industry-summary{display:none;align-items:center;gap:1rem;min-height:4.25rem;padding:.8rem 1rem;border-radius:.8rem;background:#edf7f4;color:#115e59}.industry-summary strong{font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
  .industry-link{display:flex;align-items:center;gap:.75rem;min-height:4.25rem;height:100%;padding:.8rem 1rem;border:1px solid transparent;border-radius:.8rem;background:#f7f8fa;color:#172b4d;transition:background-color 200ms ease,border-color 200ms ease}
  .industry-link:hover,.industry-link:focus-visible{background:var(--industry-tint);border-color:var(--icon-accent)}
  .industry-link:focus-visible{outline:2px solid var(--icon-accent);outline-offset:3px}
  .industry-icon{display:grid;place-items:center;flex-shrink:0;width:1.65rem;height:1.65rem;color:var(--icon-accent)}
  .industry-label{font-size:.9rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
- @media(min-width:490px){.industry-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
- @media(min-width:900px){.industry-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
- @media(min-width:1440px){.industry-links{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ @media(min-width:490px){.industry-links{grid-template-columns:repeat(2,minmax(0,1fr))}.industry-summary{display:var(--summary-display-2);grid-column:span var(--summary-span-2)}}
+ @media(min-width:900px){.industry-links{grid-template-columns:repeat(3,minmax(0,1fr))}.industry-summary{display:var(--summary-display-3);grid-column:span var(--summary-span-3)}}
+ @media(min-width:1440px){.industry-links{grid-template-columns:repeat(4,minmax(0,1fr))}.industry-summary{display:var(--summary-display-4);grid-column:span var(--summary-span-4)}}
  @media(prefers-reduced-motion:no-preference){
   .industry-icon :global(svg){animation-duration:3.6s;animation-delay:var(--motion-delay);animation-iteration-count:2;animation-timing-function:ease-in-out;transform-origin:center}
   .industry-link:is(:hover,:focus-visible) .industry-icon :global(svg){animation-iteration-count:infinite}
+  [data-industry="pharmacy"] .industry-icon :global(svg){animation-name:industry-pill}
+  [data-industry="grocery"] .industry-icon :global(svg){animation-name:industry-grocery}
   [data-industry="electrical"] .industry-icon :global(svg){animation-name:industry-bolt}
   [data-industry="electronics"] .industry-icon :global(svg){animation-name:industry-circuit}
   [data-industry="hardware"] .industry-icon :global(svg){animation-name:industry-wrench}
@@ -40,6 +41,8 @@ const icons={school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardwa
   [data-industry="ice-cream-stalls"] .industry-icon :global(svg){animation-name:industry-cone}
   [data-industry="school"] .industry-icon :global(svg){animation-name:industry-school}
  }
+ @keyframes industry-pill{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg) translateY(-2px)}}
+ @keyframes industry-grocery{0%,100%{transform:translateX(0)}40%{transform:translateX(3px) rotate(-4deg)}70%{transform:translateX(-2px)}}
  @keyframes industry-bolt{0%,30%,55%,100%{opacity:1;transform:scale(1)}40%{opacity:.55;transform:scale(1.12)}48%{opacity:1;transform:scale(.98)}}
  @keyframes industry-circuit{0%,100%{transform:scale(1)}40%,60%{transform:scale(1.12)}}
  @keyframes industry-wrench{0%,100%{transform:rotate(0)}40%{transform:rotate(-18deg)}65%{transform:rotate(8deg)}}

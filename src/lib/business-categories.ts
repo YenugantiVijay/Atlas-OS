@@ -3,6 +3,8 @@ import type { BusinessCategory } from '@/types';
 export const DEFAULT_BUSINESS_CATEGORY: BusinessCategory = 'general_retail';
 
 export const BUSINESS_CATEGORIES: Record<BusinessCategory, { label: string; electrical: boolean; products: string[]; unit: 'Nos' | 'Bags' }> = {
+  pharmacy_trade:{label:'Pharmacy — Retail & Distribution',electrical:false,products:['Medicines','Healthcare Products','Medical Consumables'],unit:'Nos'},
+  grocery_trade:{label:'Grocery — Retail & Distribution',electrical:false,products:['Packaged Food','Staples','Household Groceries'],unit:'Nos'},
   school: { label: 'School Management', electrical: false, products: ['School education'], unit: 'Nos' },
   general_retail: { label: 'Small Shop / General Retail', electrical: false, products: ['General Merchandise', 'Packaged Goods', 'Household Supplies', 'Stationery'], unit: 'Nos' },
   general_wholesale: { label: 'General Wholesale & Distribution', electrical: false, products: ['General Merchandise', 'Packaged Goods', 'Consumables'], unit: 'Nos' },
