@@ -63,3 +63,18 @@ test('the electrical workspace fits a phone and closes navigation after a link i
   await expect(page).toHaveURL(/#\/quotations$/);
   await expect(navigation).toBeHidden();
 });
+
+test('new trading workspaces open their real task screens and preserve the product entry',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('atlas_auth_mode_v2','demo'));
+ for(const id of ['stationery','computer-hardware','furniture','fmcg'] as const){
+  const tool=INDUSTRY_TOOLS[id];
+  for(const task of tool.tasks){
+   await page.goto('/?tool='+id+'#/');
+   const workflows=page.getByRole('region',{name:'Daily workflows'});
+   await workflows.getByRole('button',{name:new RegExp('^'+task.label,'i')}).click();
+   await expect(page).toHaveURL(new RegExp('tool='+id+'.*#'+task.path+'$'));
+   await expect(page.getByRole('main')).toBeVisible();
+   await expect(page.getByRole('heading',{name:tool.headline})).toHaveCount(0);
+  }
+ }
+});

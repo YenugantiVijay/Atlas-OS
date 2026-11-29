@@ -423,3 +423,15 @@ test('Industries presents one unified industry grid and Products exposes truthfu
   await expect(products.locator('[aria-label="Atlas product catalogue"] > a')).toHaveCount(8);
   await page.keyboard.press('Escape'); await expect(products).toBeHidden();
 });
+
+test('new industries have solution pages, launch URLs, portal links and matching demo choices',async({page})=>{
+ for(const id of ['stationery','computer-hardware','furniture','fmcg'] as const){
+  const tool=INDUSTRY_TOOLS[id];
+  await page.goto('/solutions/'+id+'/');
+  await expect(page.getByRole('heading',{level:1})).toContainText(tool.name, {ignoreCase:true});
+  await page.goto('/download/'+id+'/');
+  const links=page.locator('a[href*="tool='+id+'"]');expect(await links.count()).toBeGreaterThan(0);
+  await page.goto('/request-demo');
+  await expect(page.locator('select#industry option[value="'+tool.category+'"]')).toHaveCount(1);
+ }
+});

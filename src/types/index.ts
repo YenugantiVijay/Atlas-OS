@@ -369,6 +369,10 @@ export interface ProposedAction {
 }
 
 export type BusinessCategory =
+  | 'stationery_trade'
+  | 'computer_hardware_trade'
+  | 'furniture_trade'
+  | 'fmcg_trade'
   | 'pharmacy_trade'
   | 'grocery_trade'
   | 'school'

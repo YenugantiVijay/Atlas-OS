@@ -1,4 +1,8 @@
 export const INDUSTRY_COLORS = {
+"stationery":{"color":"#6d28d9","tint":"#f5f3ff"},
+"computer-hardware":{"color":"#1d4ed8","tint":"#eff6ff"},
+"furniture":{"color":"#9a3412","tint":"#fff7ed"},
+"fmcg":{"color":"#0f766e","tint":"#f0fdfa"},
   pharmacy:{color:'#0e7490',tint:'#ecfeff'},grocery:{color:'#15803d',tint:'#f0fdf4'},
   school: { color: '#4338ca', tint: '#eef2ff' },
   electrical: { color: '#92400e', tint: '#fffbeb' },

@@ -1,9 +1,9 @@
 ---
-import {Pill,ShoppingCart,GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
+import {NotebookPen,Monitor,Armchair,Package,Pill,ShoppingCart,GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
 import {INDUSTRY_COLORS} from '../../data/industry-colors';
 import {industryDownloadHref} from '../../data/industry-downloads';
 import {INDUSTRY_NAVIGATION} from '../../data/navigation';
-const icons={pharmacy:Pill,grocery:ShoppingCart,school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
+const icons={stationery:NotebookPen,computer:Monitor,furniture:Armchair,fmcg:Package,pharmacy:Pill,grocery:ShoppingCart,school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
 const cardSpan=(index:number,columns:number)=>{const rows=Math.ceil(INDUSTRY_NAVIGATION.length/columns);const shorter=Math.floor(INDUSTRY_NAVIGATION.length/rows);const longer=INDUSTRY_NAVIGATION.length%rows;return 12/(index<(shorter+1)*longer?shorter+1:shorter);};
 ---
 <ul class="industry-links" aria-label="Industry solutions">{INDUSTRY_NAVIGATION.map(({icon,label,href,description},index)=>{
@@ -27,6 +27,10 @@ const cardSpan=(index:number,columns:number)=>{const rows=Math.ceil(INDUSTRY_NAV
  @media(prefers-reduced-motion:no-preference){
   .industry-icon :global(svg){animation-duration:3.6s;animation-delay:var(--motion-delay);animation-iteration-count:2;animation-timing-function:ease-in-out;transform-origin:center}
   .industry-link:is(:hover,:focus-visible) .industry-icon :global(svg){animation-iteration-count:infinite}
+  [data-industry="stationery"] .industry-icon :global(svg){animation-name:industry-stationery}
+  [data-industry="computer-hardware"] .industry-icon :global(svg){animation-name:industry-computer-hardware}
+  [data-industry="furniture"] .industry-icon :global(svg){animation-name:industry-furniture}
+  [data-industry="fmcg"] .industry-icon :global(svg){animation-name:industry-fmcg}
   [data-industry="pharmacy"] .industry-icon :global(svg){animation-name:industry-pill}
   [data-industry="grocery"] .industry-icon :global(svg){animation-name:industry-grocery}
   [data-industry="electrical"] .industry-icon :global(svg){animation-name:industry-bolt}
@@ -41,6 +45,10 @@ const cardSpan=(index:number,columns:number)=>{const rows=Math.ceil(INDUSTRY_NAV
   [data-industry="ice-cream-stalls"] .industry-icon :global(svg){animation-name:industry-cone}
   [data-industry="school"] .industry-icon :global(svg){animation-name:industry-school}
  }
+ @keyframes industry-stationery{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1px) rotate(-3deg)}}
+ @keyframes industry-computer-hardware{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(3deg)}}
+ @keyframes industry-furniture{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-3deg)}}
+ @keyframes industry-fmcg{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(3deg)}}
  @keyframes industry-pill{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg) translateY(-2px)}}
  @keyframes industry-grocery{0%,100%{transform:translateX(0)}40%{transform:translateX(3px) rotate(-4deg)}70%{transform:translateX(-2px)}}
  @keyframes industry-bolt{0%,30%,55%,100%{opacity:1;transform:scale(1)}40%{opacity:.55;transform:scale(1.12)}48%{opacity:1;transform:scale(.98)}}

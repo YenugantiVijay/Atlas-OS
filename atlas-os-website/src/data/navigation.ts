@@ -52,6 +52,10 @@ export const FEATURED_INDUSTRIES = [
 ] as const;
 
 export const INDUSTRY_NAVIGATION = [
+{"icon":"stationery","label":"Stationery Shop","href":"/solutions/stationery/","description":"Keep separate SKUs for stationery sizes and packs, receive supplier stock and track shop or institutional orders."},
+{"icon":"computer","label":"Computer Hardware","href":"/solutions/computer-hardware/","description":"Track computers, components and peripherals by specification-specific SKU, prepare quotations and follow orders through billing."},
+{"icon":"furniture","label":"Furniture","href":"/solutions/furniture/","description":"Create distinct furniture SKUs for models and finishes, prepare quotations, confirm available stock and track invoiced balances."},
+{"icon":"fmcg","label":"FMCG Accounting Software","href":"/solutions/fmcg/","description":"Receive fast-moving consumer goods, track stock by configured selling unit and manage wholesale orders, invoices and credit collections."},
   {icon:'pharmacy',label:'Pharmacy',href:industryHref('pharmacy'),description:'Medicine batches, expiry, retail prescriptions and wholesale supply review.'},
   {icon:'grocery',label:'Grocery',href:industryHref('grocery'),description:'Packaged and loose stock, expiry review and retail or bulk billing.'},
   {icon:'school',label:'School Management',href:industryHref('school'),description:'School administration, attendance and fee records.'},

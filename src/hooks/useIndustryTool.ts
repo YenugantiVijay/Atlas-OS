@@ -6,6 +6,10 @@ import type { BusinessCategory } from '@/types';
 import { productEntry, portalEntry, portalPathAllowed } from '@/lib/portal-entry';
 
 const toolsByCategory: Partial<Record<BusinessCategory, IndustryToolId>> = {
+  'stationery_trade':'stationery',
+  'computer_hardware_trade':'computer-hardware',
+  'furniture_trade':'furniture',
+  'fmcg_trade':'fmcg',
   pharmacy_trade:'pharmacy',grocery_trade:'grocery',
   school: 'school',
   electrical_retail: 'electrical',
