@@ -1,9 +1,9 @@
 ---
-import {GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
+import {Pill,ShoppingCart,GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
 import {INDUSTRY_COLORS} from '../../data/industry-colors';
 import {industryDownloadHref} from '../../data/industry-downloads';
 import {INDUSTRY_NAVIGATION} from '../../data/navigation';
-const icons={school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
+const icons={pharmacy:Pill,grocery:ShoppingCart,school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
 ---
 <ul class="industry-links" aria-label="Industry solutions">{INDUSTRY_NAVIGATION.map(({icon,label,href,description},index)=>{
   const Icon=icons[icon];const key=href.split('/').filter(Boolean).at(-1) as keyof typeof INDUSTRY_COLORS;const {color,tint}=INDUSTRY_COLORS[key];
@@ -25,6 +25,8 @@ const icons={school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardwa
  @media(prefers-reduced-motion:no-preference){
   .industry-icon :global(svg){animation-duration:3.6s;animation-delay:var(--motion-delay);animation-iteration-count:2;animation-timing-function:ease-in-out;transform-origin:center}
   .industry-link:is(:hover,:focus-visible) .industry-icon :global(svg){animation-iteration-count:infinite}
+  [data-industry="pharmacy"] .industry-icon :global(svg){animation-name:industry-pill}
+  [data-industry="grocery"] .industry-icon :global(svg){animation-name:industry-grocery}
   [data-industry="electrical"] .industry-icon :global(svg){animation-name:industry-bolt}
   [data-industry="electronics"] .industry-icon :global(svg){animation-name:industry-circuit}
   [data-industry="hardware"] .industry-icon :global(svg){animation-name:industry-wrench}
@@ -37,6 +39,8 @@ const icons={school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardwa
   [data-industry="ice-cream-stalls"] .industry-icon :global(svg){animation-name:industry-cone}
   [data-industry="school"] .industry-icon :global(svg){animation-name:industry-school}
  }
+ @keyframes industry-pill{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg) translateY(-2px)}}
+ @keyframes industry-grocery{0%,100%{transform:translateX(0)}40%{transform:translateX(3px) rotate(-4deg)}70%{transform:translateX(-2px)}}
  @keyframes industry-bolt{0%,30%,55%,100%{opacity:1;transform:scale(1)}40%{opacity:.55;transform:scale(1.12)}48%{opacity:1;transform:scale(.98)}}
  @keyframes industry-circuit{0%,100%{transform:scale(1)}40%,60%{transform:scale(1.12)}}
  @keyframes industry-wrench{0%,100%{transform:rotate(0)}40%{transform:rotate(-18deg)}65%{transform:rotate(8deg)}}

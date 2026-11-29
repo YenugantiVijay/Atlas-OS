@@ -369,6 +369,8 @@ export interface ProposedAction {
 }
 
 export type BusinessCategory =
+  | 'pharmacy_trade'
+  | 'grocery_trade'
   | 'school'
   | 'electrical_retail'
   | 'electrical_wholesale_distributor'

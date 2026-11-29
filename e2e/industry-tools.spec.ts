@@ -25,7 +25,7 @@ test('each industry link opens its own dashboard and keeps specialised modules i
     await openNavigationGroup(page,'Sales');
     if (id === 'ice-cream-stalls' || id === 'ice-cream-distribution')
       await expect(sidebar.getByRole('link', { name: 'Customers', exact: true })).toHaveCount(id === 'ice-cream-stalls' ? 0 : 1);
-    await expect(sidebar.getByRole('link', { name: 'Counter Shift' })).toHaveCount(id === 'retail-wholesale' ? 1 : 0);
+    await expect(sidebar.getByRole('link', { name: 'Counter Shift' })).toHaveCount(['retail-wholesale','grocery'].includes(id) ? 1 : 0);
     await expect(sidebar.getByRole('link', { name: 'E-commerce Orders' })).toHaveCount(id === 'ecommerce' ? 1 : 0);
   }
   await page.goto('/?tool=ecommerce#/pos');

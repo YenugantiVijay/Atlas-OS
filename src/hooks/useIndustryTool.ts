@@ -6,6 +6,7 @@ import type { BusinessCategory } from '@/types';
 import { productEntry, portalEntry, portalPathAllowed } from '@/lib/portal-entry';
 
 const toolsByCategory: Partial<Record<BusinessCategory, IndustryToolId>> = {
+  pharmacy_trade:'pharmacy',grocery_trade:'grocery',
   school: 'school',
   electrical_retail: 'electrical',
   electrical_wholesale_distributor: 'electrical',
@@ -34,8 +35,10 @@ export function allowsIndustryRoute(tool: IndustryToolId | undefined, path: stri
   if (Object.values(SPECIALTY_TOOL_ROUTES).some(route => path === route)) {
     return isSpecialtyToolId(tool) && SPECIALTY_TOOL_ROUTES[tool] === path;
   }
+  if(path==='/retail-desk')return tool==='pharmacy'||tool==='grocery';
+  if(tool==='pharmacy'&&['/pos','/counter-shift','/orders'].includes(path))return false;
   if (!tool) return true;
-  if (path === '/pos' || path === '/counter-shift') return tool === 'retail-wholesale';
+  if (path === '/pos' || path === '/counter-shift') return tool === 'retail-wholesale'||tool==='grocery';
   if (path === '/stock-count') return !isSpecialtyToolId(tool) || tool === 'ice-cream-distribution';
   if (path === '/ecommerce') return tool === 'ecommerce';
   return true;
@@ -55,6 +58,7 @@ export function showsIndustryNavigation(tool: IndustryToolId | undefined, path: 
 }
 
 export const toolTaskPermissions = {
+  '/retail-desk':'data:read','/stock-count':'data:read',
   '/school': 'data:read',
   '/studio-jobs': 'data:read',
   '/ice-cream-counter': 'data:read',
@@ -73,6 +77,6 @@ export const toolTaskPermissions = {
 } as const satisfies Record<import('@/lib/industry-tools').IndustryTaskPath, Action>;
 
 export function toolQuickOrder(tool: ReturnType<typeof useIndustryTool>) {
-  if (tool && (tool.id === 'ecommerce' || tool.id === 'retail-wholesale' || isSpecialtyToolId(tool.id))) return tool.primary;
+  if (tool && (tool.id === 'ecommerce' || tool.id === 'retail-wholesale'||tool.id==='pharmacy'||tool.id==='grocery' || isSpecialtyToolId(tool.id))) return tool.primary;
   return { label: 'New Sales Order', path: '/orders?action=create' };
 }

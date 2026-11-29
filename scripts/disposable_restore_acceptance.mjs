@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 const measuredTables = [
+  'atlas_private.retail_product_profiles','atlas_private.retail_events','atlas_private.retail_invoice_reviews','atlas_private.retail_return_reviews',
   'atlas_private.ice_invoice_reviews','atlas_private.ice_invoice_review_operations',
   'atlas_private.ice_location_members','atlas_private.ice_location_access_history',
   'atlas_private.industry_cancellations',

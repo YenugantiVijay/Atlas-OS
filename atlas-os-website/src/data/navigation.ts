@@ -52,6 +52,8 @@ export const FEATURED_INDUSTRIES = [
 ] as const;
 
 export const INDUSTRY_NAVIGATION = [
+  {icon:'pharmacy',label:'Pharmacy',href:industryHref('pharmacy'),description:'Medicine batches, expiry, retail prescriptions and wholesale supply review.'},
+  {icon:'grocery',label:'Grocery',href:industryHref('grocery'),description:'Packaged and loose stock, expiry review and retail or bulk billing.'},
   {icon:'school',label:'School Management',href:industryHref('school'),description:'School administration, attendance and fee records.'},
   FEATURED_INDUSTRIES[2], FEATURED_INDUSTRIES[4], FEATURED_INDUSTRIES[3], FEATURED_INDUSTRIES[0],
   { icon: 'agriculture', label: 'Fertilizers & Agri Inputs', href: industryHref('agricultural-inputs'), description: 'Receive stock by bag and review supplier rates and customer balances.' },

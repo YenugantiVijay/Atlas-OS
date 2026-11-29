@@ -1,4 +1,5 @@
 export const INDUSTRY_COLORS = {
+  pharmacy:{color:'#0e7490',tint:'#ecfeff'},grocery:{color:'#15803d',tint:'#f0fdf4'},
   school: { color: '#4338ca', tint: '#eef2ff' },
   electrical: { color: '#92400e', tint: '#fffbeb' },
   electronics: { color: '#1e40af', tint: '#eff6ff' },
