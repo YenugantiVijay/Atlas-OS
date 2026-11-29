@@ -1,0 +1,7 @@
+BEGIN;
+ALTER TABLE atlas_private.workspace_products DROP CONSTRAINT workspace_products_product_check;
+ALTER TABLE atlas_private.workspace_products ADD CONSTRAINT workspace_products_product_check CHECK(product IN ('electrical','electronics','hardware','retail-wholesale','agricultural-inputs','ecommerce','small-business','banner-print-studio','ice-cream-stalls','ice-cream-distribution','school','pharmacy','grocery','stationery','computer-hardware','furniture','fmcg'));
+CREATE OR REPLACE FUNCTION atlas_private.product_for_category(category public.business_category_type) RETURNS text LANGUAGE sql IMMUTABLE SET search_path='' AS $$
+ SELECT CASE category::text WHEN 'electrical_retail' THEN 'electrical' WHEN 'electrical_wholesale_distributor' THEN 'electrical' WHEN 'hardware_electrical' THEN 'hardware' WHEN 'hardware_trade' THEN 'hardware' WHEN 'electronics_trade' THEN 'electronics' WHEN 'general_wholesale' THEN 'retail-wholesale' WHEN 'agricultural_inputs' THEN 'agricultural-inputs' WHEN 'ecommerce' THEN 'ecommerce' WHEN 'general_retail' THEN 'small-business' WHEN 'banner_print_studio' THEN 'banner-print-studio' WHEN 'ice_cream_stalls' THEN 'ice-cream-stalls' WHEN 'ice_cream_distribution' THEN 'ice-cream-distribution' WHEN 'school' THEN 'school' WHEN 'pharmacy_trade' THEN 'pharmacy' WHEN 'grocery_trade' THEN 'grocery' WHEN 'stationery_trade' THEN 'stationery' WHEN 'computer_hardware_trade' THEN 'computer-hardware' WHEN 'furniture_trade' THEN 'furniture' WHEN 'fmcg_trade' THEN 'fmcg' END;
+$$;
+COMMIT;

@@ -12,6 +12,22 @@ export async function runPortalAcceptance({client,withRoleContext,recordTest,org
  const today=(await client.query("SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date::text AS business_day")).rows[0].business_day;
  const year=today.slice(0,4); let classId,studentId,otherStudent;
  await client.query("UPDATE public.memberships SET role='viewer' WHERE organization_id=$1 AND user_id=$2",[school,salesAId]);
+ for(const [product,category] of Object.entries({stationery:'stationery_trade','computer-hardware':'computer_hardware_trade',furniture:'furniture_trade',fmcg:'fmcg_trade'})){
+  await check('TRADE-'+product,'New '+product+' category pins its own product, isolates portals and rejects a category switch',async()=>{
+   const org=await createProductFixture(client,orgAId,category);
+   await as(ownerAId,async()=>{
+    assert.equal((await access(org,product,'owner')).allowed,true);
+    for(const other of ['stationery','computer-hardware','furniture','fmcg','electronics','grocery'].filter(id=>id!==product)){
+     assert.equal((await access(org,other,'owner')).allowed,false);
+     assert.ok(!(await client.query('SELECT organization_id FROM public.atlas_product_workspaces($1)',[other])).rows.some(row=>row.organization_id===org));
+    }
+    assert.ok((await client.query('SELECT organization_id FROM public.atlas_product_workspaces($1)',[product])).rows.some(row=>row.organization_id===org));
+    await assert.rejects(()=>client.query("SELECT public.self_declare_organization_eligibility($1,'general_retail',false,ARRAY['General Merchandise'])",[org]),{code:'22023'});
+   });
+   await as(ownerBId,async()=>assert.rejects(()=>access(org,product,'owner'),{code:'42501'}));
+   await as(null,async()=>assert.rejects(()=>access(org,product,'owner'),{code:'42501'}));
+  });
+ }
  await check('PORTAL-01','Workspace product is pinned and cannot be changed through owner declarations or raw writes',async()=>{
   await as(ownerAId,async()=>{
    assert.equal((await access(school,'school','school_admin')).allowed,true);

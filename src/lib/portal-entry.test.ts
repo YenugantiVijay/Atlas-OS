@@ -2,6 +2,10 @@ import { afterEach,describe,expect,it } from 'vitest';
 import { filterProductWorkspaces,invalidPortalEntry,portalEntry,portalHref,portalPathAllowed,productEntry,sessionScope } from './portal-entry';
 afterEach(()=>window.history.replaceState({},'','/'));
 describe('Product and portal entry boundaries',()=>{
+ it('isolates the four new trading products from each other and from existing products',()=>{
+  const ids=['stationery','computer-hardware','furniture','fmcg','electronics','grocery'];
+  const scopes=ids.map(id=>{window.history.replaceState({},'','/?tool='+id+'&portal=owner');expect(productEntry()).toBe(id);expect(invalidPortalEntry()).toBe(false);return sessionScope();});expect(new Set(scopes).size).toBe(ids.length);
+ });
  it('uses distinct sessions for products and roles',()=>{
   const scopes=['?tool=electrical&portal=owner','?tool=school&portal=school_admin','?tool=school&portal=parent','?tool=electrical&portal=employee'].map(search=>{window.history.replaceState({},'','/'+search);return sessionScope();});expect(new Set(scopes).size).toBe(4);
  });

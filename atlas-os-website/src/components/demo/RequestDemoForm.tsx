@@ -18,6 +18,7 @@ const CONTACT_FIELDS = [
   { id: 'city', label: 'City / region', autoComplete: 'address-level2', maxLength: 120 },
 ] as const;
 const INDUSTRIES = [
+ ['stationery_trade','Stationery Shop'],['computer_hardware_trade','Computer Hardware'],['furniture_trade','Furniture'],['fmcg_trade','FMCG Accounting Software'],
   ['pharmacy','Pharmacy — retail & distribution'],['grocery','Grocery — retail & distribution'],
   ['school', 'School management'],
   ["banner_print_studio", "Banner & Print Studio"],

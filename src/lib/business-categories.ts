@@ -3,6 +3,10 @@ import type { BusinessCategory } from '@/types';
 export const DEFAULT_BUSINESS_CATEGORY: BusinessCategory = 'general_retail';
 
 export const BUSINESS_CATEGORIES: Record<BusinessCategory, { label: string; electrical: boolean; products: string[]; unit: 'Nos' | 'Bags' }> = {
+  'stationery_trade':{"label":"Stationery Shop","electrical":false,"products":["Notebooks","Writing Instruments","Office Supplies"],"unit":"Nos"},
+  'computer_hardware_trade':{"label":"Computer Hardware","electrical":false,"products":["Computers","Components","Peripherals","Networking"],"unit":"Nos"},
+  'furniture_trade':{"label":"Furniture","electrical":false,"products":["Chairs","Tables","Storage Furniture","Home Furniture"],"unit":"Nos"},
+  'fmcg_trade':{"label":"FMCG Accounting Software","electrical":false,"products":["Packaged Food","Beverages","Personal Care","Household Consumables"],"unit":"Nos"},
   pharmacy_trade:{label:'Pharmacy — Retail & Distribution',electrical:false,products:['Medicines','Healthcare Products','Medical Consumables'],unit:'Nos'},
   grocery_trade:{label:'Grocery — Retail & Distribution',electrical:false,products:['Packaged Food','Staples','Household Groceries'],unit:'Nos'},
   school: { label: 'School Management', electrical: false, products: ['School education'], unit: 'Nos' },
