@@ -19,6 +19,7 @@ const expectedRoutes = [
   ...invoiceFormats.map(format => ({
     path: `invoice-formats/${format.id}/index.html`, titleKeyword: `${format.name} Invoice Format`, descKeyword: 'invoice format',
   })),
+  { path: 'client-guide/index.html', titleKeyword: 'Client walkthrough', descKeyword: 'client guide' },
   { path: 'resources/index.html', titleKeyword: 'Resources', descKeyword: 'Atlas Calculators' },
   { path: 'solutions/index.html', titleKeyword: 'Industry Solutions', descKeyword: 'Wholesale' },
   { path: 'download/index.html', titleKeyword: 'Download Atlas OS', descKeyword: 'Distribution' },

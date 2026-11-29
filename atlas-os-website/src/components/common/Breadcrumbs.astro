@@ -13,7 +13,7 @@ const labels: Record<string, string> = {
   '/resources': 'Resources', '/calculators': 'Atlas Calculators', '/download': 'Downloads', '/support': 'Help Center',
   '/about': 'About', '/contact': 'Contact', '/security': 'Security', '/request-demo': 'Request a demo',
   '/gst-documents': 'E-invoice and e-way bill', '/invoice-formats': 'Invoice Formats',
-  '/receipt-templates': 'Receipt templates',
+  '/receipt-templates': 'Receipt templates', '/client-guide': 'Client walkthrough',
 };
 const industry = INDUSTRY_NAVIGATION.find(item => item.href.replace(/\/$/, '') === path);
 const download = Object.entries(INDUSTRY_TOOLS).find(([id]) => industryDownloadHref(id).slice(0, -1) === path);
@@ -28,7 +28,7 @@ else if (tool || path === '/gst-calculator') {
 } else if (invoice) {
   crumbs.push({ label: 'Resources', href: '/resources/' }, { label: 'Invoice Formats', href: '/invoice-formats/' },
     { label: invoice.name, href: path });
-} else if (['/calculators', '/invoice-formats', '/gst-documents'].includes(path)) {
+} else if (['/calculators', '/invoice-formats', '/gst-documents', '/client-guide'].includes(path)) {
   crumbs.push({ label: 'Resources', href: '/resources/' }, { label: labels[path], href: path });
 } else if (path !== '/') crumbs.push({ label: labels[path] ?? 'Page not found', href: path });
 ---

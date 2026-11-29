@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/common/Container.astro';
 import Button from '../components/common/Button.astro';
 import ReleaseCard from '../components/download/ReleaseCard';
+import { INDUSTRY_GROUPS } from '../data/industry-groups';
 import { INDUSTRY_TOOLS, industryDownloadHref, industryLaunch } from '../data/industry-downloads';
 import { OFFICIAL_RELEASES, APP_CONFIG } from '../data/releases';
 
@@ -46,14 +47,14 @@ const windowsRelease = OFFICIAL_RELEASES.find((r) => r.platform === 'Windows') |
   <section class="border-b border-border bg-white py-12">
     <Container size="wide">
       <h2 class="mb-5 font-heading text-2xl font-bold">Industry tools</h2>
-      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {Object.entries(INDUSTRY_TOOLS).map(([id, tool]) => (
+      {INDUSTRY_GROUPS.map(group=><section class="mb-8" aria-labelledby={'download-'+group.id}><h3 id={'download-'+group.id} class="mb-3 text-lg font-semibold">{group.label}</h3><ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {group.tools.map(id=>[id,INDUSTRY_TOOLS[id]] as const).map(([id, tool]) => (
           <li><a href={industryDownloadHref(id)} class="block h-full rounded-xl border border-border p-4 hover:border-brand-500">
             <span class="block font-semibold text-content-primary">{tool.name}</span>
             <span class="mt-1 block text-sm text-content-secondary">{tool.headline}</span>
           </a></li>
         ))}
-      </ul>
+      </ul></section>)}
     </Container>
   </section>
 
