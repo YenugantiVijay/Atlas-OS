@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, Building2, ChartNoAxesCombined, Inbox, LogOut, ReceiptText, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Bot, Building2, ChartNoAxesCombined, Inbox, LogOut, ReceiptText, RefreshCw, ShieldCheck, Layers3, Search, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -10,6 +10,8 @@ import { getBusinessDate } from '@/lib/dates';
 import { supportAreaLabel, ticketStatusLabel, type TicketStatus } from '@/lib/support-reports';
 import { EDITIONS, editionLabel, ownerRequest, type OwnerClient, type OwnerOverview, type OwnerPurchase, type OwnerTicket } from '@/services/owner-console.service';
 import { OwnerOverviewScreen } from './OwnerOverview';
+import { OwnerOperations, OwnerSecurity, OwnerQueue } from './OwnerOperations';
+import { loadOwnerOperations } from '@/services/owner-operations.service';
 import { OwnerAssistant } from './OwnerAssistant';
 import type { OwnerSection } from './owner-insights';
 
@@ -18,6 +20,8 @@ const tabs = [
   { id: 'clients', label: 'Clients', Icon: Building2 },
   { id: 'tickets', label: 'Support inbox', Icon: Inbox },
   { id: 'purchases', label: 'Purchase ledger', Icon: ReceiptText },
+  { id: 'operations', label: 'Industry operations', Icon: Layers3 },
+  { id: 'security', label: 'Security & activity', Icon: ShieldCheck },
 ] as const;
 const PAGE_SIZE = 25;
 const dateLabel = (date: string | null) => date ? new Intl.DateTimeFormat('en-IN', {
@@ -38,6 +42,9 @@ export function OwnerConsole({ account, onSignOut }: { account: string; onSignOu
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [notice, setNotice] = useState('');
+  const [clientSearch,setClientSearch]=useState('');
+  const [globalSearch,setGlobalSearch]=useState('');
+  const operations=useQuery({queryKey:['owner',account,'operations'],queryFn:({signal})=>loadOwnerOperations(signal),refetchInterval:60000});
   const overview = useQuery({
     queryKey: ['owner', account, 'overview'],
     queryFn: ({ signal }) => ownerRequest<OwnerOverview>('overview', {}, signal),
@@ -50,7 +57,7 @@ export function OwnerConsole({ account, onSignOut }: { account: string; onSignOu
     heading.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   }, [tab]);
-  const navigate = (section: OwnerSection) => { setTab(section); setNotice(''); };
+  const navigate = (section: OwnerSection,search='') => { setTab(section); setClientSearch(search); setNotice(''); };
   const current = tabs.find(item => item.id === tab)!;
   const saved = async (message: string) => {
     setDialog(null); setNotice(message);
@@ -59,40 +66,44 @@ export function OwnerConsole({ account, onSignOut }: { account: string; onSignOu
   const refresh = () => void cache.invalidateQueries({ queryKey: ['owner', account] });
   return <div className="owner-shell">
     <aside className="owner-rail">
-      <div className="owner-brand"><img src="/favicon.svg" width={35} height={35} alt="" /><div><strong>Atlas OS</strong><span>Owner console</span></div></div>
-      <nav aria-label="Owner sections">
+      <div className="owner-brand"><img src="/favicon.svg" width={35} height={35} alt="" /><div><strong>Atlas OS</strong><span>Administration</span></div></div>
+      <p className="owner-nav-caption">Workspace management</p><nav aria-label="Owner sections">
         {tabs.map(({ id, label: title, Icon }) => <button type="button" key={id} aria-current={tab === id ? 'page' : undefined}
           onClick={() => navigate(id)}>
           <Icon size={18} aria-hidden="true" /><span>{title}</span>
           {id === 'tickets' && !!overview.data?.open_reports && <small>{overview.data.open_reports}</small>}
         </button>)}
       </nav>
+      <div className="owner-rail-foot"><ShieldCheck size={18}/><strong>Private owner workspace</strong><p>Authenticator protected. Your decisions are recorded.</p></div>
       <button className="owner-signout" type="button" onClick={onSignOut}><LogOut size={17} aria-hidden="true" /> Sign out</button>
     </aside>
     <main className="owner-content">
+      <div className="owner-topbar"><span className="owner-breadcrumb">Atlas OS <span>/</span> Administration <span>/</span> {current.label}</span><span className="owner-live-indicator"><span/>{overview.isFetching?'Updating snapshot':'Owner workspace'} · {new URL(import.meta.env.VITE_SUPABASE_URL||'https://unconfigured.invalid').hostname.split('.')[0]}</span></div>
       <header className="owner-hero">
         <div>
-          <p className="owner-kicker"><ShieldCheck size={15} aria-hidden="true" /> Private access</p>
+          <p className="owner-kicker"><ShieldCheck size={15} aria-hidden="true" /> Atlas OS control center</p>
           <h1 ref={heading} tabIndex={-1}>{current.label}</h1>
-          <p>{tab === 'overview' ? 'Subscriptions, purchases and client issues across Atlas OS.'
+          <p>{tab === 'overview' ? 'Your business network, priorities and daily decisions in one workspace.'
             : tab === 'clients' ? 'Review client activity and manage subscription access.'
             : tab === 'tickets' ? 'Reports submitted through the ERP and website.'
-            : 'Verified subscription payments recorded by your team.'}</p>
+            : tab === 'operations' ? 'Workspace coverage and aggregate activity across every industry tool.' : tab === 'security' ? 'Access controls, verification boundaries and recorded owner decisions.' : 'Verified subscription payments recorded by your team.'}</p>
         </div>
-        <Button variant="outline" onClick={refresh} leftIcon={<RefreshCw size={15} aria-hidden="true" />}>Refresh</Button>
+        <div className="owner-header-actions"><Button variant="outline" onClick={refresh} leftIcon={<RefreshCw size={15} aria-hidden="true" />}>Refresh</Button>{!dialog && <button type="button" className="owner-assistant-launcher"
+      aria-label="Open Atlas Assistant" aria-haspopup="dialog" aria-expanded={assistantOpen} onClick={() => setAssistantOpen(true)}>
+      <Bot size={22} aria-hidden="true" /><span>Atlas Assistant</span>
+    </button>}</div>
       </header>
+      <form className="owner-global-search" role="search" aria-label="Find client workspace" onSubmit={event=>{event.preventDefault();navigate('clients',globalSearch.trim());}}><Search size={19} aria-hidden="true"/><input aria-label="Search client workspaces" placeholder="Find a client workspace…" value={globalSearch} maxLength={120} onChange={event=>setGlobalSearch(event.target.value)}/><button type="submit">Find workspace <ArrowRight size={16}/></button></form>
       {notice && <p className="owner-notice" role="status">{notice}</p>}
       {tab === 'overview' && (overview.isPending ? <p role="status">Loading overview…</p>
         : overview.isError ? <p role="alert" className="owner-error">{overview.error.message}</p>
-        : <OwnerOverviewScreen snapshot={overview.data} navigate={navigate} openAssistant={() => setAssistantOpen(true)} />)}
-      {tab === 'clients' && <Clients account={account} open={setDialog} />}
+        : <OwnerOverviewScreen snapshot={overview.data} navigate={navigate} openAssistant={() => setAssistantOpen(true)} priorities={operations.data&&!operations.isError?<><div className="owner-lifecycle-strip"><div><span>Declarations to review</span><strong>{operations.data.pending_declarations}</strong></div><div><span>Active trials</span><strong>{operations.data.trial_workspaces}</strong></div><div><span>Active members</span><strong>{operations.data.active_members}</strong></div><button type="button" onClick={()=>navigate('operations')}>Explore industry operations <ArrowRight size={17}/></button></div><OwnerQueue data={operations.data} navigate={navigate}/></>:null} />)}
+      {(tab==='operations'||tab==='security')&&(operations.isPending?<p role="status">Loading operational snapshot…</p>:operations.isError?<p role="alert" className="owner-error">{operations.error.message}</p>:tab==='operations'?<OwnerOperations data={operations.data}/>:<OwnerSecurity data={operations.data}/>)}
+      {tab==='overview'&&operations.isError&&<p role="alert" className="owner-error">{operations.error.message}</p>}
+      {tab === 'clients' && <Clients key={clientSearch} initialSearch={clientSearch} account={account} open={setDialog} />}
       {tab === 'tickets' && <Tickets account={account} open={ticket => setDialog({ kind: 'ticket', ticket })} />}
       {tab === 'purchases' && <Purchases account={account} />}
     </main>
-    {!dialog && <button type="button" className="owner-assistant-launcher"
-      aria-label="Open Atlas Assistant" aria-haspopup="dialog" aria-expanded={assistantOpen} onClick={() => setAssistantOpen(true)}>
-      <Bot size={22} aria-hidden="true" /><span>Atlas Assistant</span>
-    </button>}
     <OwnerAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)} snapshot={overview.isError ? undefined : overview.data}
       overviewError={overview.isError} navigate={navigate} />
     {dialog && (dialog.kind === 'ticket'
@@ -109,9 +120,9 @@ function PageControl({ page, change, more }: { page: number; change: (page: numb
   </div>;
 }
 
-function Clients({ account, open }: { account: string; open: (dialog: Dialog) => void }) {
-  const [draft, setDraft] = useState('');
-  const [search, setSearch] = useState('');
+function Clients({ account, open, initialSearch='' }: { account: string; initialSearch?:string; open: (dialog: Dialog) => void }) {
+  const [draft, setDraft] = useState(initialSearch);
+  const [search, setSearch] = useState(initialSearch);
   const [page, setPage] = useState(0);
   const query = useQuery({
     queryKey: ['owner', account, 'clients', search, page],

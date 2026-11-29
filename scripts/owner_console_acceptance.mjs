@@ -40,6 +40,23 @@ export async function runOwnerConsoleAcceptance({ client, withRoleContext, recor
     assert.equal((await asOwner(() => request('overview'))).months.length, 6);
   });
 
+  await check('OWNER-OPS-01','Operational dashboard requires an owner seat and AAL2; aggregate output excludes private contact and AI input',async()=>{
+    const operations=()=>client.query('SELECT public.owner_operations() data');
+    await assert.rejects(asUser(owner,operations,{aal:'aal1'}),{code:'42501'});
+    await assert.rejects(withMfa(staff,operations),{code:'42501'});
+    await assert.rejects(asUser(null,operations,{role:'anon'}),{code:'42501'});
+    const data=(await asOwner(operations)).rows[0].data;
+    assert.equal(data.owner_seats,1);assert.equal(data.tables_without_rls,0);assert.ok(data.queue.length<=12);assert.ok(data.events.length<=30);assert.ok(Array.isArray(data.industries));assert.ok(Number.isInteger(data.active_members));
+    assert.ok(!JSON.stringify(data).includes('@example.test'));assert.ok(!JSON.stringify(data).includes('BCTPK4567L'));assert.ok(data.events.every(event=>event.action!=='ai_input'));
+  });
+  await check('OWNER-OPS-02','Expired trials remain actionable instead of disappearing from the queue',async()=>{
+    const old=(await client.query('SELECT status,trial_ends_at FROM public.organization_subscriptions WHERE organization_id=$1',[org.id])).rows[0];
+    try{
+      await client.query("UPDATE public.organization_subscriptions SET status='trialing',trial_ends_at=now()-interval '1 day' WHERE organization_id=$1",[org.id]);
+      const data=(await asOwner(()=>client.query('SELECT public.owner_operations() data'))).rows[0].data;
+      assert.ok(data.queue.some(row=>row.id===org.id&&row.reason==='Access expired'));
+    }finally{await client.query('UPDATE public.organization_subscriptions SET status=$2,trial_ends_at=$3 WHERE organization_id=$1',[org.id,old.status,old.trial_ends_at]);}
+  });
   await check('OWNER-05', 'A separate emergency owner seat works with MFA and loses access when revoked', async () => {
     await client.query('INSERT INTO atlas_private.owner_console_accounts(slot,user_id) VALUES(2,$1)', [spare]);
     try {
