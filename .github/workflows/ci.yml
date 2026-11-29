@@ -132,4 +132,3 @@ jobs:
 
       - name: Test private owner console with synthetic API fixtures
         run: npx playwright test --config playwright.owner.config.ts --reporter=list
-
