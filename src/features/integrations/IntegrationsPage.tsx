@@ -274,11 +274,11 @@ export const IntegrationsPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-navy-800">E-Invoice Status</span>
                     <Badge variant={eInvoiceResult?.fieldsComplete ? 'success' : 'warning'} size="sm">
-                      {eInvoiceResult?.fieldsComplete ? 'Fields Complete' : 'More Data Needed'}
+                      {eInvoiceResult?.fieldsComplete ? 'Draft Checks Passed' : 'More Data Needed'}
                     </Badge>
                   </div>
 
-                  <p className="text-xs text-slate-600">{eInvoiceResult?.reason || 'Fields are complete; the payload has not been validated by NIC or filed.'}</p>
+                  <p className="text-xs text-slate-600">{eInvoiceResult?.reason || 'Draft source checks passed. Confirm classification, applicability and all portal fields; this has not been validated by NIC or filed.'}</p>
 
                   <label className="block space-y-1 text-xs text-slate-600">
                     <span>Place of supply on this invoice</span>
@@ -382,7 +382,7 @@ export const IntegrationsPage: React.FC = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => copyToClipboard(JSON.stringify(eWayBillResult.payload, null, 2), 'E-Way Bill JSON')}
+                        onClick={() => copyToClipboard(JSON.stringify(eWayBillResult.payload, null, 2), 'E-Way Bill source worksheet JSON')}
                         leftIcon={<Copy className="w-3.5 h-3.5" />}
                         className="text-xs w-full"
                       >

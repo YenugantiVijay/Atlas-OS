@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Organization, Customer, Invoice } from '@/types';
 import { indiaComplianceService } from './india-compliance.service';
 
 describe('Area 6: India Compliance — GST E-Invoice & E-Way Bill Readiness', () => {
+ beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(new Date('2026-05-01T12:00:00Z'));});
+ afterEach(()=>vi.useRealTimers());
   const testOrg: Organization = {
     id: 'org-test-gst-01',
     name: 'Sri Lakshmi Electricals',
@@ -175,7 +177,7 @@ describe('Area 6: India Compliance — GST E-Invoice & E-Way Bill Readiness', ()
     expect(thresholdRes.thresholdExceeded).toBe(false);
 
     // High value consignment (₹1,18,000 >= ₹50,000 threshold)
-    const highRes = indiaComplianceService.validateEWayBillReadiness(testOrg, b2bCustomer, sampleInvoice, {
+    const highRes = indiaComplianceService.validateEWayBillReadiness(testOrg, b2bCustomer, {...sampleInvoice,gstJurisdiction:{sellerStateCode:'36',placeOfSupplyCode:'36'}}, {
       vehicleNo: 'TS09UB1234',
       distanceKm: 45,
     });
@@ -183,7 +185,8 @@ describe('Area 6: India Compliance — GST E-Invoice & E-Way Bill Readiness', ()
     expect(highRes.thresholdExceeded).toBe(true);
     expect(highRes.fieldsComplete).toBe(true);
     expect(highRes.payload?.vehicleNo).toBe('TS09UB1234');
-    expect(highRes.payload?.totalValue).toBe(118000);
+    expect(highRes.payload?.totalValue).toBe(100000);
+    expect(highRes.payload?.totInvValue).toBe(118000);
     // Intra-state ₹18,000 tax split equally into ₹9,000 CGST and ₹9,000 SGST
     expect(highRes.payload?.cgstValue).toBe(9000);
     expect(highRes.payload?.sgstValue).toBe(9000);
@@ -220,9 +223,11 @@ describe('Area 6: India Compliance — GST E-Invoice & E-Way Bill Readiness', ()
 
   it('splits odd-paise intra-state GST without 1-paisa drift', () => {
     // ₹105.00 taxable @ 5% GST = ₹5.25 total tax (odd paise).
-    // Statutory rule: CGST = ₹2.62, SGST = ₹2.63, CGST + SGST = ₹5.25 exactly.
+    // Deterministic odd-paise allocation policy: CGST = ₹2.62, SGST = ₹2.63, CGST + SGST = ₹5.25 exactly.
     const oddTaxInvoice: Invoice = {
       ...sampleInvoice,
+      gstJurisdiction:{sellerStateCode:'36',placeOfSupplyCode:'36'},
+      subtotal: 54994.75,
       totalAmount: 55000,
       taxAmount: 5.25,
     };
@@ -236,6 +241,29 @@ describe('Area 6: India Compliance — GST E-Invoice & E-Way Bill Readiness', ()
     expect(Number((res.payload!.cgstValue + res.payload!.sgstValue).toFixed(2))).toBe(5.25);
   });
 
+  it('blocks unconfirmed jurisdiction, impossible dates, old documents and unreconciled header totals',()=>{
+    for(const changes of [{gstJurisdiction:undefined},{invoiceDate:'2026-02-30'},{invoiceDate:'2025-01-01'},{invoiceDate:'2026-06-01'},{taxAmount:18000.01},{status:'DRAFT' as const},{invoiceNumber:'TOO-LONG-INVOICE-12345'},{organizationId:'another-org'}]){
+      const result=indiaComplianceService.validateEWayBillReadiness(testOrg,b2bCustomer,{...sampleInvoice,gstJurisdiction:{sellerStateCode:'36',placeOfSupplyCode:'36'},...changes},{vehicleNo:'TS09UB1234',distanceKm:45});
+      expect(result.fieldsComplete).toBe(false);expect(result.payload).toBeUndefined();
+    }
+  });
+  it('uses a calendar date without browser timezone conversion',()=>{
+    const old=process.env.TZ;process.env.TZ='America/Los_Angeles';
+    try{const result=indiaComplianceService.validateEWayBillReadiness(testOrg,b2bCustomer,{...sampleInvoice,gstJurisdiction:{sellerStateCode:'36',placeOfSupplyCode:'36'}},{vehicleNo:'TS09UB1234',distanceKm:45});expect(result.payload?.docDate).toBe('10/04/2026');}finally{process.env.TZ=old;}
+  });
+  it('rejects invalid transport, non-finite amounts and unsafe e-invoice values without crashing',()=>{
+    for(const details of [{vehicleNo:'BAD',distanceKm:2},{transporterId:'BAD',distanceKm:2},{vehicleNo:'TS09UB1234',distanceKm:4001}])expect(indiaComplianceService.validateEWayBillReadiness(testOrg,b2bCustomer,sampleInvoice,details).fieldsComplete).toBe(false);
+    expect(indiaComplianceService.validateEWayBillReadiness(testOrg,b2bCustomer,{...sampleInvoice,totalAmount:NaN}).fieldsComplete).toBe(false);
+    expect(indiaComplianceService.validateEInvoiceReadiness(testOrg,b2bCustomer,{...sampleInvoice,totalAmount:1e100},'36').fieldsComplete).toBe(false);
+  });
+  it('keeps multi-line odd-paise components equal to the document-level ledger allocation',()=>{
+    const item={...sampleInvoice.items![0],quantity:1,unitPrice:.10,discountPercent:0,taxRate:5,lineSubtotal:.10,lineTax:.01,lineTotal:.11};
+    const invoice={...sampleInvoice,subtotal:.20,discountAmount:0,taxAmount:.02,totalAmount:.22,items:[item,{...item,id:'second'}]};
+    const customer={...b2bCustomer,billingAddress:'Hyderabad 500001'};
+    const result=indiaComplianceService.validateEInvoiceReadiness(testOrg,customer,invoice,'36');
+    expect(result.fieldsComplete).toBe(true);expect(result.payload?.ValDtls.CgstVal).toBe(.01);expect(result.payload?.ValDtls.SgstVal).toBe(.01);
+    expect(result.payload?.ItemList.reduce((sum,row)=>sum+row.CgstAmt,0)).toBe(.01);
+  });
   it('returns clean sandbox simulation status without calling live external servers', () => {
     const status = indiaComplianceService.getSandboxStatus(testOrg);
     expect(status.mode).toBe('SANDBOX_SIMULATION');

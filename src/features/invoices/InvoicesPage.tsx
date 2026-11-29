@@ -22,7 +22,9 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Pagination } from '@/components/ui/Pagination';
 import { paginateArray } from '@/lib/pagination';
 import { formatCurrency, calculateInvoiceBalance, resolveDocumentPresentation } from '@/lib/money';
-import { resolvePlaceOfSupply } from '@/lib/gst';
+import { INDIAN_GST_STATES } from '@/lib/gst';
+import { splitGstPaise, UTGST_STATE_CODES } from '@/lib/gst-components';
+import { toPaise, fromPaise } from '@/lib/money';
 
 export const InvoicesPage: React.FC = () => {
   const { currentOrg, isMockAuth } = useOrg();
@@ -33,6 +35,7 @@ export const InvoicesPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') || '');
   React.useEffect(() => { setSearchQuery(searchParams.get('search') || ''); }, [searchParams]);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const documentOrg=selectedInvoice?.sellerSnapshot ? {...currentOrg,...selectedInvoice.sellerSnapshot} : currentOrg;
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [totalCount, setTotalCount] = useState(0);
@@ -122,7 +125,7 @@ export const InvoicesPage: React.FC = () => {
             </Badge>
           </div>
           <p className="text-sm text-content-secondary mt-1">
-            Indian GST-compliant tax invoices with commercial snapshots, HSN codes, and balance tracking.
+            Review tax invoices, HSN codes, confirmed GST jurisdiction and customer balances.
           </p>
         </div>
       </div>
@@ -259,18 +262,19 @@ export const InvoicesPage: React.FC = () => {
         >
           <div className="printable-tax-invoice p-4 border border-border rounded-xl bg-surface-card space-y-5 text-xs text-content-primary">
             {/* Actionable Compliance Warning if organization information is missing */}
-            {(!currentOrg?.gstin || !currentOrg?.addressLine1) && (
+            {(!documentOrg?.gstin || !documentOrg?.addressLine1) && (
               <div className="no-print p-3 rounded-lg bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-amber-900">
                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
                 <div className="text-xs">
                   <span className="font-bold block">Tax Compliance Configuration Required:</span>
-                  {!currentOrg?.gstin && ' Organization GSTIN is missing.'}
-                  {!currentOrg?.addressLine1 && ' Organization registered address is missing.'}
+                  {!documentOrg?.gstin && ' Organization GSTIN is missing.'}
+                  {!documentOrg?.addressLine1 && ' Organization registered address is missing.'}
                   {' '}Statutory Indian GST invoices require valid seller tax information. Please update your business profile in Organization Settings.
                 </div>
               </div>
             )}
 
+            {!selectedInvoice.sellerSnapshot&&<p className="text-xs text-amber-800">Historical invoice: supplier and buyer identity were not snapshotted. Current profile details are shown; verify against the original document.</p>}
             {/* Header / Distributor info */}
             <div className="flex justify-between items-start border-b border-border pb-4">
               <div>
@@ -281,11 +285,11 @@ export const InvoicesPage: React.FC = () => {
                   <span className="text-xs text-content-muted font-mono">(Original for Recipient)</span>
                 </div>
                 <h3 className="text-base font-bold text-content-primary mt-2">
-                  {currentOrg?.legalName || currentOrg?.name}
+                  {documentOrg?.legalName || documentOrg?.name}
                 </h3>
                 <div className="text-content-secondary text-xs mt-0.5">
-                  {currentOrg?.addressLine1 ? (
-                    `${currentOrg.addressLine1}${currentOrg.city ? `, ${currentOrg.city}` : ''}${currentOrg.state ? `, ${currentOrg.state}` : ''}${currentOrg.pincode ? ` - ${currentOrg.pincode}` : ''}`
+                  {documentOrg?.addressLine1 ? (
+                    `${documentOrg.addressLine1}${documentOrg.city ? `, ${documentOrg.city}` : ''}${documentOrg.state ? `, ${documentOrg.state}` : ''}${documentOrg.pincode ? ` - ${documentOrg.pincode}` : ''}`
                   ) : (
                     <span className="text-amber-700 italic">Address Not Configured</span>
                   )}
@@ -293,17 +297,17 @@ export const InvoicesPage: React.FC = () => {
                 <div className="text-content-secondary text-xs font-mono mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span>
                     GSTIN:{' '}
-                    {currentOrg?.gstin ? (
-                      <span className="font-semibold text-content-primary">{currentOrg.gstin}</span>
+                    {documentOrg?.gstin ? (
+                      <span className="font-semibold text-content-primary">{documentOrg.gstin}</span>
                     ) : (
                       <span className="text-amber-700 font-semibold bg-amber-100/60 px-1.5 py-0.2 rounded">Not Configured</span>
                     )}
                   </span>
-                  {currentOrg?.state && (
-                    <span>• State: <span className="font-semibold text-content-primary">{currentOrg.state}</span></span>
+                  {documentOrg?.state && (
+                    <span>• State: <span className="font-semibold text-content-primary">{documentOrg.state}</span></span>
                   )}
-                  {currentOrg?.phone && (
-                    <span>• Phone: <span className="font-semibold text-content-primary">{currentOrg.phone}</span></span>
+                  {documentOrg?.phone && (
+                    <span>• Phone: <span className="font-semibold text-content-primary">{documentOrg.phone}</span></span>
                   )}
                 </div>
               </div>
@@ -319,7 +323,8 @@ export const InvoicesPage: React.FC = () => {
                   Payment Due: <span className="font-mono">{selectedInvoice.dueDate}</span>
                 </div>
                 {(() => {
-                  const pos = resolvePlaceOfSupply({ customer: selectedInvoice.customer, currentOrg });
+                  const code=selectedInvoice.gstJurisdiction?.placeOfSupplyCode;
+                  const pos={isVerified:!!code&&!!INDIAN_GST_STATES[code],stateCode:code,placeOfSupply:code?INDIAN_GST_STATES[code]:undefined,warning:'Confirm the actual place of supply in Integrations. A buyer GSTIN alone does not establish place of supply.'};
                   return (
                     <div className="text-content-secondary text-xs mt-1">
                       Place of Supply:{' '}
@@ -431,6 +436,12 @@ export const InvoicesPage: React.FC = () => {
                         <span>{presentation.taxLabel}:</span>
                         <span className="font-mono">{formatCurrency(presentation.taxAmount)}</span>
                       </div>
+                      {selectedInvoice.gstJurisdiction&&(() => {
+                        const jurisdiction=selectedInvoice.gstJurisdiction;
+                        const supply=jurisdiction.sellerStateCode!==jurisdiction.placeOfSupplyCode?'interstate':UTGST_STATE_CODES.has(jurisdiction.sellerStateCode)?'territory':'state';
+                        const parts=splitGstPaise(toPaise(presentation.taxAmount),supply);
+                        return <div className="w-64 text-xs text-content-secondary" aria-label="GST component allocation">{(['cgst','sgst','utgst','igst'] as const).filter(key=>supply==='interstate'?key==='igst':key==='cgst'||key===(supply==='territory'?'utgst':'sgst')).map(key=><div key={key} className="flex justify-between"><span>{key.toUpperCase()}</span><span>{formatCurrency(fromPaise(parts[key]))}</span></div>)}<p className="mt-1">Allocation from recorded GST total and confirmed jurisdiction; review before filing.</p></div>;
+                      })()}
                       <div className="flex justify-between w-64 font-bold text-sm text-content-primary border-t border-border pt-1">
                         <span>{presentation.totalLabel}:</span>
                         <span className="font-mono text-atlas-800">
