@@ -86,7 +86,7 @@ test('Industries opens on desktop hover and stays open while moving to its links
   await page.mouse.move(x, y, { steps: 20 });
   await page.mouse.move(link.x + link.width / 2, y, { steps: 20 });
   await expect(browse).toBeVisible();
-  await page.mouse.move(4, 620);
+  await page.mouse.move(4, 4);
   await expect(panel).toBeHidden();
 });
 
@@ -99,7 +99,7 @@ test('Industries spans the desktop header and supports keyboard dismissal', asyn
   await toggle.focus();
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.locator('.industry-links a')).toHaveCount(10);
+  await expect(panel.locator('.industry-links a')).toHaveCount(11);
   await expect(panel.getByRole('link', { name: /Retail & Wholesale Counters/ })).toBeVisible();
   await expect(panel.getByRole('link', { name: /Fertilizers & Agri Inputs/ })).toBeVisible();
   await expect(panel.getByRole('link', { name: 'View all industries' })).toBeVisible();
@@ -108,7 +108,7 @@ test('Industries spans the desktop header and supports keyboard dismissal', asyn
   expect(bounds?.x).toBe(header?.x);
   expect(bounds?.width).toBe(header?.width);
   await page.keyboard.press('Tab');
-  await expect(panel.getByRole('link', { name: 'Feature directory' })).toBeFocused();
+  await expect(panel.getByRole('link', { name: 'Client walkthrough' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(toggle).toBeFocused();

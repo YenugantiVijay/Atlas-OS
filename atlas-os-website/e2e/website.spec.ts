@@ -402,13 +402,20 @@ test('installation centre opens the shared app without forcing an industry', asy
   expect(onlineUrl.searchParams.has('tool')).toBe(false);
 });
 
-test('Industries shows ten cards in five desktop columns and Products exposes truthful plan cards', async ({page}) => {
+test('Industries groups electrical and electronics and lists the other tools individually and Products exposes truthful plan cards', async ({page}) => {
   await page.setViewportSize({width:1920,height:1080}); await page.goto('/');
   await page.getByRole('button',{name:'Industries',exact:true}).click();
   const panel=page.locator('#industries-panel'); const cards=panel.locator('.industry-links > li');
-  await expect(cards).toHaveCount(10);
-  const first=await cards.nth(0).boundingBox(); const fifth=await cards.nth(4).boundingBox(); const sixth=await cards.nth(5).boundingBox();
-  expect(Math.abs(first!.y-fifth!.y)).toBeLessThan(2); expect(sixth!.y).toBeGreaterThan(first!.y);
+  await expect(cards).toHaveCount(11);
+  const electrical=panel.locator('section[aria-labelledby="industry-menu-electrical-electronics"]');
+  await expect(electrical.locator('.industry-links > li')).toHaveCount(2);
+  await expect(electrical.getByRole('link',{name:/Electrical Distributors/})).toBeVisible();
+  await expect(electrical.getByRole('link',{name:/Electronics Wholesalers/})).toBeVisible();
+  const others=panel.locator('section[aria-labelledby="industry-menu-other-tools"]');
+  await expect(others.locator('.industry-links > li')).toHaveCount(9);
+  const otherCards=others.locator('.industry-links > li');
+  const first=await otherCards.nth(0).boundingBox();const fifth=await otherCards.nth(4).boundingBox();const sixth=await otherCards.nth(5).boundingBox();
+  expect(Math.abs(first!.y-fifth!.y)).toBeLessThan(2);expect(sixth!.y).toBeGreaterThan(first!.y);
   await page.keyboard.press('Escape'); await page.getByRole('button',{name:'Products',exact:true}).click();
   const products=page.locator('#products-panel'); await expect(products.getByRole('link',{name:/Atlas Sprout/})).toBeVisible();
   await expect(products.getByRole('link',{name:/Atlas Stride/})).toBeVisible(); await expect(products.getByRole('link',{name:/Atlas Summit/})).toContainText('Planned');
