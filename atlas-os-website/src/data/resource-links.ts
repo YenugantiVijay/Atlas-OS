@@ -8,6 +8,7 @@ const hsn = link('HSN and SAC guidance', 'https://tutorial.gst.gov.in/userguide/
 
 export const RESOURCE_GROUPS = [
   { label: 'Guides', links: [
+    link('Client walkthrough & first-day setup', '/client-guide/', BookOpen),
     link('Inventory workflows', '/features#inventory', Boxes),
     link('GST invoicing', '/features#invoicing', FileText, '#1d4ed8'),
     link('Industry guides', '/solutions/', BookOpen, '#6d28d9'),

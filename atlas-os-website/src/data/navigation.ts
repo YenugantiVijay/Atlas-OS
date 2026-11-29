@@ -52,6 +52,7 @@ export const FEATURED_INDUSTRIES = [
 ] as const;
 
 export const INDUSTRY_NAVIGATION = [
+  {icon:'school',label:'School Management',href:industryHref('school'),description:'School administration, attendance and fee records.'},
   FEATURED_INDUSTRIES[2], FEATURED_INDUSTRIES[4], FEATURED_INDUSTRIES[3], FEATURED_INDUSTRIES[0],
   { icon: 'agriculture', label: 'Fertilizers & Agri Inputs', href: industryHref('agricultural-inputs'), description: 'Receive stock by bag and review supplier rates and customer balances.' },
   { ...FEATURED_INDUSTRIES[5], label: 'E-commerce' }, { ...FEATURED_INDUSTRIES[1], label: 'Small Shops' },
