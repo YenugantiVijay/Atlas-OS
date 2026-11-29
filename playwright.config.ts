@@ -6,6 +6,7 @@ const e2eBaseURL = `http://127.0.0.1:${e2ePort}`;
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: '**/admin-dashboard.spec.ts',
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
@@ -34,3 +35,4 @@ export default defineConfig({
     timeout: 60_000,
   },
 });
+

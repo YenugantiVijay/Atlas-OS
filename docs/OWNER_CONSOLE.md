@@ -22,3 +22,5 @@ The preview launcher currently loads the staging database configured in `.env.lo
 ## Validation
 
 The new desktop/mobile browser cases use explicitly synthetic fixtures and intercept all owner RPCs. They do not grant a demo account access to the real owner console. Tests cover navigation, client search, all industry cards, phone overflow, owner denial and API failure. Unit checks cover malformed snapshots and honest empty states. Real PostgreSQL contracts cover owner-seat/MFA/anonymous denial, bounded private output and expired-trial visibility. Synthetic preview screenshots contain fixture figures; those figures are not client records.
+
+Run the isolated owner browser suite with `npx playwright test --config playwright.owner.config.ts`. Its synthetic Supabase settings do not depend on a developer's .env.local; the normal ERP suite retains its separate configuration.
