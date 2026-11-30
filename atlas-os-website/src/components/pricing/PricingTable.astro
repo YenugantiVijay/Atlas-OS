@@ -1,26 +1,45 @@
 ---
-import { PRICING_TIERS } from '../../data/pricing';
+import { PRICING_TIERS, PLAN_COMPARISON } from '../../data/pricing';
 import Button from '../common/Button.astro';
+const money=(amount:number)=>'₹'+amount.toLocaleString('en-IN');
 ---
-<div class="space-y-5">
-  <p class="text-center text-sm text-content-secondary">Proposed quotations in INR, excluding applicable taxes. Annual quotations equal ten monthly payments. Confirm scope, availability and terms before activation; there is no online checkout.</p>
-  <div data-reveal-group class="grid gap-4 md:grid-cols-3">
-    {PRICING_TIERS.map((tier) => (
-      <article id={tier.id} class:list={['flex min-w-0 flex-col rounded-2xl border bg-white p-5 shadow-sm sm:p-6', tier.isFeatured ? 'border-brand-500 ring-1 ring-brand-500' : 'border-border']}>
-        {tier.id === 'enterprise-network' && <span class="mb-2 self-start rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">Planned</span>}
-        <h2 class="text-xl font-bold text-content-primary">{tier.name}</h2>
-        <p class="mt-1.5 text-sm leading-relaxed text-content-secondary">{tier.description}</p>
-        <div class="mb-4 mt-5 flex flex-wrap items-baseline gap-1.5 border-b border-border pb-4">
-          <strong class="text-3xl font-extrabold tracking-tight text-content-primary">{tier.priceDisplay}</strong>
-          {tier.billingPeriod && <span class="text-sm text-content-secondary">{tier.billingPeriod}</span>}
-        </div>
-        <ul class="mb-5 space-y-2.5 text-sm">
-          {tier.features.map((feature) => <li class="flex items-start gap-2"><span aria-hidden="true" class="font-semibold text-brand-700">✓</span><span>{feature}</span></li>)}
-        </ul>
-        <Button href={'/request-demo?tier=' + tier.id} variant={tier.isFeatured ? 'primary' : 'outline'} class="mt-auto w-full">
-          {tier.id === 'enterprise-network' ? 'Discuss branch requirements' : 'Discuss ' + tier.name.replace('Atlas ', '')}
-        </Button>
-      </article>
-    ))}
+<div class="pricing-catalog" data-pricing>
+  <div class="billing-switch" role="group" aria-label="Billing period">
+    <button type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+    <button type="button" data-billing="yearly" aria-pressed="false">Yearly <span>2 months less</span></button>
   </div>
+  <p class="billing-status" data-billing-status aria-live="polite">Monthly billing. Choose yearly to pay for 10 months instead of 12.</p>
+  <div class="plan-grid">
+    {PRICING_TIERS.map(tier=><article id={tier.id} class:list={['plan-card',{'plan-featured':tier.isFeatured}]}>
+      <div class="plan-badge">{tier.isFeatured?'For growing trade teams':tier.id==='enterprise-network'?'Planned':'Everyday essentials'}</div>
+      <h2>{tier.name}</h2><p class="plan-description">{tier.description}</p>
+      <div class="plan-amount"><strong data-monthly>{money(tier.monthly)}</strong><strong data-yearly hidden>{money(tier.annual)}</strong><span data-monthly>/ month</span><span data-yearly hidden>/ year</span></div>
+      <p class="plan-billing"><span data-monthly>{tier.id==='enterprise-network'?'Indicative future budget':'Billed monthly'}</span><span data-yearly hidden>{tier.id==='enterprise-network'?'Indicative annual budget':`Billed yearly · save ${money(tier.monthly*12-tier.annual)} per year`}</span></p>
+      <p class="plan-scope">{tier.scope}</p>
+      <Button href={'/request-demo?tier='+tier.id} variant={tier.isFeatured?'primary':'outline'} class="w-full">{tier.id==='enterprise-network'?'Discuss branch requirements':'Discuss '+tier.name.replace('Atlas ','')}</Button>
+      <h3>{tier.additions}</h3>
+      <ul>{tier.features.map(feature=><li><span aria-hidden="true">✓</span>{feature}</li>)}</ul>
+    </article>)}
+  </div>
+  <p class="pricing-note">Proposed quotations in INR, excluding applicable taxes. Yearly pricing is paid upfront. Scope, user access, onboarding and support terms are confirmed in your quotation; there is no online checkout.</p>
+  <div class="pricing-boundary"><strong>Choose a workspace, then an edition.</strong><p>A subscription applies to the agreed organization and industry. It does not unlock every Atlas product. School, pharmacy, grocery and ice-cream rollouts need a workflow review. Additional organizations and services are quoted separately.</p></div>
+  <section class="plan-comparison" aria-labelledby="compare-plans-title">
+    <h2 id="compare-plans-title">What changes when you upgrade?</h2><p>Yearly and monthly billing include the same features.</p>
+    <div class="comparison-scroll" role="region" aria-label="Plan comparison" tabindex="0"><table><caption class="sr-only">Atlas edition feature comparison</caption><thead><tr><th scope="col">Workflow</th>{PRICING_TIERS.map(t=><th scope="col">{t.name.replace('Atlas ','')}</th>)}</tr></thead><tbody>{PLAN_COMPARISON.map(row=><tr>{row.map((cell,i)=>i===0?<th scope="row">{cell}</th>:<td>{cell}</td>)}</tr>)}</tbody></table></div>
+  </section>
+  <div class="pricing-boundary"><strong>Need to see it before you decide?</strong><p>Try the sample workflow on our homepage or ask about trial availability. A demo uses sample data; live access requires your own account and an assigned workspace.</p><a href="/#product-preview">Explore the sample workflow →</a></div>
 </div>
+<script>
+ document.querySelectorAll<HTMLElement>('[data-pricing]').forEach(root=>{
+  root.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach(button=>button.addEventListener('click',()=>{
+   const yearly=button.dataset.billing==='yearly';
+   root.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+   root.querySelectorAll<HTMLElement>('[data-monthly]').forEach(el=>el.hidden=yearly);
+   root.querySelectorAll<HTMLElement>('[data-yearly]').forEach(el=>el.hidden=!yearly);
+   root.querySelector('[data-billing-status]')!.textContent=yearly?'Yearly billing. Full annual totals shown; two months less than 12 monthly payments.':'Monthly billing. Choose yearly to pay for 10 months instead of 12.';
+  }));
+ });
+</script>
+<style>
+ [hidden]{display:none!important}.pricing-catalog{--ink:#172b4d;--muted:#52617a}.billing-switch{display:flex;justify-content:center;gap:.25rem;background:#eef3f5;padding:.35rem;border:1px solid #dce5e9;border-radius:99px;width:fit-content;margin:auto}.billing-switch button{min-height:44px;padding:.6rem 1.2rem;border-radius:99px;font-weight:650;color:var(--muted)}.billing-switch button[aria-pressed=true]{background:#fff;color:#0d7267;box-shadow:0 2px 6px #172b4d12}.billing-switch span{font-size:.75rem;margin-left:.4rem}.billing-status,.pricing-note{text-align:center;color:var(--muted);font-size:.9375rem;line-height:1.7;max-width:76ch;margin:1rem auto 2rem}.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}.plan-card{border:1px solid #dae3e9;border-radius:1.25rem;padding:1.75rem;background:#fff;display:flex;flex-direction:column;align-items:stretch}.plan-featured{border:2px solid #0f766e;background:linear-gradient(#f0faf7,#fff 42%)}.plan-badge{font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:#0f766e;font-weight:700;min-height:1.5rem}.plan-card h2{font-size:1.6rem;font-weight:700;margin-top:.5rem}.plan-description{color:var(--muted);min-height:3.5rem;margin:.6rem 0 1.5rem;line-height:1.65}.plan-amount{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}.plan-amount strong{font-size:clamp(2rem,3vw,2.8rem);letter-spacing:-.05em;font-weight:750}.plan-amount span,.plan-billing,.plan-scope{color:var(--muted);font-size:.875rem;line-height:1.6}.plan-billing{min-height:2.5rem}.plan-scope{min-height:3rem;margin-bottom:1rem}.plan-card h3{font-weight:650;font-size:1rem;border-top:1px solid #dce5e9;padding-top:1.5rem;margin-top:1.5rem}.plan-card ul{display:grid;gap:.9rem;margin-top:1rem;font-size:.9375rem;line-height:1.6}.plan-card li{display:flex;gap:.7rem}.plan-card li span{color:#0f766e;font-weight:700}.pricing-boundary{border:1px solid #dce5e9;border-radius:1rem;padding:1.4rem 1.75rem;margin-top:2rem;background:#f6f9fa}.pricing-boundary strong{font-size:1.15rem}.pricing-boundary p{color:var(--muted);margin:.5rem 0;max-width:90ch}.pricing-boundary a{color:#0f766e;font-weight:650}.plan-comparison{margin-top:4rem}.plan-comparison h2{font-size:1.9rem;font-weight:700}.plan-comparison>p{color:var(--muted);margin:.6rem 0 1.5rem}.comparison-scroll{overflow:auto;border:1px solid #dce5e9;border-radius:1rem}table{width:100%;min-width:620px;border-collapse:collapse;text-align:left;font-size:.9375rem}th,td{padding:1rem 1.2rem;border-bottom:1px solid #e5ebee}thead{background:#eef6f3}tbody th{font-weight:550}tr:last-child>*{border-bottom:0}button:focus-visible,.comparison-scroll:focus-visible{outline:3px solid #0f766e;outline-offset:3px}@media(max-width:800px){.plan-grid{grid-template-columns:1fr}.plan-description,.plan-scope,.plan-billing{min-height:0}.plan-card{padding:1.5rem}.billing-switch button{padding:.5rem .8rem}}
+</style>

@@ -14,7 +14,7 @@ const features = [
   { title: 'Track Customer Payments', text: 'Record a payment, print a receipt, and see which invoices still have a balance.', href: '/features#payments', Icon: Banknote, color: '#a16207', tint: '#fff7ed' },
   { title: 'Understand Your Business', text: 'Review sales and customer dues, then export the reports you need to share.', href: '/features#reports', Icon: ChartNoAxesColumnIncreasing, color: '#0369a1', tint: '#edf7fa' },
 ];
-const heroTopics = ['Check stock availability', 'Create GST invoices', 'Track customer payments'];
+const heroTopics = ['Stock, under control.', 'Billing, made clearer.', 'Payments, in view.'];
 const controls = [
   { Icon: Users, title: 'Access by role', text: 'Give sales, inventory, and accounts staff access to the work they handle.' },
   { Icon: ListChecks, title: 'A record of changes', text: 'Review audit events for supported business actions.' },
@@ -34,13 +34,14 @@ const faqs = [
   <section id="home-overview" class="hero-shell border-b border-border" aria-labelledby="home-title">
     <Container size="default">
       <div class="hero-intro">
-        <p class="hero-audience" data-enter>ERP for Indian retailers, wholesalers, and distributors</p>
-        <h1 id="home-title" class="hero-title font-heading" data-enter>Manage stock, GST billing, and payments in one place.</h1>
+        <p class="hero-audience" data-enter>ATLAS OS · BUSINESS SOFTWARE</p>
+        <h1 id="home-title" class="hero-title font-heading" data-enter>Your daily business. One clear workspace.</h1>
         <div class="hero-topics" data-hero-topics={JSON.stringify(heroTopics)} aria-hidden="true">
           {heroTopics.map(topic => <span class="hero-topic-size">{topic}</span>)}
           <span class="hero-topic-active"><span data-hero-word>{heroTopics[0]}</span><span class="hero-caret"></span></span>
         </div>
-        <p class="hero-description">Check availability, turn quotes into GST invoices, and follow outstanding balances from the same workspace.</p>
+        <button type="button" class="hero-motion-control" data-hero-pause hidden>Pause animation</button>
+        <p class="hero-description">Keep stock, GST invoices and customer balances together. Give each person access to the work they handle.</p>
         <div class="hero-actions">
           <Button href="/request-demo" variant="primary" size="lg" class="!bg-brand-700 hover:!bg-brand-800">Request a Demo <ArrowRight size={18} aria-hidden="true" /></Button>
           <Button href="#product-preview" variant="outline" size="lg">See Atlas OS in action <ArrowDown size={17} aria-hidden="true" /></Button>
@@ -180,25 +181,28 @@ const faqs = [
   const output = topics?.querySelector('[data-hero-word]');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (topics?.dataset.heroTopics && output && !motion.matches) {
+    const pause = document.querySelector<HTMLButtonElement>('[data-hero-pause]');
+    let paused=false;
+    if(pause){pause.hidden=false;pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'Resume animation':'Pause animation';});}
     const phrases: string[] = JSON.parse(topics.dataset.heroTopics);
     let index=0, count=phrases[0].length, phase:'hold'|'erase'|'type'='hold';
     let elapsed=0, previous=performance.now(), frame=0;
     topics.classList.add('is-typing');
     const finish=()=>{
-      cancelAnimationFrame(frame);output.textContent=phrases[0];topics.classList.remove('is-typing');
+      cancelAnimationFrame(frame);if(pause)pause.hidden=true;output.textContent=phrases[0];topics.classList.remove('is-typing');
       motion.removeEventListener('change',onMotion);document.removeEventListener('visibilitychange',onVisibility);
     };
     const onMotion=()=>{if(motion.matches)finish();};
     const onVisibility=()=>{previous=performance.now();};
     const tick=(now:number)=>{
-      const delta=document.hidden?0:Math.min(64,Math.max(0,now-previous));previous=now;elapsed+=delta;
-      const duration=phase==='hold'?1100:phase==='erase'?24:48;
+      const delta=document.hidden||paused?0:Math.min(64,Math.max(0,now-previous));previous=now;elapsed+=delta;
+      const duration=phase==='hold'?2800:phase==='erase'?55:105;
       if(elapsed>=duration){
         elapsed-=duration;
         if(phase==='hold'){phase='erase';elapsed=0;}
         else if(phase==='erase'){
           count=Math.max(0,count-1);output.textContent=phrases[index%phrases.length].slice(0,count);
-          if(count===0){index++;phase='type';elapsed=-180;}
+          if(count===0){index++;phase='type';elapsed=-450;}
         }else{
           const phrase=phrases[index%phrases.length];count=Math.min(phrase.length,count+1);output.textContent=phrase.slice(0,count);
           if(count===phrase.length){if(index===phrases.length){finish();return;}phase='hold';elapsed=0;}
@@ -216,10 +220,10 @@ const faqs = [
     padding-block: clamp(3rem, 6vw, 6rem);
     background: radial-gradient(ellipse at 50% 0%, #ebf6f2, transparent 65%), #fff;
   }
-  .hero-intro { --hero-copy-size:clamp(1rem,1.5vw,1.15rem); max-width: 52rem; margin-inline: auto; text-align: center; }
+  .hero-intro { --hero-title-size:clamp(2.1rem,4.5vw,4.25rem); --hero-copy-size:clamp(1rem,1.5vw,1.2rem); max-width: 66rem; margin-inline: auto; text-align: center; }
   .hero-audience { margin-bottom: 1.15rem; color: #14665d; font-size: .875rem; font-weight: 700; }
   .hero-title {
-    font-size: clamp(2.15rem, 4.1vw, 3.55rem);
+    font-size: var(--hero-title-size);
     font-weight: 760;
     line-height: 1.11;
     letter-spacing: -.047em;
@@ -227,16 +231,17 @@ const faqs = [
   }
   .hero-topics {
     display: grid;
-    margin: 1.25rem auto 0;
+    margin: .35rem auto 0;
     width: fit-content;
     max-width: 100%;
-    padding: .4rem .8rem;
+    padding: .1rem 0;
     border-radius: .55rem;
-    background: #edf7f4;
+    background: transparent;
     color: #0d7267;
-    font-size: var(--hero-copy-size);
-    font-weight: 600;
-    line-height: 1.65;
+    font-size: var(--hero-title-size);
+    font-weight: 760;
+    font-family: Poppins, Inter, sans-serif;
+    line-height: 1.15;
     letter-spacing: -.025em;
   }
   .hero-topics > span { grid-area: 1 / 1; }
@@ -245,7 +250,9 @@ const faqs = [
   .is-typing .hero-caret { display: inline-block; animation:hero-caret-blink 900ms step-end infinite; }
   @keyframes hero-caret-blink{50%{opacity:0}}
   @media(prefers-reduced-motion:reduce){.hero-caret{animation:none!important}}
-  .hero-description { max-width: 58ch; margin: 1rem auto 0; color: #445673; font-size:var(--hero-copy-size); line-height: 1.65; }
+  .hero-motion-control { min-height:44px; padding:.5rem .8rem; margin-top:.5rem; font-size:.8125rem; color:#52617a; text-decoration:underline; text-underline-offset:3px; }
+  .hero-motion-control[hidden]{display:none}
+  .hero-description { max-width: 58ch; margin: 1.5rem auto 0; color: #445673; font-size:var(--hero-copy-size); line-height: 1.65; }
   .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.65rem; }
   .home-section { padding-block: clamp(3.5rem, 6.2vw, 6.25rem); }
   .section-intro { margin: 0 auto 2rem; max-width: 48rem; text-align: center; }

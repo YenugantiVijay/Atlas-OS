@@ -48,7 +48,7 @@ test('homepage explains the daily workflow and retains the interactive preview',
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle(/Atlas OS/);
   await expect(page.getByRole('heading', {
-    level: 1, name: /Manage stock, GST billing, and payments/i,
+    level: 1, name: /Your daily business. One clear workspace./i,
   })).toBeVisible();
   await expect(page.getByRole('heading', {
     level: 2, name: /supplier rate change/i,
@@ -148,7 +148,7 @@ test('feature and security pages state the distributor advantage and deployment 
   await expect(page.getByRole('heading', {
     level: 2, name: 'Supplier Rate History & Quote Review',
   })).toBeVisible();
-  await expect(page.getByText(/does not silently reprice quotations/i)).toBeVisible();
+  await expect(page.getByText(/quotations are never silently repriced/i)).toBeVisible();
 
   await page.goto('/security');
   await expect(page.getByRole('heading', {
@@ -270,7 +270,7 @@ test('pricing plans and industry links lead to the right workflows', async ({ pa
   await page.goto('/pricing');
   await expect(page.getByText('₹999', { exact: true })).toBeVisible();
   await expect(page.getByText('₹499', { exact: true })).toBeVisible();
-  await expect(page.getByText('Planned', { exact: true })).toBeVisible();
+  await expect(page.locator('#enterprise-network').getByText('Planned', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Discuss Stride' }).click();
   await expect(page.getByRole('form', { name: 'Request a demo' })).toContainText('Discuss Atlas Stride');
   await page.locator('footer').getByRole('link', { name: 'Fertilizers & Agri Inputs' }).click();
@@ -579,18 +579,18 @@ test('homepage typing settles and respects reduced motion, and the mobile footer
   const topics = page.locator('[data-hero-topics]');
   const word = page.locator('[data-hero-word]');
   await expect(topics).toHaveClass(/is-typing/);
-  await page.clock.runFor(3000);
-  await expect(word).toHaveText('Create GST invoices');
-  await page.clock.runFor(2700);
-  await expect(word).toHaveText('Track customer payments');
-  await page.clock.runFor(4000);
+  await page.clock.runFor(7600);
+  await expect(word).toHaveText('Billing, made clearer.');
+  await page.clock.runFor(6500);
+  await expect(word).toHaveText('Payments, in view.');
+  await page.clock.runFor(9500);
   await expect(topics).not.toHaveClass(/is-typing/);
-  await expect(word).toHaveText('Check stock availability');
+  await expect(word).toHaveText('Stock, under control.');
   await page.clock.resume();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 320, height: 700 });
   await page.reload();
-  await expect(word).toHaveText('Check stock availability');
+  await expect(word).toHaveText('Stock, under control.');
   await expect(page.locator('[data-hero-topics]')).not.toHaveClass(/is-typing/);
   await page.locator('footer').evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const social = page.getByRole('navigation', { name: 'Atlas OS social links' });
@@ -604,6 +604,7 @@ test('homepage typing settles and respects reduced motion, and the mobile footer
 });
 
 test('all industry cards open matching workspaces, installation and shortcut exports', async ({ page }) => {
+  test.setTimeout(90000); // Seventeen complete page/download flows on one worker.
   for (const [id, tool] of Object.entries(INDUSTRY_TOOLS)) {
     await page.goto('/solutions/');
     await page.locator(`main a[href="/download/${id}/"]`).click();
@@ -645,7 +646,7 @@ test('school solution describes student workflows and defaults to a school enqui
 
 test('portal sign-in directory separates product and role entry links without mobile overflow', async ({page})=>{
  await page.goto('/login/');
- await expect(page.getByRole('heading',{level:1,name:'Choose your Atlas OS portal'})).toBeVisible();
+ await expect(page.getByRole('heading',{level:1,name:'Your workspace. Your own sign-in.'})).toBeVisible();
  const school=page.locator('main section').filter({has:page.getByRole('heading',{name:'School Management',exact:true})});
  await expect(school.getByRole('link',{name:'Parent sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=parent#\/school$/);
  await expect(school.getByRole('link',{name:'Teacher sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=teacher#\/school$/);
@@ -657,15 +658,35 @@ test('portal sign-in directory separates product and role entry links without mo
 
 test('hero copy shares one font scale and industry icons respect motion preferences',async({page},testInfo)=>{
  await page.setViewportSize({width:1920,height:1080});await page.goto('/');
- const sizes=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-description')!).fontSize]);expect(sizes[0]).toBe(sizes[1]);
+ const sizes=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-title')!).fontSize]);expect(sizes[0]).toBe(sizes[1]);
  await page.getByRole('button',{name:'Industries',exact:true}).click();const panel=page.locator('#industries-panel');
  const icons=panel.locator('.industry-icon svg');await expect(icons).toHaveCount(Object.keys(INDUSTRY_TOOLS).length);
  const names=await icons.evaluateAll(elements=>elements.map(element=>getComputedStyle(element).animationName));expect(new Set(names).size).toBe(Object.keys(INDUSTRY_TOOLS).length);expect(names.every(name=>name.includes('industry-'))).toBe(true);
  await expect(panel.getByRole('list',{name:'Atlas workflow features'}).getByRole('link')).toHaveCount(8);
  await page.screenshot({path:testInfo.outputPath('industry-menu-desktop.png')});
  await page.emulateMedia({reducedMotion:'reduce'});expect(await icons.evaluateAll(elements=>elements.every(element=>getComputedStyle(element).animationName==='none'))).toBe(true);
- await page.keyboard.press('Escape');await expect(page.locator('[data-hero-topics]')).not.toHaveClass(/is-typing/);await expect(page.locator('[data-hero-word]')).toHaveText('Check stock availability');
+ await page.keyboard.press('Escape');await expect(page.locator('[data-hero-topics]')).not.toHaveClass(/is-typing/);await expect(page.locator('[data-hero-word]')).toHaveText('Stock, under control.');
  await page.screenshot({path:testInfo.outputPath('hero-desktop.png')});
  await page.setViewportSize({width:390,height:844});await page.reload();
- const mobile=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-description')!).fontSize]);expect(mobile[0]).toBe(mobile[1]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:testInfo.outputPath('hero-mobile.png')});
+ const mobile=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-title')!).fontSize]);expect(mobile[0]).toBe(mobile[1]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:testInfo.outputPath('hero-mobile.png')});
+});
+
+test('pricing switches exact annual totals and keeps scope explicit',async({page},testInfo)=>{
+ await page.goto('/pricing');
+ const sprout=page.locator('#starter');const stride=page.locator('#professional');
+ await expect(sprout.getByText('₹499',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/Yearly/}).click();
+ await expect(sprout.getByText('₹4,990',{exact:true})).toBeVisible();
+ await expect(stride.getByText('₹9,990',{exact:true})).toBeVisible();
+ await expect(sprout).toContainText('save ₹998 per year');
+ await expect(stride).toContainText('save ₹1,998 per year');
+ await expect(sprout.getByText('₹499',{exact:true})).toBeHidden();
+ await expect(page.getByRole('button',{name:/Yearly/})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('table')).toContainText('Live GST filing, IRN or e-way bill registration');
+ await page.getByRole('button',{name:'Monthly',exact:true}).click();
+ await expect(sprout.getByText('₹499',{exact:true})).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('pricing-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:testInfo.outputPath('pricing-mobile.png'),fullPage:true});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

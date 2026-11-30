@@ -1,3 +1,4 @@
+import { newPasswordError } from './access-policy';
 import { productEntry, productName, portalEntry, PORTALS } from '@/lib/portal-entry';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -126,8 +127,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    if (!pending && passwordRequired && password.length < 6) {
-      setErrorMessage('Password must be at least 6 characters long.');
+    if (!pending && mode === 'signup' && newPasswordError(password)) {
+      setErrorMessage(newPasswordError(password));
       return;
     }
 
@@ -299,6 +300,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type={showPassword ? 'text' : 'password'}
               required
               disabled={isSubmitting}
+              minLength={mode === 'signup' ? 12 : undefined}
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -317,6 +319,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               }
             />
           </div>}
+
+          <p className="text-xs leading-relaxed text-content-secondary">{mode === 'signup' ? 'Use a unique passphrase of at least 12 characters. ' : ''}Use your own account. Your school or business assigns your role and workspace. Cloud access requires an authenticator; inactive browser sessions sign out after 30 minutes.</p>
 
           <Button
             type="submit"

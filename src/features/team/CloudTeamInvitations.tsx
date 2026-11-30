@@ -18,7 +18,7 @@ export function CloudTeamInvitations({ orgId, userId }: { orgId: string; userId:
   const invitations = useQuery({ queryKey: key, queryFn: () => teamInvitationService.list(orgId), retry: false });
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<InviteRole>('sales');
+  const [role, setRole] = useState<InviteRole>('viewer');
   const [shareId, setShareId] = useState<string>();
   const [feedback, setFeedback] = useState<{ text: string; error: boolean }>();
 
@@ -62,8 +62,9 @@ export function CloudTeamInvitations({ orgId, userId }: { orgId: string; userId:
     <Card className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">Team invitations</h2>
-        <Button onClick={() => { issue.reset(); setOpen(true); }}>Invite member</Button>
+        <Button onClick={() => { issue.reset(); setRole('viewer'); setOpen(true); }}>Invite member</Button>
       </div>
+      <p className="text-sm text-content-secondary">Invite each person using their own email. Start with Viewer for read-only access, then choose only the role their job needs. Administrator access is for trusted people who manage the workspace.</p>
       {feedback && <p role={feedback.error ? 'alert' : 'status'} className="text-sm">{feedback.text}</p>}
       {shareId && <Input label="Invitation link" value={teamInviteLink(shareId)} readOnly onFocus={event => event.target.select()} />}
       {invitations.isPending && <p role="status" className="text-sm">Loading invitations…</p>}
@@ -92,6 +93,7 @@ export function CloudTeamInvitations({ orgId, userId }: { orgId: string; userId:
             onChange={event => setEmail(event.target.value)} disabled={issue.isPending} />
           <Select label="Team role" value={role} onChange={event => setRole(event.target.value as InviteRole)}
             disabled={issue.isPending} options={inviteRoles.map(value => ({ value, label: roleLabels[value] }))} />
+          <p className="text-sm text-content-secondary">{role === 'viewer' ? 'Read-only workspace access. Choose a specific staff role if they need to enter records.' : role === 'sales' ? 'For quotations and sales orders; this is not inventory or accounts access.' : role === 'inventory' ? 'For stock operations and receiving; use Accounts for billing and collections.' : role === 'accounts' ? 'For invoices, receipts and accounts workflows. Assign only to authorized finance staff.' : 'Administrator is broad workspace access. Give it only to a trusted person responsible for managing the organization.'}</p>
           {issue.isError && <p role="alert" className="text-sm text-rose-800">{issue.error.message}</p>}
           <Button type="submit" disabled={issue.isPending || !email.trim()} isLoading={issue.isPending}>Send invitation</Button>
         </form>

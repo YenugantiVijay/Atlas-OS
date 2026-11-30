@@ -1,3 +1,5 @@
+import { newPasswordError } from '@/features/auth/access-policy';
+import { useWorkspaceSession } from '@/features/auth/useWorkspaceSession';
 import { sessionScope, productEntry, portalEntry, filterProductWorkspaces } from '@/lib/portal-entry';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { clearAllReceivingTabData } from '@/features/receiving/receiving-workspace';
@@ -815,7 +817,7 @@ export const OrgProvider: React.FC<{ children: React.ReactNode; requireAuthentic
       });
 
       if (error) {
-        return { error: error.message, needsVerification: error.code === 'email_not_confirmed' };
+        return { error: error.status === 429 ? 'Too many sign-in attempts. Wait before trying again.' : 'Sign-in could not be completed. Check your details or verify your email.', needsVerification: error.code === 'email_not_confirmed' };
       }
 
       if (data.session) {
@@ -841,6 +843,8 @@ export const OrgProvider: React.FC<{ children: React.ReactNode; requireAuthentic
       return { error: 'Supabase is not configured in this environment.', sessionPresent: false };
     }
 
+    const policyError = newPasswordError(password);
+    if (policyError) return { error: policyError, sessionPresent: false };
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -896,6 +900,9 @@ export const OrgProvider: React.FC<{ children: React.ReactNode; requireAuthentic
   };
 
   const signOut = async () => {
+    if (session?.user.id) {
+      try { sessionStorage.removeItem(`atlas-session-policy:${sessionScope() || 'workspace'}:${session.user.id}`); } catch { /* Browser storage may be unavailable. */ }
+    }
     activeUserIdRef.current = null;
     verifiedAssuranceRef.current = null;
     setAssurance(null);
@@ -926,6 +933,8 @@ export const OrgProvider: React.FC<{ children: React.ReactNode; requireAuthentic
       }
     }
   };
+
+  useWorkspaceSession(isDemoMode ? undefined : session?.user.id, sessionScope() || 'workspace', signOut);
 
   const enterDemoMode = () => {
     setIsDemoMode(true);

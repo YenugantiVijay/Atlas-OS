@@ -185,7 +185,7 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
     await expect(plans.nth(2).getByRole('heading', { name: 'Atlas Summit' })).toBeVisible();
     await expect(plans.nth(2).getByText('Planned', { exact: true })).toBeVisible();
     await expect(page.getByText(/Proposed quotations in INR/i)).toBeVisible();
-    await expect(page.getByText(/ask about trial availability/i)).toBeVisible();
+    await expect(page.getByText('Request a walkthrough to ask about trial availability and the receipt features included in each plan.',{exact:true})).toBeVisible();
   });
 
   test('5. Request Demo form validates contact details and shows the server reference', async ({ page }) => {

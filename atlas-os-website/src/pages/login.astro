@@ -6,7 +6,7 @@ const labels = { owner:'Owner / Admin', workspace:'Workspace', manager:'Manager 
 ---
 <BaseLayout title="Product and Portal Sign In | Atlas OS" description="Choose your Atlas OS product and role portal. Each workspace subscription covers its bound product; role and student links are granted by the workspace owner.">
  <Container size="wide" class="space-y-8 py-12">
-  <header class="max-w-3xl space-y-4"><h1 class="font-heading text-4xl font-bold">Choose your Atlas OS portal</h1><p>Choose the product your organization uses, then sign in with your own account. Each workspace has its own product subscription and member permissions.</p><p class="text-sm text-content-secondary">Opening another industry link does not unlock it or copy a previous workspace. Parent and student portals show only records explicitly linked by the school owner. Never share administrator credentials.</p></header>
+  <header class="max-w-3xl space-y-4"><h1 class="font-heading text-4xl font-bold">Your workspace. Your own sign-in.</h1><p>Choose your industry and the role assigned by your business or school. Use your own email and credentials.</p><p class="text-sm text-content-secondary">An industry link does not grant access. Administrators assign permissions; parents and students see only linked records. Never share administrator credentials.</p></header>
   <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{Object.entries(INDUSTRY_TOOLS).map(([id,tool])=>{
    const launch=industryLaunch(id as keyof typeof INDUSTRY_TOOLS);
    const portals=id==='school'?['school_admin','admissions','teacher','school_accounts','parent','student','manager','employee']:['owner','workspace','manager','employee'];

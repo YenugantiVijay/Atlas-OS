@@ -57,6 +57,10 @@ export interface PricingTier {
   id: 'starter' | 'professional' | 'enterprise-network';
   name: string;
   description: string;
+  monthly: number;
+  annual: number;
+  additions: string;
+  scope: string;
   priceDisplay: string;
   billingPeriod: string;
   isFeatured?: boolean;

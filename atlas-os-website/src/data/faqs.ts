@@ -22,7 +22,7 @@ export const FAQS: FaqItem[] = [
   {
     id: 'multi-org-support',
     question: 'Does Atlas OS support multiple business organizations?',
-    answer: 'Yes. Atlas OS features an enterprise multi-tenant architecture. Business owners can switch between organizations they have access to from a single account. Each organization maintains its own isolated database scope, inventory catalog, customer ledgers, and GSTIN profiles.',
+    answer: 'Yes. Sign in with your own account and switch between organizations assigned to you. Each organization has separate products, customer balances and permissions. A subscription covers only its agreed organization and industry.',
     category: 'Product & Features',
   },
   {
@@ -58,7 +58,7 @@ export const FAQS: FaqItem[] = [
   {
     id: 'pricing-structure',
     question: 'How will Atlas OS be priced?',
-    answer: 'Atlas Sprout covers shop billing and drawer closing. Atlas Stride adds goods receiving, purchasing and supplier price history. Atlas Summit is planned for multi-branch businesses. Request a demo to confirm the proposed terms.',
+    answer: 'Sprout starts at ₹499 monthly or ₹4,990 yearly. Stride is ₹999 monthly or ₹9,990 yearly and adds purchasing, receiving and supplier rates. Prices exclude applicable taxes. Summit is planned; confirm your industry setup and terms in a quotation.',
     category: 'Pricing & Trials',
   },
 ];

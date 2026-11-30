@@ -191,7 +191,7 @@ if (!fs.existsSync(canonicalSource) || !fs.existsSync(compiledHome)) {
     [source.includes('InteractivePreview client:load'), 'Astro homepage hydrates the original React product preview'],
     [generated.includes('data-hero-topics=') && !generated.includes('hero-visual'), 'Built homepage has a text hero with animated workflow topics'],
     [generated.includes('Connected Business Workflow'), 'Built homepage contains original workflow storytelling'],
-    [generated.includes('Manage stock, GST billing, and payments'), 'Built homepage explains daily operations'],
+    [generated.includes('Keep stock, GST invoices and customer balances together'), 'Built homepage explains daily operations'],
     [generated.includes('supplier-rate-review'), 'Built homepage links to the supplier-rate review feature'],
     [generated.includes('astro-island'), 'Built homepage includes hydrated product preview island'],
     [generated.includes('href="/product"'), 'Built homepage links to product page'],

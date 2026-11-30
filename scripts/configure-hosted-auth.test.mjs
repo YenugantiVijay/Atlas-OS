@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { configureHostedAuth } from './configure-hosted-auth.mjs';
 
 const config = () => ({
+  password_min_length: 6,
+  security_update_password_require_reauthentication: false,
+  mailer_secure_email_change_enabled: false,
+  external_anonymous_users_enabled: true,
+  refresh_token_rotation_enabled: false,
   mailer_subjects_magic_link: 'Your sign-in link',
   mailer_templates_magic_link_content: '<a href="{{ .ConfirmationURL }}">Sign in</a>',
   mailer_subjects_confirmation: 'Confirm signup',

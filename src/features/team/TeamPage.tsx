@@ -44,13 +44,13 @@ export const TeamPage: React.FC = () => {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<Role>('sales');
+  const [role, setRole] = useState<Role>('viewer');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // In-line role change state
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
-  const [selectedRole, setSelectedRole] = useState<Role>('sales');
+  const [selectedRole, setSelectedRole] = useState<Role>('viewer');
 
   const isOwner = currentRole === 'owner';
 
