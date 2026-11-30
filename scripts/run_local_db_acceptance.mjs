@@ -1,3 +1,4 @@
+import { runPeopleAcceptance } from './people_acceptance.mjs';
 import {runCalculationOracleAcceptance} from './calculation_oracle_acceptance.mjs';
 import {runRetailAcceptance} from './retail_acceptance.mjs';
 import { runInvoiceReviewAcceptance } from './invoice_review_acceptance.mjs';
@@ -1493,6 +1494,8 @@ async function runAcceptance() {
       client: testClient, withRoleContext, recordTest,
       orgAId, orgBId, ownerAId: userAId, ownerBId: userBId, salesAId: ledgerSalesId,
     });
+
+    await runPeopleAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,ownerBId:userBId,salesAId:ledgerSalesId});
 
     // PR #56: real role/tenant and stock ledger acceptance on disposable PG only.
     await runGoodsReceivingAcceptance({

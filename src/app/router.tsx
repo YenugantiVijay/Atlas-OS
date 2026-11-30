@@ -81,6 +81,9 @@ const StaffPaySetupPage = React.lazy(() =>
 const StaffAdvancesPage = React.lazy(() =>
   import('@/features/team/StaffAdvancesPage').then((m) => ({ default: m.StaffAdvancesPage }))
 );
+const PeopleDashboard = React.lazy(() => import('@/features/people/PeopleDashboard').then(m=>({default:m.PeopleDashboard})));
+const PayrollPage = React.lazy(() => import('@/features/people/PayrollPage').then(m=>({default:m.PayrollPage})));
+const BankAccountsPage = React.lazy(() => import('@/features/people/BankRecords').then(m=>({default:m.BankAccountsPage})));
 const StaffClockPage = React.lazy(() => import('@/features/team/StaffClockPage').then(m => ({ default: m.StaffClockPage })));
 const StaffAttendancePage = React.lazy(() =>
   import('@/features/team/StaffAttendancePage').then((m) => ({ default: m.StaffAttendancePage }))
@@ -119,7 +122,7 @@ export const RequirePermission: React.FC<RequirePermissionProps> = ({ action, ch
 
 function WorkspaceHome() {
   const tool = useIndustryTool();
-  if (portalEntry() === 'employee' || portalEntry() === 'manager') return <StaffClockPage />;
+  if (['employee','manager','hr','team_lead'].includes(portalEntry())) return <PeopleDashboard />;
   if (portalEntry() === 'parent' || portalEntry() === 'student') return <FamilyPortal />;
   return tool?.id === 'school' ? <SchoolPage /> : isSpecialtyToolId(tool?.id) ? <SpecialtyWorkspace /> : <DashboardPage />;
 }
@@ -198,6 +201,9 @@ export const router = createHashRouter([
         },
         { path: 'team/staff', element: <RequirePermission action="members:manage"><StaffPaySetupPage /></RequirePermission> },
         { path: 'team/advances', element: <RequirePermission action="members:manage"><StaffAdvancesPage /></RequirePermission> },
+        { path: 'people', element: <PeopleDashboard /> },
+        { path: 'payroll', element: <RequirePermission action="members:manage"><PayrollPage /></RequirePermission> },
+        { path: 'bank-accounts', element: <BankAccountsPage /> },
         { path: 'attendance', element: <StaffAttendancePage /> },
         {path:'retail-desk',element:<RequirePermission action="data:read"><RetailTradePage/></RequirePermission>},
         { path: 'attendance/my', element: <StaffClockPage /> },

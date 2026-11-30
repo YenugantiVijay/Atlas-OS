@@ -50,13 +50,13 @@ export function allowsIndustryRoute(tool: IndustryToolId | undefined, path: stri
 
 const commonSpecialtyLinks = new Set([
   '/', '/support', '/invoices', '/payments', '/customers', '/reports/sales-receipts',
-  '/portals', '/team', '/attendance', '/attendance/my', '/settings', '/audit', ...Object.values(SPECIALTY_TOOL_ROUTES),
+  '/people', '/payroll', '/bank-accounts', '/team/staff', '/team/advances', '/portals', '/team', '/attendance', '/attendance/my', '/settings', '/audit', ...Object.values(SPECIALTY_TOOL_ROUTES),
 ]);
 
 export function showsIndustryNavigation(tool: IndustryToolId | undefined, path: string) {
   if (!portalPathAllowed(portalEntry(), path)) return false;
   if (!allowsIndustryRoute(tool, path) || (tool === 'ice-cream-stalls' && path === '/customers')) return false;
-  if (tool === 'school') return ['/', '/portals', '/school', '/support', '/team', '/attendance', '/attendance/my', '/team/staff', '/team/advances', '/settings', '/audit'].includes(path);
+  if (tool === 'school') return ['/people', '/payroll', '/bank-accounts', '/', '/portals', '/school', '/support', '/team', '/attendance', '/attendance/my', '/team/staff', '/team/advances', '/settings', '/audit'].includes(path);
   if (isSpecialtyToolId(tool)) return commonSpecialtyLinks.has(path) || path === '/stock-count';
   return tool !== 'ecommerce' || path !== '/orders';
 }

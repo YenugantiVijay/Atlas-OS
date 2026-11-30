@@ -1,7 +1,7 @@
 import { INDUSTRY_TOOLS, isIndustryToolId, type IndustryToolId } from './industry-tools';
 
 export const PORTALS = {
-  workspace: 'Workspace', owner: 'Owner / Admin', manager: 'Manager / HR', employee: 'Employee',
+  workspace: 'Workspace', owner: 'Owner / Admin', manager: 'Manager / HR', hr: 'HR', team_lead: 'Team Lead', employee: 'Employee',
   admissions: 'Admissions', school_admin: 'School Admin', teacher: 'Teacher', school_accounts: 'School Accounts', parent: 'Parent', student: 'Student',
 } as const;
 export type PortalId = keyof typeof PORTALS;
@@ -22,15 +22,15 @@ export function invalidPortalEntry() {
 export function sessionScope() { if(invalidPortalEntry()) return 'atlas-invalid-entry-v1'; const product = productEntry(); return product ? `atlas-${product}-${portalEntry()}-v1` : undefined; }
 export function portalHref(product: IndustryToolId, portal: PortalId) {
   const url = new URL(window.location.href); url.search = ''; url.searchParams.set('tool', product); url.searchParams.set('portal', portal);
-  url.hash = portal === 'employee' || portal === 'manager' ? '/attendance/my' : product === 'school' ? '/school' : '/';
+  url.hash = ['employee','manager','hr','team_lead'].includes(portal) ? '/people' : product === 'school' ? '/school' : '/';
   return url.href;
 }
 export function productName(id?: string) { return isIndustryToolId(id ?? null) ? INDUSTRY_TOOLS[id as IndustryToolId].name : 'Atlas OS'; }
 export function portalPathAllowed(portal: PortalId, path: string) {
   if (['workspace','owner'].includes(portal)) return true;
   if (path === '/portals' || path === '/support') return true;
-  if (portal === 'employee') return path === '/attendance/my' || path === '/';
-  if (portal === 'manager') return ['/','/attendance','/attendance/my','/team/staff','/team/advances'].includes(path);
+  if (portal === 'employee' || portal === 'hr' || portal === 'team_lead') return ['/people','/attendance/my','/'].includes(path);
+  if (portal === 'manager') return ['/people','/','/attendance','/attendance/my','/team/staff','/team/advances'].includes(path);
   return path === '/school' || path === '/' || (portal !== 'parent' && portal !== 'student' && path === '/attendance/my');
 }
 
@@ -43,6 +43,8 @@ export function portalStorageKey(key:string) { return sessionScope() ? sessionSc
 
 export const PORTAL_DESCRIPTIONS: Record<PortalId,string> = {
  workspace: 'Sign in to your assigned workspace.', owner: 'Manage your organization through your assigned owner or administrator account.',
+ hr: 'Review workforce attendance and leave requests. Payroll remains restricted to owners and administrators.',
+ team_lead: 'Review attendance, daily reports and leave for staff explicitly assigned by the owner.',
  manager: 'Review authorized team attendance, daily work reports and staff attendance history.',
  employee: 'Check in and out, record breaks, submit daily work reports and review your own attendance.',
  school_admin: 'Manage school setup, admissions, student records, attendance and authorized school accounts.',

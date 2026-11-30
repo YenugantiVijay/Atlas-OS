@@ -1,3 +1,5 @@
+import { showsIndustryNavigation } from '@/hooks/useIndustryTool';
+import { INDUSTRY_TOOLS } from '@/lib/industry-tools';
 import { afterEach,describe,expect,it } from 'vitest';
 import { filterProductWorkspaces,invalidPortalEntry,portalEntry,portalHref,portalPathAllowed,productEntry,sessionScope } from './portal-entry';
 afterEach(()=>window.history.replaceState({},'','/'));
@@ -15,7 +17,7 @@ describe('Product and portal entry boundaries',()=>{
  });
  it('creates clean full-page role entry URLs and keeps attendance in its own portal',()=>{
   window.history.replaceState({},'','/?tool=electrical&unrelated=private#/invoices');const url=new URL(portalHref('school','parent'));expect(url.search).toBe('?tool=school&portal=parent');expect(url.hash).toBe('#/school');
-  expect(new URL(portalHref('electrical','employee')).hash).toBe('#/attendance/my');
+  expect(new URL(portalHref('electrical','employee')).hash).toBe('#/people');
  });
  it('does not offer business pages within attendance or family portals',()=>{
   for(const portal of ['employee','manager','parent','student','teacher','school_accounts'] as const)expect(portalPathAllowed(portal,'/invoices')).toBe(false);
@@ -31,4 +33,15 @@ describe('Product and portal entry boundaries',()=>{
  it('reads only known product and portal identifiers',()=>{
   expect(productEntry('?tool=school')).toBe('school');expect(portalEntry('?portal=teacher')).toBe('teacher');expect(productEntry('?tool=unknown')).toBeUndefined();
  });
+});
+
+it('offers people, payroll and banking navigation in every supported industry',()=>{
+ for(const id of Object.keys(INDUSTRY_TOOLS) as (keyof typeof INDUSTRY_TOOLS)[]) {
+  for(const path of ['/people','/payroll','/bank-accounts'])expect(showsIndustryNavigation(id,path)).toBe(true);
+ }
+ for(const portal of ['employee','hr','team_lead'] as const) {
+  expect(portalPathAllowed(portal,'/people')).toBe(true);
+  expect(portalPathAllowed(portal,'/payroll')).toBe(false);
+  expect(portalPathAllowed(portal,'/bank-accounts')).toBe(false);
+ }
 });
