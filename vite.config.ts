@@ -62,6 +62,9 @@ export default defineConfig(({ mode }) => {
       // Never use --host or 0.0.0.0 until the patched toolchain is verified.
       host: '127.0.0.1',
       strictPort: true,
+      // The marketing site builds independently; watching its generated files
+      // can crash the Windows watcher while Astro replaces its output.
+      watch: { ignored: ['**/atlas-os-website/dist/**', '**/atlas-os-website/.astro/**', '**/atlas-os-website/.astro-cache/**', '**/dist-people/**', '**/dist-owner/**'] },
     },
   };
 });
