@@ -114,3 +114,15 @@ The merged revision's GitHub application and website workflows are green. Fresh 
 CI evidence: https://github.com/YenugantiVijay/Atlas-OS/actions/runs/46388523700 and https://github.com/YenugantiVijay/Atlas-OS/actions/runs/46388490793 .
 
 Show clients a supervised demonstration now, with clear feature boundaries. Start a small pilot only after email delivery, recovery preparation and the relevant client's acceptance examples pass. Do not promise unrestricted production readiness, automatic government filing, bank transfers, zero bugs or an uptime guarantee from this evidence.
+
+
+### Fresh local verification after the watcher fix
+
+- Database: 463/463, including isolated synthetic restore; disposable server stopped afterward.
+- Website: 60/60 browser tests, source check and canonical build verification passed. Production website output was rebuilt in a fresh environment after synthetic tests, without publishing fixtures.
+- Application: 92/93 passed in the final full local run; the workbook import case timed out at 30 seconds. Both workbook import cases then passed alone in 11 seconds total (the previously timed-out case took 2.3 seconds). This is a full-run timeout with a passing targeted retry, not a claim of one clean local full run.
+- Private owner console: 4/4 browser tests. Lint, typecheck, repository hygiene and diff checks passed.
+- The independent production website rebuild completed while the corrected application dev watcher remained running, without the previous EBUSY crash.
+- New review branch CI must still be checked independently of the green merged baseline. PR: https://github.com/YenugantiVijay/Atlas-OS/pull/161 .
+
+No production data, migrations, hosting deployments or billing plans were changed during this audit. Actual email delivery and the production archive restore remain launch gates.
