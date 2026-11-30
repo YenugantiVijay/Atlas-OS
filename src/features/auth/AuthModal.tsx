@@ -192,8 +192,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       title={pending ? 'Check your email' : mode === 'signin' ? (productEntry() ? 'Sign in to ' + productName(productEntry()) + ' · ' + PORTALS[portalEntry()] : 'Sign In to Atlas OS') : 'Create Atlas OS Account'}
       description={
         pending ? pending.purpose === 'signin'
-          ? `If ${pending.email} has an Atlas OS account, a six-digit code will arrive in its inbox.`
-          : `Enter the six-digit code for ${pending.email}. Request a new code if needed.`
+          ? `If ${pending.email} has an Atlas OS account, a sign-in email will arrive. Open its link, or enter the six-digit code if the email includes one.`
+          : `Open the verification link sent to ${pending.email}, or enter its six-digit code if included.`
           : mode === 'signin' ? 'Sign in with your password or an email code.' : 'Verify your email. Workspace and student access must still be assigned; creating an account does not grant a subscription.'
       }
       maxWidth="md"
