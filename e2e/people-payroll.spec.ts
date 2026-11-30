@@ -1,4 +1,4 @@
-import { test, expect } from "./workspace-fixture";
+import { test, expect } from "@playwright/test";
 for (const width of [390, 1440])
   test(
     "payroll review and confirmed payment fit " + width + "px",
@@ -9,10 +9,28 @@ for (const width of [390, 1440])
       let status = "draft";
       let revision = 1;
       let created = false;
-      await page.route("**/rest/v1/rpc/**", async (route) => {
-        const name = route.request().url().split("/").pop();
-        const body = route.request().postDataJSON();
-        let data: unknown = { rows: [], count: 0 };
+      await page.route("https://atlas-people-tests.invalid/**", async (route) => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname;
+        const headers = { "access-control-allow-origin": "*" };
+        if (request.method() === "OPTIONS") {
+          return route.fulfill({
+            status: 204,
+            headers: {
+              ...headers,
+              "access-control-allow-methods": "POST, OPTIONS",
+              "access-control-allow-headers":
+                request.headers()["access-control-request-headers"] ?? "*",
+            },
+          });
+        }
+        if (!path.startsWith("/rest/v1/rpc/") || request.method() !== "POST") {
+          return route.fulfill({ status: 403, headers, json: { message: "Unexpected fixture endpoint" } });
+        }
+        const name = path.split("/").pop();
+        const body = request.postDataJSON();
+        let data: unknown;
+        if (name === "bank_records_read") data = { rows: [], count: 0, can_review: true };
         if (name === "payroll_read" && body.p_area === "staff")
           data = {
             rows: [
@@ -73,14 +91,14 @@ for (const width of [390, 1440])
           }
           data = "run-a";
         }
-        await route.fulfill({ json: data });
+        if (data === undefined) {
+          return route.fulfill({ status: 403, headers, json: { message: "Unexpected fixture RPC" } });
+        }
+        await route.fulfill({ headers, json: data });
       });
-      await page.goto("/");
-      await page.addScriptTag({
-        type: "module",
-        content:
-          'import {mountPeople} from "/e2e/fixtures/people-harness.tsx";mountPeople("payroll");',
-      });
+      await page.goto("/e2e/fixtures/people.html");
+      await expect(page.getByRole("heading", { name: "Payroll register" })).toBeVisible();
+      await expect(page.getByRole("option", { name: "Test employee" })).toHaveCount(1);
       await page.getByLabel("Staff member").selectOption("staff-a");
       await page.getByLabel("Wage month").fill("2026-01");
       await page.getByLabel("Payment method").selectOption("cash");
