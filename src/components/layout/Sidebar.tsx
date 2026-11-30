@@ -117,6 +117,9 @@ const NAV_GROUPS_CONFIG: NavGroup[] = [
     title: 'People',
     showHeading: true,
     items: [
+      { label: 'People Dashboard', path: '/people', icon: <Users className="w-[18px] h-[18px]" />, action: 'data:read' },
+      { label: 'Payroll', path: '/payroll', icon: <CreditCard className="w-[18px] h-[18px]" />, action: 'members:manage' },
+      { label: 'Bank Records', path: '/bank-accounts', icon: <CreditCard className="w-[18px] h-[18px]" />, action: 'reports:financial' },
       { label: 'Employee Attendance', path: '/attendance/my', icon: <CalendarCheck className="w-[18px] h-[18px]" />, action: 'data:read' },
     ],
   },

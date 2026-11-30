@@ -632,7 +632,9 @@ test('portal sign-in directory separates product and role entry links without mo
  const school=page.locator('main section').filter({has:page.getByRole('heading',{name:'School Management',exact:true})});
  await expect(school.getByRole('link',{name:'Parent sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=parent#\/school$/);
  await expect(school.getByRole('link',{name:'Teacher sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=teacher#\/school$/);
- await expect(school.getByRole('link',{name:'Employee sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=employee#\/attendance\/my$/);
+ await expect(school.getByRole('link',{name:'Employee sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=employee#\/people$/);
+ await expect(school.getByRole('link',{name:'HR sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=hr#\/people$/);
+ await expect(school.getByRole('link',{name:'Team Lead sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=team_lead#\/people$/);
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

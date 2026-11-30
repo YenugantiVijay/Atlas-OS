@@ -20,7 +20,7 @@ const time = (value: string | null) => value ? new Intl.DateTimeFormat('en-IN', 
 }).format(new Date(value)) : '—';
 const duration = (minutes: number | null) => minutes === null ? 'In progress' : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 
-export function StaffClockPage() {
+export function StaffClockPage({ selfOnly = false }: { selfOnly?: boolean }) {
   const { currentOrg, currentUser, currentRole, isAuthenticated, isDemoMode, canWriteOperations, eligibility } = useOrg();
   const access = useAttendanceAccess();
   return <div className="space-y-5">
@@ -29,8 +29,8 @@ export function StaffClockPage() {
     {!isAuthenticated || isDemoMode || !currentOrg || !currentUser
       ? <Card>Sign in to a cloud workspace to use employee attendance.</Card>
       : <ClockWorkspace key={currentOrg.id + ':' + currentUser.id + ':' + currentRole}
-        school={eligibility?.businessCategory === 'school'} orgId={currentOrg.id} userId={currentUser.id} manager={access.data === true}
-        owner={currentRole === 'owner'} editable={canWriteOperations} />}
+        school={eligibility?.businessCategory === 'school'} orgId={currentOrg.id} userId={currentUser.id} manager={!selfOnly && access.data === true}
+        owner={!selfOnly && currentRole === 'owner'} editable={canWriteOperations} />}
   </div>;
 }
 
@@ -39,7 +39,7 @@ function ClockWorkspace({ orgId, userId, manager, owner, editable, school }: {
 }) {
   const [month, setMonth] = useState(getBusinessDate().slice(0, 7));
   const [page, setPage] = useState(1);
-  const [team, setTeam] = useState(portalEntry() === 'manager');
+  const [team, setTeam] = useState(manager && portalEntry() === 'manager');
   const [location, setLocation] = useState('');
   const [summary, setSummary] = useState('');
   const client = useQueryClient();
