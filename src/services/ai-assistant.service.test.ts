@@ -103,14 +103,18 @@ describe('Area 5: Evidence-Grounded AI Assistance', () => {
       .mockRejectedValue(new Error('Authoritative stock balance is unavailable for product MISSING-STOCK.'));
 
     try {
-      await expect(aiAssistantService.processQuery(org1, 'owner', 'What stock is low?', false))
+      await expect(aiAssistantService.processQuery(org1, 'owner', 'What stock is low?', true))
         .rejects.toThrow(/Authoritative stock balance is unavailable/);
     } finally {
       getStockSummary.mockRestore();
     }
   });
 
-  it('enforces role checks and requires explicit user confirmation before consequential writes', async () => {
+  it('requires the authenticated backend for cloud questions',async()=>{
+    await expect(aiAssistantService.processQuery(org1,'owner','Explain GST',false)).rejects.toThrow(/authenticated Atlas AI backend/);
+  });
+
+  it('rejects suggestion execution for every role in read-only Phase 1', async () => {
     const proposal: ConsequentialWriteProposal = {
       proposalId: 'prop-test-01',
       type: 'REPLENISHMENT_PROPOSAL',
@@ -122,16 +126,9 @@ describe('Area 5: Evidence-Grounded AI Assistance', () => {
       },
     };
 
-    // Viewer attempting to confirm write -> must throw permission error
-    await expect(
-      aiAssistantService.confirmConsequentialWrite(org1, 'viewer', proposal, true)
-    ).rejects.toThrow(/Role "viewer" is not permitted to confirm this action/i);
-
-    // Authorized inventory role confirming write -> succeeds
-    const confirmRes = await aiAssistantService.confirmConsequentialWrite(org1, 'inventory', proposal, true);
-    expect(confirmRes.success).toBe(true);
-
-    const auditEvents = storage.getAuditEvents(org1);
-    expect(auditEvents.some((e) => e.action === 'AI_CONSEQUENTIAL_WRITE_CONFIRMED')).toBe(true);
+    for(const role of ['viewer','inventory','owner'] as const){
+      await expect(aiAssistantService.confirmConsequentialWrite(org1,role,proposal,true)).rejects.toThrow(/Phase 1 is read-only/);
+    }
+    expect(storage.getAuditEvents(org1).some(e=>e.action==='AI_CONSEQUENTIAL_WRITE_CONFIRMED')).toBe(false);
   });
 });

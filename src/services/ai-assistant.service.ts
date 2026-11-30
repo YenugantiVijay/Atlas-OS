@@ -68,6 +68,7 @@ export const aiAssistantService = {
     queryText: string,
     isMockAuth: boolean = false
   ): Promise<GroundedAIResponse> {
+    if (!isMockAuth) throw new Error('Use the authenticated Atlas AI backend for cloud questions.');
     if (!orgId) {
       throw new Error('Active organization ID is required for tenant grounding.');
     }
@@ -241,45 +242,7 @@ export const aiAssistantService = {
     proposal: ConsequentialWriteProposal,
     isMockAuth: boolean = false
   ): Promise<{ success: boolean; message: string }> {
-    if (!proposal.roleRequired.includes(userRole)) {
-      throw new Error(
-        `Role "${userRole}" is not permitted to confirm this action. Required roles: ${proposal.roleRequired.join(', ')}.`
-      );
-    }
-
-    if (isMockAuth) {
-      storage.logAuditEvent(
-        orgId,
-        'AI_CONSEQUENTIAL_WRITE_CONFIRMED',
-        'PURCHASING_PROPOSAL',
-        proposal.proposalId,
-        {
-          title: proposal.title,
-          itemsCount: proposal.payload.items.length,
-          items: proposal.payload.items,
-          confirmedByRole: userRole,
-          safetyNote: 'Physical stock remains unchanged. Requisition proposal recorded in ledger for goods receipt.',
-        }
-      );
-    } else {
-      if (!supabase) throw new Error('Cloud backend is not configured.');
-      const { error } = await supabase.from('audit_logs').insert({
-        organization_id: orgId,
-        action: 'AI_CONSEQUENTIAL_WRITE_CONFIRMED',
-        entity_type: 'PURCHASING_PROPOSAL',
-        entity_id: proposal.proposalId,
-        details: {
-          title: proposal.title,
-          itemsCount: proposal.payload.items.length,
-          confirmedByRole: userRole,
-        },
-      });
-      if (error) throw new Error(`Failed to record replenishment suggestion: ${error.message}`);
-    }
-
-    return {
-      success: true,
-      message: `Suggestion "${proposal.title}" for ${proposal.payload.items.length} SKU(s) was confirmed and logged. No purchase requisition was created.`,
-    };
+    void orgId; void userRole; void proposal; void isMockAuth;
+    throw new Error('Atlas AI Phase 1 is read-only. Suggestions cannot be logged or executed.');
   },
 };
