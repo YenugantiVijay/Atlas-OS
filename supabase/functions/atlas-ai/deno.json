@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "strict": true, "checkJs": false },
+  "nodeModulesDir": "auto",
+  "imports": { "@google/genai": "npm:@google/genai@3.6.1" }
+}

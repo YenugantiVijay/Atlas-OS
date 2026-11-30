@@ -433,3 +433,7 @@ verify_jwt = false
 
 [functions.owner-report-summary]
 verify_jwt = false
+
+# Explicit Auth /user verification plus caller-token RPC guards support publishable API keys.
+[functions.atlas-ai]
+verify_jwt = false

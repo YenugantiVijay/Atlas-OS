@@ -48,7 +48,7 @@ The repository currently contains the following application areas. Their presenc
 | Reports | Business reporting and summaries |
 | Team | Organization membership and access management |
 | Audit | Visibility into business activity |
-| AI assistant | Initial rule-based business assistance |
+| AI assistant | Read-only Gemini explanations through an authenticated backend; disabled until configured and opted in |
 
 ### Planned capabilities
 
@@ -399,3 +399,7 @@ Purchases are manually reconciled records. Subscription access changes are separ
 - **Ice Cream Distribution** tracks bulk case receipts, batch expiry, freezer stock, outlet commitments, partial dispatch and returns or credit allowances. Committed and dispatched cases over 7 days tracks throughput; Open case commitments shows backlog by order and SKU.
 
 The specialty records are operational records. Use the existing invoicing and payment tools for GST invoices, credit notes and accounting entries. Demo changes are browser-local. Apply the industry-workspaces migration to the target cloud database before using live specialty operations.
+
+### Atlas AI Phase 1
+
+See [the read-only assistant setup and security guide](docs/ATLAS_AI_PHASE_1.md). The provider key stays on the server. The feature defaults off, requires workspace consent and cannot change financial records. Local demo questions remain deterministic and do not call Gemini.

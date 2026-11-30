@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 // Read-only repository gate; do not delete dependencies based solely on this scan.
-const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
+const tracked=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
 const problems=[], warnings=[];
 const banned=tracked.filter(p=>
  /(^|\/)(node_modules|dist|coverage|test-results|playwright-report|\.astro|\.data)\//.test(p) ||
@@ -18,7 +18,7 @@ if(tests.length<75) problems.push('Test inventory shortened: '+tests.length);
 if(!tracked.includes('tools/acceptance-control-center/site/local/server.mjs'))
  problems.push('Standalone acceptance server missing');
 const sources=tracked.filter(p=>
- /^(src\/|e2e\/|scripts\/|atlas-os-website\/src\/|atlas-os-website\/scripts\/|tools\/acceptance-control-center\/site\/)/.test(p) &&
+ /^(src\/|e2e\/|scripts\/|supabase\/functions\/|atlas-os-website\/src\/|atlas-os-website\/scripts\/|tools\/acceptance-control-center\/site\/)/.test(p) &&
  /\.(tsx?|jsx?|mjs|astro)$/.test(p)
 ).map(path=>({path,text:readFileSync(path,'utf8')}));
 for(const {path,text} of sources){
@@ -26,7 +26,7 @@ for(const {path,text} of sources){
  const secretTokens=[...text.matchAll(/sb_secret_[A-Za-z0-9_-]{20,}/g)].map(m=>m[0]).filter(
   token=>!(path==='src/lib/supabase.test.ts' && token==='sb_secret_sample_test_key_that_should_never_be_in_frontend')
  );
- if(secretTokens.length || /-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text))
+ if(secretTokens.length || /\bAIza[A-Za-z0-9_-]{30,}\b/.test(text) || /-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text))
   problems.push('Potential embedded secret: '+path);
  if(/window\.hatchable\b|hatchable\.events\b/.test(text))
   problems.push('Retired Hatchable runtime code: '+path);
@@ -52,7 +52,7 @@ const candidates=Object.keys(pkg.dependencies||{}).filter(name=>
  !sources.some(x=>["'", '"'].some(quote=>
    x.text.includes(quote+name+quote)||x.text.includes(quote+name+'/'))));
 if(candidates.length) warnings.push('Possible unused direct dependencies (review before removal): '+candidates.join(', '));
-console.log('Atlas OS hygiene: '+tracked.length+' tracked files; '+migrations.length+
+console.log('Atlas OS hygiene: '+tracked.length+' reviewed files; '+migrations.length+
  ' migrations; '+tests.length+' test/spec files; '+sources.length+' code files scanned.');
 for(const warn of warnings) console.log('AUDIT REVIEW: '+warn);
 for(const fail of problems) console.error('AUDIT FAILURE: '+fail);

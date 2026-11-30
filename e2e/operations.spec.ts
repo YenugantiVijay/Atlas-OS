@@ -79,19 +79,16 @@ test.describe('ATLAS OS — Electrical Distribution E2E Operational Workflows', 
     await page.getByRole('link', { name: /ATLAS AI Assistant/ }).click();
     await expect(page).toHaveURL(/.*#\/ai/);
     await expect(page.getByRole('heading', { name: 'ATLAS AI Assistant' })).toBeVisible();
-    await page.click('text=Summarize active orders and sales');
+    await page.getByRole('button', { name: 'Summarize active orders and sales' }).click();
     await expect(page.getByText(/Found \d+ total orders/)).toBeVisible({ timeout: 5000 });
   });
 
-  test('verifies AI labels replenishment as an audit-only suggestion', async ({ page }) => {
+  test('AI provides read-only stock suggestions without execution controls', async ({ page }) => {
     await page.getByRole('link', { name: /ATLAS AI Assistant/ }).click();
-    await expect(page).toHaveURL(/.*#\/ai/);
-    await page.click('text=Low-stock reorder suggestions');
-    await expect(page.getByText('Replenishment Suggestion', { exact: true })).toBeVisible({ timeout: 5000 });
-    await page.getByRole('button', { name: 'Review & Log Suggestion' }).click();
-    await expect(page.getByText(/No purchase requisition will be created/i)).toBeVisible();
-    await page.getByRole('button', { name: 'Log Suggestion', exact: true }).click();
-    await expect(page.getByText(/No purchase requisition was created/i)).toBeVisible({ timeout: 5000 });
+    await page.getByRole('button', {name:'Low-stock reorder suggestions'}).click();
+    await expect(page.getByText(/active SKUs are at or below/)).toBeVisible();
+    await expect(page.getByRole('button', {name:/Log Suggestion|Approve Requisition/})).toHaveCount(0);
+    await expect(page.getByText('AI-generated—verify before acting. Read-only Phase 1.')).toBeVisible();
   });
 
   test('verifies dashboard charts and server-side pagination controls across product catalog', async ({ page }) => {
