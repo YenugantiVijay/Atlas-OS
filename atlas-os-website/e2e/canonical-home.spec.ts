@@ -608,7 +608,7 @@ test('all industries open online workspaces without installers or shortcut expor
   await page.goto('/workspaces/'+id+'/');
   await expect(page.getByRole('heading',{level:1})).toContainText(tool.name);
   await expect(page.getByRole('region',{name:'Workspace preview'})).toContainText(tool.tasks[0].label);
-  await expect(page.getByRole('link',{name:'Open in browser'})).toHaveAttribute('href',new RegExp('[?&]tool='+id+'#/$'));
+  await expect(page.getByRole('link',{name:'Open in browser'})).toHaveAttribute('href',new RegExp('[?&]tool='+id+(id==='company'?'&portal=owner':'')+'#/$'));
   await expect(page.getByRole('link',{name:'Install Atlas OS',exact:true})).toHaveCount(0);
   await expect(page.locator('a[download]')).toHaveCount(0);
  }

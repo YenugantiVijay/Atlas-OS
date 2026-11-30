@@ -1,3 +1,4 @@
+import { productEntry } from '@/lib/portal-entry';
 import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
@@ -350,7 +351,7 @@ export const BusinessVerificationModal: React.FC<BusinessVerificationModalProps>
                 Primary Business Category <span className="text-rose-500">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {BUSINESS_CATEGORY_OPTIONS.map((cat) => (
+                {BUSINESS_CATEGORY_OPTIONS.filter(cat=>(productEntry()!=='company'&&eligibility?.businessCategory!=='company_workforce')||cat.id==='company_workforce').map((cat) => (
                   <button
                     key={cat.id}
                     type="button"

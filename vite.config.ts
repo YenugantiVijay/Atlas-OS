@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
     define: { __ATLAS_INDUSTRY_TOOL__: JSON.stringify(toolId) },
     plugins: [react(), {
       name: 'atlas-public-pwa-version',
+      transformIndexHtml(html) {
+        return toolId==='company' ? html.replace(/<title>.*?<\/title>/s,'<title>Atlas People | Company Portal</title>').replace(/<meta name="description" content="[^"]*"\s*\/?>/, '<meta name="description" content="Company workforce portals for attendance, leave, daily reports, reviewed payroll and protected bank records." />') : html;
+      },
       generateBundle() {
         const version = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
         this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) });

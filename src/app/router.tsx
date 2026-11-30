@@ -88,6 +88,7 @@ const StaffClockPage = React.lazy(() => import('@/features/team/StaffClockPage')
 const StaffAttendancePage = React.lazy(() =>
   import('@/features/team/StaffAttendancePage').then((m) => ({ default: m.StaffAttendancePage }))
 );
+const PeopleAuditPage = React.lazy(()=>import('@/features/people/PeopleAuditPage').then(m=>({default:m.PeopleAuditPage})));
 const AuditPage = React.lazy(() =>
   import('@/features/audit/AuditPage').then((m) => ({ default: m.AuditPage }))
 );
@@ -120,9 +121,11 @@ export const RequirePermission: React.FC<RequirePermissionProps> = ({ action, ch
   return children;
 };
 
+function AuditWorkspace() {const tool=useIndustryTool();return tool?.id==='company'?<PeopleAuditPage/>:<AuditPage/>;}
+
 function WorkspaceHome() {
   const tool = useIndustryTool();
-  if (['employee','manager','hr','team_lead'].includes(portalEntry())) return <PeopleDashboard />;
+  if (tool?.id==='company' || ['employee','manager','hr','team_lead'].includes(portalEntry())) return <PeopleDashboard />;
   if (portalEntry() === 'parent' || portalEntry() === 'student') return <FamilyPortal />;
   return tool?.id === 'school' ? <SchoolPage /> : isSpecialtyToolId(tool?.id) ? <SpecialtyWorkspace /> : <DashboardPage />;
 }
@@ -211,7 +214,7 @@ export const router = createHashRouter([
           path: 'audit',
           element: (
             <RequirePermission action="audit:read">
-              <AuditPage />
+              <AuditWorkspace />
             </RequirePermission>
           ),
         },

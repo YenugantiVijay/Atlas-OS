@@ -114,6 +114,11 @@ jobs:
       # GitHub-hosted Ubuntu runners already include Chromium's system libraries.
       # --with-deps triggers apt package downloads and can hang/fail on DNS
       # outages at the Ubuntu mirror before any Playwright test starts.
+      - name: Verify the standalone company product build
+        run: |
+          npm run build:people
+          test ! -e dist-people/owner/index.html
+
       - name: Install Playwright Chromium
         run: npx playwright install chromium
 

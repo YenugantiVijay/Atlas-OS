@@ -1,3 +1,4 @@
+import { productEntry } from '@/lib/portal-entry';
 import React from 'react';
 
 export interface BrandLogoProps {
@@ -21,7 +22,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   return (
     <div
       className={`flex items-center select-none ${collapsed ? 'justify-center' : 'gap-3'} ${className}`}
-      title="Atlas OS"
+      title={productEntry()==='company'?'Atlas People':'Atlas OS'}
     >
       <img
         src="/favicon.svg"
@@ -41,7 +42,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             ATLAS
           </span>
           <span className={`ml-1 text-xl font-extrabold tracking-tight ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
-            OS
+            {productEntry()==='company'?'PEOPLE':'OS'}
           </span>
         </div>
       )}

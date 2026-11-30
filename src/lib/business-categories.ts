@@ -3,6 +3,7 @@ import type { BusinessCategory } from '@/types';
 export const DEFAULT_BUSINESS_CATEGORY: BusinessCategory = 'general_retail';
 
 export const BUSINESS_CATEGORIES: Record<BusinessCategory, { label: string; electrical: boolean; products: string[]; unit: 'Nos' | 'Bags' }> = {
+  company_workforce: {label:'Atlas People — Company workforce',electrical:false,products:['Company workforce management'],unit:'Nos'},
   'stationery_trade':{"label":"Stationery Shop","electrical":false,"products":["Notebooks","Writing Instruments","Office Supplies"],"unit":"Nos"},
   'computer_hardware_trade':{"label":"Computer Hardware","electrical":false,"products":["Computers","Components","Peripherals","Networking"],"unit":"Nos"},
   'furniture_trade':{"label":"Furniture","electrical":false,"products":["Chairs","Tables","Storage Furniture","Home Furniture"],"unit":"Nos"},

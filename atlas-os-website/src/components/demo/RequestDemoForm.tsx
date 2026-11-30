@@ -18,6 +18,7 @@ const CONTACT_FIELDS = [
   { id: 'city', label: 'City / region', autoComplete: 'address-level2', maxLength: 120 },
 ] as const;
 const INDUSTRIES = [
+ ['company_workforce','Atlas People — Company Portal'],
  ['stationery_trade','Stationery Shop'],['computer_hardware_trade','Computer Hardware'],['furniture_trade','Furniture'],['fmcg_trade','FMCG Accounting Software'],
   ['pharmacy','Pharmacy — retail & distribution'],['grocery','Grocery — retail & distribution'],
   ['school', 'School management'],
@@ -30,6 +31,7 @@ const INDUSTRIES = [
 ];
 const TEAM_SIZES = [['1_to_5', '1–5 people'], ['6_to_20', '6–20 people'], ['21_to_50', '21–50 people'], ['51_plus', '51+ people']];
 const PRIORITIES = [
+ ['people_payroll','Company portals, attendance, leave & payroll'],
   ['school_management', 'School setup, students, attendance & fees'],
   ['stock_billing_payments', 'Stock, billing & payments'],
   ['purchasing', 'Purchasing & supplier rates'],
@@ -40,7 +42,7 @@ const PRIORITIES = [
 const CONTROL = 'demo-request__control';
 
 export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry }: { initialIndustry?: string }) {
-  const [formData, setFormData] = useState(() => ({ ...EMPTY_FORM, industry: initialIndustry, primaryRequirement: initialIndustry === 'school' ? 'school_management' : EMPTY_FORM.primaryRequirement }));
+  const [formData, setFormData] = useState(() => ({ ...EMPTY_FORM, industry: initialIndustry, primaryRequirement: initialIndustry === 'company_workforce' ? 'people_payroll' : initialIndustry === 'school' ? 'school_management' : EMPTY_FORM.primaryRequirement }));
   const [plan, setPlan] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -52,6 +54,7 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry 
   const sending = useRef(false);
 
   useEffect(() => {
+    if(new URLSearchParams(location.search).get('industry')==='company_workforce')setFormData(form=>({...form,industry:'company_workforce',primaryRequirement:'people_payroll'}));
     const selected = new URLSearchParams(location.search).get('tier');
     const tier = PRICING_TIERS.find((item) => item.id === (selected === 'essentials' ? 'starter' : selected));
     setPlan(tier?.name ?? '');
@@ -119,7 +122,7 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry 
       <p className="text-sm text-content-secondary">We’ll be in touch to arrange your walkthrough.</p>
       <p className="break-all text-xs text-content-secondary">Reference <strong>{reference}</strong></p>
       <button type="button" className="text-sm font-semibold text-brand-700 underline" onClick={() => {
-        setFormData({ ...EMPTY_FORM, industry: initialIndustry, primaryRequirement: initialIndustry === 'school' ? 'school_management' : EMPTY_FORM.primaryRequirement }); setReference(''); setTurnstileToken(''); setResetCounter((value) => value + 1);
+        setFormData({ ...EMPTY_FORM, industry: initialIndustry, primaryRequirement: initialIndustry === 'company_workforce' ? 'people_payroll' : initialIndustry === 'school' ? 'school_management' : EMPTY_FORM.primaryRequirement }); setReference(''); setTurnstileToken(''); setResetCounter((value) => value + 1);
       }}>Submit another enquiry</button>
     </div>
   );

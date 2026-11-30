@@ -6,8 +6,9 @@ export const PORTALS = {
 } as const;
 export type PortalId = keyof typeof PORTALS;
 declare const __ATLAS_INDUSTRY_TOOL__: string | null;
+export function fixedProductEntry(): IndustryToolId | undefined {return typeof __ATLAS_INDUSTRY_TOOL__ === 'string' && isIndustryToolId(__ATLAS_INDUSTRY_TOOL__) ? __ATLAS_INDUSTRY_TOOL__ : undefined;}
 export function productEntry(search = typeof window === 'undefined' ? '' : window.location.search): IndustryToolId | undefined {
-  if (typeof __ATLAS_INDUSTRY_TOOL__ === 'string' && isIndustryToolId(__ATLAS_INDUSTRY_TOOL__)) return __ATLAS_INDUSTRY_TOOL__;
+  if (typeof __ATLAS_INDUSTRY_TOOL__ === 'string' && isIndustryToolId(__ATLAS_INDUSTRY_TOOL__)) {const requested=new URLSearchParams(search).get('tool');return requested && requested!==__ATLAS_INDUSTRY_TOOL__ ? undefined : __ATLAS_INDUSTRY_TOOL__;}
   const id = new URLSearchParams(search).get('tool'); return isIndustryToolId(id) ? id : undefined;
 }
 export function portalEntry(search = typeof window === 'undefined' ? '' : window.location.search): PortalId {

@@ -9,9 +9,9 @@ const labels = { owner:'Owner / Admin', workspace:'Workspace', hr:'HR', team_lea
   <header class="max-w-3xl space-y-4"><h1 class="font-heading text-4xl font-bold">Your workspace. Your own sign-in.</h1><p>Choose your industry and the role assigned by your business or school. Use your own email and credentials.</p><p class="text-sm text-content-secondary">An industry link does not grant access. Administrators assign permissions; parents and students see only linked records. Never share administrator credentials.</p></header>
   <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{Object.entries(INDUSTRY_TOOLS).map(([id,tool])=>{
    const launch=industryLaunch(id as keyof typeof INDUSTRY_TOOLS);
-   const portals=id==='school'?['school_admin','admissions','teacher','school_accounts','parent','student','hr','team_lead','manager','employee']:['owner','workspace','hr','team_lead','manager','employee'];
+   const portals=id==='company'?['owner','hr','team_lead','employee']:id==='school'?['school_admin','admissions','teacher','school_accounts','parent','student','hr','team_lead','manager','employee']:['owner','workspace','hr','team_lead','manager','employee'];
    return <section class="space-y-4 rounded-2xl border border-border bg-white p-5"><h2 class="font-heading text-xl font-bold">{tool.name}</h2><p class="text-sm text-content-secondary">{tool.description}</p><div class="flex flex-wrap gap-2">{portals.map(portal=>{
-    const url=launch?new URL(launch.url):undefined;if(url){url.searchParams.set('portal',portal);url.hash=['manager','hr','team_lead','employee'].includes(portal)?'/people':id==='school'?'/school':'/';}
+    const url=launch?new URL(launch.url):undefined;if(url){url.searchParams.set('portal',portal);url.hash=id==='company'||['manager','hr','team_lead','employee'].includes(portal)?'/people':id==='school'?'/school':'/';}
     return url?<a class="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50" href={url.href}>{labels[portal as keyof typeof labels]} sign in</a>:<span class="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600">{labels[portal as keyof typeof labels]} · request access</span>;
    })}</div>{!launch&&<a href="/request-demo" class="text-sm font-semibold text-brand-700 underline">Request portal access</a>}</section>;
   })}</div>

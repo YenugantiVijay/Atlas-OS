@@ -3,9 +3,11 @@ import { expect, test } from './workspace-fixture';
 import { INDUSTRY_TOOLS, isSpecialtyToolId } from '../src/lib/industry-tools';
 
 test('each industry link opens its own dashboard and keeps specialised modules in the correct tool', async ({ page }) => {
+  test.setTimeout(90000); // This directory test visits all industry workspaces, not a single screen.
   await page.addInitScript(() => localStorage.setItem('atlas_auth_mode_v2', 'demo'));
   for (const [id, tool] of Object.entries(INDUSTRY_TOOLS)) {
     await page.goto('/?tool=' + id + '#/');
+    if(id==='company'){await expect(page.getByRole('heading',{name:'Atlas People — Company Portal',exact:true})).toBeVisible();await expect(page.getByRole('complementary').getByRole('link',{name:'Sales Orders',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Quick Create',exact:true})).toHaveCount(0);continue;}
     if (id === 'school') {
       await expect(page.getByRole('heading', { name: 'School Management', exact: true })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'School workspace preview' })).toBeVisible();
