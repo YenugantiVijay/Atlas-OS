@@ -371,6 +371,7 @@ export interface ProposedAction {
 }
 
 export type BusinessCategory =
+  | 'company_workforce'
   | 'stationery_trade'
   | 'computer_hardware_trade'
   | 'furniture_trade'

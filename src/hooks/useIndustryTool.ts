@@ -1,3 +1,4 @@
+import { companyPathAllowed } from '@/lib/company-routes';
 import { useOrg } from '@/features/organizations/OrgContext';
 import { INDUSTRY_TOOLS, SPECIALTY_TOOL_ROUTES, isSpecialtyToolId, type IndustryToolId } from '@/lib/industry-tools';
 import type { Action } from '@/lib/permissions';
@@ -6,6 +7,7 @@ import type { BusinessCategory } from '@/types';
 import { productEntry, portalEntry, portalPathAllowed } from '@/lib/portal-entry';
 
 const toolsByCategory: Partial<Record<BusinessCategory, IndustryToolId>> = {
+ company_workforce:'company',
   'stationery_trade':'stationery',
   'computer_hardware_trade':'computer-hardware',
   'furniture_trade':'furniture',
@@ -36,6 +38,7 @@ export function useIndustryTool() {
 }
 
 export function allowsIndustryRoute(tool: IndustryToolId | undefined, path: string) {
+  if(tool==='company') return companyPathAllowed(path);
   if (Object.values(SPECIALTY_TOOL_ROUTES).some(route => path === route)) {
     return isSpecialtyToolId(tool) && SPECIALTY_TOOL_ROUTES[tool] === path;
   }
@@ -62,6 +65,7 @@ export function showsIndustryNavigation(tool: IndustryToolId | undefined, path: 
 }
 
 export const toolTaskPermissions = {
+  '/people':'data:read', '/payroll':'members:manage', '/bank-accounts':'reports:financial',
   '/retail-desk':'data:read','/stock-count':'data:read',
   '/school': 'data:read',
   '/studio-jobs': 'data:read',
@@ -81,6 +85,6 @@ export const toolTaskPermissions = {
 } as const satisfies Record<import('@/lib/industry-tools').IndustryTaskPath, Action>;
 
 export function toolQuickOrder(tool: ReturnType<typeof useIndustryTool>) {
-  if (tool && (tool.id === 'ecommerce' || tool.id === 'retail-wholesale'||tool.id==='pharmacy'||tool.id==='grocery' || isSpecialtyToolId(tool.id))) return tool.primary;
+  if (tool && (tool.id === 'company' || tool.id === 'ecommerce' || tool.id === 'retail-wholesale'||tool.id==='pharmacy'||tool.id==='grocery' || isSpecialtyToolId(tool.id))) return tool.primary;
   return { label: 'New Sales Order', path: '/orders?action=create' };
 }

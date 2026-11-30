@@ -5,6 +5,9 @@
       "hosting": {
         "erp": [
           "atlas-os-8328y-erp"
+        ],
+        "people": [
+          "atlas-os-8328y-people"
         ]
       }
     }

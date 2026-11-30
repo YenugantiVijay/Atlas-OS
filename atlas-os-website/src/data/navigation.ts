@@ -10,7 +10,7 @@ export interface NavDropdown {
   items: NavLink[];
 }
 
-export const industryHref = (id: string) => `/solutions/${id}/`;
+export const industryHref = (id: string) => id === 'company' ? '/company/' : `/solutions/${id}/`;
 
 export const FEATURED_INDUSTRIES = [
   {
@@ -52,6 +52,7 @@ export const FEATURED_INDUSTRIES = [
 ] as const;
 
 export const INDUSTRY_NAVIGATION = [
+ {icon:'company',label:'Atlas People — Company Portal',href:industryHref('company'),description:'Standalone HR, team lead and employee workspace with attendance, leave, payroll and bank records.'},
 {"icon":"stationery","label":"Stationery Shop","href":"/solutions/stationery/","description":"Keep separate SKUs for stationery sizes and packs, receive supplier stock and track shop or institutional orders."},
 {"icon":"computer","label":"Computer Hardware","href":"/solutions/computer-hardware/","description":"Track computers, components and peripherals by specification-specific SKU, prepare quotations and follow orders through billing."},
 {"icon":"furniture","label":"Furniture","href":"/solutions/furniture/","description":"Create distinct furniture SKUs for models and finishes, prepare quotations, confirm available stock and track invoiced balances."},

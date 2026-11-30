@@ -570,7 +570,7 @@ export const OnboardingPage: React.FC = () => {
                     Business Category <span className="text-rose-500">*</span>
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {BUSINESS_CATEGORY_OPTIONS.map((cat) => (
+                    {BUSINESS_CATEGORY_OPTIONS.filter(cat=>selectedTool!=='company'||cat.id==='company_workforce').map((cat) => (
                       <button
                         key={cat.id}
                         type="button"

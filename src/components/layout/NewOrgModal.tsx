@@ -1,3 +1,4 @@
+import { productEntry } from '@/lib/portal-entry';
 import React, { useState, useRef } from 'react';
 import { AlertTriangle, Plus, X } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
@@ -29,9 +30,9 @@ export const NewOrgModal: React.FC<NewOrgModalProps> = ({ isOpen, onClose }) => 
   const [addressLine1, setAddressLine1] = useState('');
   const [pincode, setPincode] = useState('');
   const [businessCategory, setBusinessCategory] =
-    useState<BusinessCategory>(DEFAULT_BUSINESS_CATEGORY);
+    useState<BusinessCategory>(productEntry()==='company'?'company_workforce':DEFAULT_BUSINESS_CATEGORY);
   const [sellsElectricalProducts, setSellsElectricalProducts] = useState(false);
-  const [productLines, setProductLines] = useState<string[]>(() => BUSINESS_CATEGORIES[DEFAULT_BUSINESS_CATEGORY].products.slice(0, 2));
+  const [productLines, setProductLines] = useState<string[]>(() => BUSINESS_CATEGORIES[productEntry()==='company'?'company_workforce':DEFAULT_BUSINESS_CATEGORY].products.slice(0, 2));
   const [customTagInput, setCustomTagInput] = useState('');
   const changeBusinessCategory = (category: BusinessCategory) => {
     if (category === businessCategory) return;
@@ -86,9 +87,9 @@ export const NewOrgModal: React.FC<NewOrgModalProps> = ({ isOpen, onClose }) => 
     setState('');
     setAddressLine1('');
     setPincode('');
-    setBusinessCategory(DEFAULT_BUSINESS_CATEGORY);
+    setBusinessCategory(productEntry()==='company'?'company_workforce':DEFAULT_BUSINESS_CATEGORY);
     setSellsElectricalProducts(false);
-    setProductLines(BUSINESS_CATEGORIES[DEFAULT_BUSINESS_CATEGORY].products.slice(0, 2));
+    setProductLines(BUSINESS_CATEGORIES[productEntry()==='company'?'company_workforce':DEFAULT_BUSINESS_CATEGORY].products.slice(0, 2));
     setCustomTagInput('');
     setRequestPanException(false);
     setPanExceptionReason('GOVERNMENT_EXEMPT_ENTITY');
@@ -201,7 +202,7 @@ export const NewOrgModal: React.FC<NewOrgModalProps> = ({ isOpen, onClose }) => 
               disabled={isSubmitting}
               className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-xs text-content-primary focus:border-atlas-500 focus:outline-hidden focus:ring-1 focus:ring-atlas-500"
             >
-              {BUSINESS_CATEGORY_OPTIONS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              {BUSINESS_CATEGORY_OPTIONS.filter(cat=>productEntry()!=='company'||cat.id==='company_workforce').map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select>
           </div>
 

@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { currentPath = Astro.url.pathname } = Astro.props;
-const onSolutions = currentPath === '/solutions' || currentPath.startsWith('/solutions/');
+const onSolutions = currentPath.startsWith('/company') || currentPath === '/solutions' || currentPath.startsWith('/solutions/');
 ---
 
 <header class="sticky top-0 z-50 w-full border-b border-border site-nav-surface" id="site-header">

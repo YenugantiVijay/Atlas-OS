@@ -40,3 +40,15 @@ describe('Server-authorized role portals',()=>{
   open(<FamilyPortal/>);expect(await screen.findByRole('heading',{name:'My Linked Child · A-01'})).toBeVisible();expect(screen.getByText('₹123.45')).toBeVisible();expect(rpc).toHaveBeenCalledWith('school_my_records',{p_org:'org-a',p_portal:'parent'});expect(screen.queryByRole('button',{name:'Add student'})).toBeNull();
  });
 });
+
+it('company directory exposes only dedicated company portals',()=>{
+ window.history.replaceState({},'','/?tool=company');open(<PortalDirectory/>);
+ for(const name of ['Owner / Admin','HR','Team Lead','Employee'])expect(screen.getByRole('link',{name:name+' sign in'})).toHaveAttribute('href',expect.stringContaining('tool=company'));
+ expect(screen.getAllByRole('link')).toHaveLength(4);
+});
+it('a company workspace blocks ERP routes even without a company entry parameter',async()=>{
+ rpc.mockResolvedValue({data:{product:'company',portals:['owner'],allowed:true},error:null});
+ open(<PortalGate><div>Private inventory data</div></PortalGate>,'/products');
+ expect(await screen.findByText('This company subscription includes workforce tools. Trading and school products use separate workspaces and subscriptions.')).toBeVisible();
+ expect(screen.queryByText('Private inventory data')).toBeNull();
+});

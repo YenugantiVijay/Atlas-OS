@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useOrg } from "@/features/organizations/OrgContext";
-import { PORTALS, portalEntry } from "@/lib/portal-entry";
+import { PORTALS, portalEntry, productEntry } from "@/lib/portal-entry";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -27,7 +27,7 @@ export function PeopleDashboard() {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">
-          {isPeoplePortal ? PORTALS[portal] + " Portal" : "People & workplace"}
+          {isPeoplePortal ? PORTALS[portal] + " Portal" : productEntry() === "company" ? "Atlas People — Company Portal" : "People & workplace"}
         </h1>
         <Card>
           <p>

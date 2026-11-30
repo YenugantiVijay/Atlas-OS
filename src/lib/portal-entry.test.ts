@@ -45,3 +45,11 @@ it('offers people, payroll and banking navigation in every supported industry',(
   expect(portalPathAllowed(portal,'/bank-accounts')).toBe(false);
  }
 });
+
+it('isolates company sign-in sessions and excludes ERP pages from the company product',()=>{
+ const scopes=['company','school','electrical'].map(id=>{window.history.replaceState({},'','/?tool='+id+'&portal=owner');return sessionScope();});
+ expect(new Set(scopes).size).toBe(3);
+ expect(productEntry('?tool=company')).toBe('company');
+ for(const route of ['/products','/invoices','/school','/orders','/ai'])expect(showsIndustryNavigation('company',route)).toBe(false);
+ for(const role of ['owner','hr','team_lead','employee'] as const)expect(new URL(portalHref('company',role)).search).toBe('?tool=company&portal='+role);
+});

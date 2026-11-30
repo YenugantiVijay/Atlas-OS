@@ -15,7 +15,7 @@ import { industryDownloadHref } from '../data/industry-downloads';
     <Container size="wide" class="py-12 sm:py-16">
       <div data-enter class="mb-8 max-w-3xl space-y-3 sm:mb-10">
         <h1 class="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">Atlas OS by industry</h1>
-        <p class="text-lg leading-relaxed text-content-secondary">Explore how Atlas OS handles stock, sales, and collections in your line of trade.</p>
+        <p class="text-lg leading-relaxed text-content-secondary">Explore how Atlas OS handles industry workflows, school operations and company workforce management.</p>
       </div>
       {INDUSTRY_GROUPS.map(group=><section id={group.id} aria-labelledby={group.id+'-title'} class="mb-10"><h2 id={group.id+'-title'} class="mb-2 text-2xl font-bold">{group.label}</h2><p class="mb-5 text-content-secondary">{group.description}</p><ul data-reveal-group class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {INDUSTRY_SOLUTIONS.filter(industry=>group.tools.some(id=>id===industry.id)).map(industry => (
