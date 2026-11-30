@@ -934,7 +934,7 @@ export const OrgProvider: React.FC<{ children: React.ReactNode; requireAuthentic
     }
   };
 
-  useWorkspaceSession(isDemoMode ? undefined : session?.user.id, sessionScope() || 'workspace', signOut);
+  useWorkspaceSession(isDemoMode ? null : session, signOut);
 
   const enterDemoMode = () => {
     setIsDemoMode(true);

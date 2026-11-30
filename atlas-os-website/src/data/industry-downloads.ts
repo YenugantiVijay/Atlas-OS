@@ -2,7 +2,7 @@ import { INDUSTRY_TOOLS, type IndustryToolId } from '../../../src/lib/industry-t
 import { APP_CONFIG } from './releases';
 
 export { INDUSTRY_TOOLS };
-export const industryDownloadHref = (id: string) => `/download/${id}/`;
+export const industryDownloadHref = (id: string) => `/workspaces/${id}/`;
 
 export function industryLaunch(id: IndustryToolId) {
   const configured = APP_CONFIG.webAppUrl.trim();
@@ -14,11 +14,8 @@ export function industryLaunch(id: IndustryToolId) {
     if ((!localHttp && url.protocol !== 'https:') || url.username || url.password) return undefined;
     url.searchParams.set('tool', id);
     url.hash = '/';
-    const shortcut = '[InternetShortcut]\r\nURL=' + url.href + '\r\n';
     return {
       url: url.href,
-      shortcut: 'data:application/octet-stream;base64,' + Buffer.from(shortcut).toString('base64'),
-      filename: `Atlas-OS-${id}.url`,
       local: localHttp,
     };
   } catch {

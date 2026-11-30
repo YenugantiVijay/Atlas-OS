@@ -1,3 +1,5 @@
+> Updated: online-only delivery and the 24-hour session rule supersede the earlier browser inactivity policy below. See ONLINE_ONLY_SESSIONS.md.
+
 # Client access and website release — 30 November 2026
 
 ## Client login policies

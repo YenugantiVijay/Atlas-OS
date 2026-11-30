@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 import http from 'node:http';
 import fs from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { INDUSTRY_TOOLS } from '../../src/lib/industry-tools';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,7 +113,7 @@ test('Industries spans the desktop header and supports keyboard dismissal', asyn
   await expect(toggle).toBeFocused();
   await toggle.click();
   await panel.getByRole('link', { name: /Retail & Wholesale Counters/ }).click();
-  await expect(page).toHaveURL(/\/download\/retail-wholesale\/?$/);
+  await expect(page).toHaveURL(/\/workspaces\/retail-wholesale\/?$/);
 });
 
 test('on mobile the industry cards expand inside the navigation drawer', async ({ page }) => {
@@ -127,7 +126,7 @@ test('on mobile the industry cards expand inside the navigation drawer', async (
   await drawer.locator('summary').filter({ hasText: 'Industries' }).click();
   await expect(shop).toBeVisible();
   await shop.click();
-  await expect(page).toHaveURL(/\/download\/small-business\/?$/);
+  await expect(page).toHaveURL(/\/workspaces\/small-business\/?$/);
 });
 
 test('Escape closes the mobile navigation and returns keyboard focus', async ({ page }) => {
@@ -603,34 +602,17 @@ test('homepage typing settles and respects reduced motion, and the mobile footer
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test('all industry cards open matching workspaces, installation and shortcut exports', async ({ page }) => {
-  test.setTimeout(90000); // Seventeen complete page/download flows on one worker.
-  for (const [id, tool] of Object.entries(INDUSTRY_TOOLS)) {
-    await page.goto('/solutions/');
-    await page.locator(`main a[href="/download/${id}/"]`).click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(tool.name);
-    await expect(page.getByRole('region', { name: 'Workspace preview' })).toContainText(tool.tasks[0].label);
-    const start = page.getByRole('link', { name: 'Open in browser' });
-    const download = page.getByRole('link', { name: 'Export browser shortcut' });
-    const install = page.getByRole('link', { name: 'Install Atlas OS', exact: true });
-    await expect(install).toBeVisible();
-    const installUrl = new URL((await install.getAttribute('href'))!);
-    expect(installUrl.pathname).toBe('/install.html');
-    expect(installUrl.origin).toBe(new URL((await start.getAttribute('href'))!).origin);
-    await expect(page.getByText(/Chromium on Windows may rename it to \.download/)).toBeVisible();
-    await expect(download).toHaveAttribute('download', 'Atlas-OS-' + id + '.url');
-    await expect(start).toHaveAttribute('href', new RegExp('[?&]tool=' + id + '#/$'));
-    const opened = page.waitForEvent('download');
-    await download.click();
-    const file = await opened;
-    // Chromium's Windows shell-integration safeguard replaces .url with .download.
-    // https://chromium.googlesource.com/chromium/src/+/refs/heads/main/net/base/filename_util_internal.cc
-    expect(file.suggestedFilename()).toBe('Atlas-OS-' + id + (process.platform === 'win32' ? '.download' : '.url'));
-    const shortcut = await readFile(await file.path(), 'utf8');
-    expect(shortcut).toBe('[InternetShortcut]\r\nURL=' + await start.getAttribute('href') + '\r\n');
-  }
+test('all industries open online workspaces without installers or shortcut exports',async({page})=>{
+ test.setTimeout(90000);
+ for(const [id,tool] of Object.entries(INDUSTRY_TOOLS)){
+  await page.goto('/workspaces/'+id+'/');
+  await expect(page.getByRole('heading',{level:1})).toContainText(tool.name);
+  await expect(page.getByRole('region',{name:'Workspace preview'})).toContainText(tool.tasks[0].label);
+  await expect(page.getByRole('link',{name:'Open in browser'})).toHaveAttribute('href',new RegExp('[?&]tool='+id+'#/$'));
+  await expect(page.getByRole('link',{name:'Install Atlas OS',exact:true})).toHaveCount(0);
+  await expect(page.locator('a[download]')).toHaveCount(0);
+ }
 });
-
 
 test('school solution describes student workflows and defaults to a school enquiry', async ({ page }) => {
   await page.goto('/solutions/school/');

@@ -1,41 +1,39 @@
+import { SESSION_ENDED_EVENT } from '@/lib/session-fetch';
 import { useEffect, useRef } from 'react';
-import { sessionExpired } from './access-policy';
+import type { Session } from '@supabase/supabase-js';
+import { sessionStartedAt, WORKSPACE_SESSION_MS } from './access-policy';
 
-/** Browser inactivity protection supplements database authorization and MFA. */
-export function useWorkspaceSession(userId: string | undefined, scope: string, signOut: () => Promise<void>) {
+/** API checks the real auth.sessions row. This timer supplies the matching browser UX. */
+export function useWorkspaceSession(session: Session | null, signOut: () => Promise<void>) {
   const signOutRef = useRef(signOut);
   signOutRef.current = signOut;
+  const token = session?.access_token;
   useEffect(() => {
-    if (!userId) return;
-    const key = `atlas-session-policy:${scope}:${userId}`;
-    const now = Date.now();
-    let started = now;
-    let activity = now;
+    if (!token) return;
+    const started = sessionStartedAt(token);
     let exiting = false;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (Number.isFinite(saved?.started) && Number.isFinite(saved?.activity)) {
-        started = saved.started; activity = saved.activity;
-      }
-    } catch { /* Storage can be unavailable; in-memory protection still applies. */ }
-    const save = () => { try { sessionStorage.setItem(key, JSON.stringify({ started, activity })); } catch { /* in-memory fallback */ } };
-    const check = () => {
-      if (!exiting && sessionExpired(Date.now(), activity, started)) {
+    const end = () => {
+      if (!exiting) {
         exiting = true;
-        try { sessionStorage.removeItem(key); } catch { /* no persisted entry */ }
         void signOutRef.current();
       }
     };
-    const touch = () => { check(); if (!exiting) { activity = Date.now(); save(); } };
-    const events = ['pointerdown', 'keydown', 'touchstart'] as const;
-    events.forEach(event => window.addEventListener(event, touch, { passive: true }));
+    const check = () => {
+      if (!exiting && started !== undefined && Date.now() >= started + WORKSPACE_SESSION_MS) {
+        exiting = true;
+        void signOutRef.current();
+      }
+    };
+    check();
+    const timer = window.setInterval(check, 10000);
+    window.addEventListener(SESSION_ENDED_EVENT, end);
+    window.addEventListener('focus', check);
     document.addEventListener('visibilitychange', check);
-    save(); check();
-    const timer = window.setInterval(check, 15000);
     return () => {
       window.clearInterval(timer);
-      events.forEach(event => window.removeEventListener(event, touch));
+      window.removeEventListener(SESSION_ENDED_EVENT, end);
+      window.removeEventListener('focus', check);
       document.removeEventListener('visibilitychange', check);
     };
-  }, [userId, scope]);
+  }, [token]);
 }

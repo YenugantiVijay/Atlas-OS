@@ -151,19 +151,5 @@ export const ALL_FEATURES: FeatureItem[] = [
       'Confirming a suggestion records an audit event; it does not create a purchase requisition or change stock',
     ],
   },
-  {
-    id: 'desktop-native',
-    title: 'Native Desktop Application — Planned',
-    description: 'A future native application is under consideration. No native installer, offline-posting guarantee or direct hardware integration is currently available.',
-    category: 'dashboard',
-    status: 'planned',
-    statusLabel: 'Coming Soon',
-    iconName: 'Monitor',
-    highlights: [
-      'Planned packaged desktop runtime; supported systems to be confirmed',
-      'Proposed direct printer and scanner integration; not available',
-      'Proposed multi-window counter layouts',
-      'Proposed signed update mechanism; no release packages published',
-    ],
-  },
+
 ];

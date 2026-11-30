@@ -33,14 +33,14 @@ export const FAQS: FaqItem[] = [
   },
   {
     id: 'download-desktop-app',
-    question: 'How can I download the Atlas OS Windows application?',
-    answer: 'Use the Installation Centre to install the web application through Chrome or Edge, or continue online. The PWA is online-first. Native Windows installers are planned and are not available for download.',
+    question: 'Do I need to install Atlas OS?',
+    answer: 'No. Atlas OS currently runs online in your browser. This keeps setup and maintenance costs lower while we focus on the core workflows. Internet is required; no software download is offered.',
     category: 'Download & Deployment',
   },
   {
     id: 'system-requirements',
     question: 'What are the system requirements for Atlas OS?',
-    answer: 'Use a current Chrome or Microsoft Edge browser for installation, with JavaScript, browser storage and internet access for business operations. Other browsers can use the online site where compatible. Native desktop/mobile applications are planned; their hardware requirements have not been established.',
+    answer: 'Use a current browser with JavaScript, browser storage and an internet connection. Atlas OS currently runs online; no software installation is required.',
     category: 'Download & Deployment',
   },
   {

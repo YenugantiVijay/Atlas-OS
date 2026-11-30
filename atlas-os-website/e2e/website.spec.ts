@@ -84,7 +84,7 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
       { path: '/product', titleContains: 'Product Overview' },
       { path: '/features', titleContains: 'Features' },
       { path: '/solutions', titleContains: 'Industry Solutions' },
-      { path: '/download', titleContains: 'Download' },
+      { path: '/online', titleContains: 'Online' },
       { path: '/pricing', titleContains: 'Pricing' },
       { path: '/receipt-templates', titleContains: 'Receipt Templates' },
       { path: '/request-demo', titleContains: 'Request a Personalized Live Demo' },
@@ -148,32 +148,12 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
     expect(software.offers).toBeUndefined();
   });
 
-  test('3. Download center displays honest packaging preview and email registration works', async ({ page }) => {
-    await mockLeadAcknowledgement(page, 'release');
-    await page.goto('/download');
-
-    // Verify packaging preview status badge
-    await expect(page.locator('span:has-text("Packaging Preview")')).toBeVisible();
-    await expect(page.locator('text=Native Windows package planned; no installer released')).toBeVisible();
-
-    // Verify system requirements table
-    await expect(page.locator('text=Native Requirements Not Yet Defined')).toBeVisible();
-    await expect(page.getByText('Not established', { exact: true }).first()).toBeVisible();
-
-    // Verify NO unverified direct .exe download link exists
-    const fakeLinks = page.locator('a[href$=".exe"], a[href$=".msi"]');
-    expect(await fakeLinks.count()).toBe(0);
-    await expect(page.getByRole('heading', { name: 'Desktop Software Installation Guide' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Try the interactive preview' })).toHaveAttribute('href', '/#product-preview');
-
-    // Test notification signup form
-    const notify = page.getByRole('button', { name: 'Notify Me' });
-    await expect(notify).toBeEnabled();
-    const emailInput = page.locator('input[placeholder="Enter work email..."]');
-    await emailInput.fill('hardware.dealer@example.com');
-    await notify.click();
-
-    await expect(page.getByText('Your notification request was accepted for email delivery.')).toBeVisible();
+  test('3. Online access explains the current budget and internet requirement',async({page})=>{
+    await page.goto('/online');
+    await expect(page.getByRole('heading',{name:'Why we’re starting online'})).toBeVisible();
+    await expect(page.getByText(/packaging, device setup and maintenance costs lower/)).toBeVisible();
+    await expect(page.getByText(/After 24 hours, sign in again/)).toBeVisible();
+    await expect(page.locator('a[download],a[href$=".exe"],a[href$=".msi"]')).toHaveCount(0);
   });
 
   test('4. Pricing shows Sprout and Stride quotations and labels Summit as planned', async ({ page }) => {
@@ -388,19 +368,10 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
   });
 });
 
-test('installation centre opens the shared app without forcing an industry', async ({ page }) => {
-  await page.goto('/download/');
-  const centre = page.locator('#installation-centre');
-  const install = centre.getByRole('link', { name: 'Install Atlas OS', exact: true });
-  const online = centre.getByRole('link', { name: 'Continue Online', exact: true });
-  await expect(install).toBeVisible();
-  await expect(online).toBeVisible();
-  const installUrl = new URL((await install.getAttribute('href'))!);
-  const onlineUrl = new URL((await online.getAttribute('href'))!);
-  expect(installUrl.pathname).toBe('/install.html');
-  expect(onlineUrl.origin).toBe(installUrl.origin);
-  expect(onlineUrl.protocol).toBe('https:');
-  expect(onlineUrl.searchParams.has('tool')).toBe(false);
+test('online access opens the shared app without forcing an industry',async({page})=>{
+ await page.goto('/online/');const link=page.getByRole('link',{name:'Continue Online',exact:true});await expect(link).toBeVisible();
+ const url=new URL((await link.getAttribute('href'))!);expect(url.protocol).toBe('https:');expect(url.searchParams.has('tool')).toBe(false);
+ await expect(page.getByRole('link',{name:'Install Atlas OS',exact:true})).toHaveCount(0);
 });
 
 test('Industries presents one unified industry grid and Products exposes truthful plan cards', async ({page}) => {
@@ -429,9 +400,16 @@ test('new industries have solution pages, launch URLs, portal links and matching
   const tool=INDUSTRY_TOOLS[id];
   await page.goto('/solutions/'+id+'/');
   await expect(page.getByRole('heading',{level:1})).toContainText(tool.name, {ignoreCase:true});
-  await page.goto('/download/'+id+'/');
+  await page.goto('/workspaces/'+id+'/');
   const links=page.locator('a[href*="tool='+id+'"]');expect(await links.count()).toBeGreaterThan(0);
   await page.goto('/request-demo');
   await expect(page.locator('select#industry option[value="'+tool.category+'"]')).toHaveCount(1);
  }
+});
+
+test('old tool download links lead to online workspaces',async({page})=>{
+ await page.goto('/download/stationery/');
+ await expect(page).toHaveURL(/workspaces\/stationery/, {timeout:10000});
+ await expect(page.getByRole('link',{name:'Open in browser'})).toBeVisible();
+ await expect(page.locator('a[download]')).toHaveCount(0);
 });

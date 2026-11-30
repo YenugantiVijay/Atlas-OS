@@ -22,7 +22,7 @@ const expectedRoutes = [
   { path: 'client-guide/index.html', titleKeyword: 'Client walkthrough', descKeyword: 'client guide' },
   { path: 'resources/index.html', titleKeyword: 'Resources', descKeyword: 'Atlas Calculators' },
   { path: 'solutions/index.html', titleKeyword: 'Industry Solutions', descKeyword: 'Wholesale' },
-  { path: 'download/index.html', titleKeyword: 'Download Atlas OS', descKeyword: 'Distribution' },
+  { path: 'online/index.html', titleKeyword: 'Use Atlas OS Online', descKeyword: 'browser' },
   { path: 'pricing/index.html', titleKeyword: 'Pricing', descKeyword: 'pricing' },
   { path: 'receipt-templates/index.html', titleKeyword: 'Receipt Templates', descKeyword: 'receipt' },
   { path: 'request-demo/index.html', titleKeyword: 'Request a Personalized Live Demo', descKeyword: 'walkthrough' },
@@ -101,7 +101,7 @@ if (fs.existsSync(sitemapPath)) {
     '/product',
     '/features',
     '/solutions',
-    '/download',
+    '/online',
     '/pricing',
     '/receipt-templates',
     '/request-demo',
@@ -143,7 +143,7 @@ if (!fs.existsSync(firebaseConfigPath)) {
 }
 
 // 5. Check desktop installer integrity rule: NO fake .exe or .msi download links
-const downloadHtml = fs.readFileSync(path.join(distDir, 'download/index.html'), 'utf8');
+const downloadHtml = fs.readFileSync(path.join(distDir, 'online/index.html'), 'utf8');
 const fakeInstallerRegex = /href=["'][^"']*\.(exe|msi)["']/i;
 if (fakeInstallerRegex.test(downloadHtml)) {
   console.error('[FAIL] Packaging honesty violation: Found unverified .exe or .msi download link in download page!');

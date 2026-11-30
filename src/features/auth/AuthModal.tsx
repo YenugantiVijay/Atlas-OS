@@ -287,7 +287,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="email"
             required
             disabled={isSubmitting}
-            autoComplete="email"
+            autoComplete={mode === 'signin' ? 'username' : 'email'}
+            name="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="e.g. owner@enterprise.com"
@@ -297,6 +298,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {passwordRequired && <div className="relative">
             <Input
               label="Password"
+              name="password"
               type={showPassword ? 'text' : 'password'}
               required
               disabled={isSubmitting}
@@ -320,7 +322,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             />
           </div>}
 
-          <p className="text-xs leading-relaxed text-content-secondary">{mode === 'signup' ? 'Use a unique passphrase of at least 12 characters. ' : ''}Use your own account. Your school or business assigns your role and workspace. Cloud access requires an authenticator; inactive browser sessions sign out after 30 minutes.</p>
+          <p className="text-xs leading-relaxed text-content-secondary">{mode === 'signup' ? 'Use a unique passphrase of at least 12 characters. ' : ''}Use your own account. Your school or business assigns your role and workspace. Cloud access requires an authenticator; sessions end after 24 hours. Sign in again and verify your authenticator. Save passwords in your browser only on a personal device.</p>
 
           <Button
             type="submit"

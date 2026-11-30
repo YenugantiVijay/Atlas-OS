@@ -120,20 +120,7 @@ test('Demo Request only confirms genuine server acknowledgement', async ({ page 
   expect(await page.evaluate(() => localStorage.getItem('atlas_saved_enquiries'))).toBeNull();
 });
 
-test('Desktop release signup requires an actual server acknowledgement', async ({ page }) => {
-  let kind = '';
-  await page.route('https://api.example.test/**', async (route) => {
-    kind = route.request().postDataJSON().kind;
-    await route.fulfill({ status: 200, contentType: 'application/json',
-      headers: { 'Access-Control-Allow-Origin': `http://127.0.0.1:${process.env.ATLAS_WEBSITE_TEST_PORT || '14321'}` },
-      body: JSON.stringify({ ok: true, reference: 'receipt-53' }) });
-  });
-  await page.goto('/download');
-  const notify = page.getByRole('button', { name: 'Notify Me' });
-  await expect(notify).toBeEnabled();
-  await page.getByPlaceholder('Enter work email...').fill('shop@example.com');
-  await notify.click();
-  await expect(page.getByText('Your notification request was accepted for email delivery.')).toBeVisible();
-  expect(kind).toBe('release');
-  expect(await page.evaluate(() => localStorage.getItem('atlas_download_subscribers'))).toBeNull();
+test('online-only page does not collect desktop release subscriptions',async({page})=>{
+ await page.goto('/online');await expect(page.getByRole('button',{name:'Notify Me'})).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:'Open your browser. Get to work.'})).toBeVisible();
 });
