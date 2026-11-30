@@ -674,3 +674,12 @@ test('pricing switches exact annual totals and keeps scope explicit',async({page
  await page.screenshot({path:testInfo.outputPath('pricing-mobile.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+
+test('company portal is listed with dedicated sign-in entries and mobile layout',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.goto('/');await page.getByRole('button',{name:'Industries',exact:true}).click();const menu=page.locator('#industries-panel');await expect(menu.getByRole('link',{name:'Atlas People — Company Portal',exact:true})).toHaveAttribute('href','/company/');await menu.getByRole('link',{name:'Atlas People — Company Portal',exact:true}).click();
+ await expect(page.getByRole('heading',{level:1})).toContainText('Atlas People.');await expect(page.getByText('Online only. A separate company workspace and subscription. No ERP purchase is required.')).toBeVisible();
+ for(const [name,id] of [['Owner / Admin','owner'],['HR','hr'],['Team Lead','team_lead'],['Employee','employee']]){const url=new URL(await page.getByRole('link',{name:name+' sign in',exact:true}).getAttribute('href')||'');expect(url.hostname).toBe('atlas-os-8328y-people.web.app');expect(url.searchParams.get('tool')).toBe('company');expect(url.searchParams.get('portal')).toBe(id);expect(url.hash).toBe('#/people');}
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.getByRole('link',{name:'Request a company demo',exact:true}).click();await expect(page.locator('#industry')).toHaveValue('company_workforce');await expect(page.locator('#primaryRequirement')).toHaveValue('people_payroll');
+});
+test('industry pages explain the separate company subscription',async({page})=>{await page.goto('/workspaces/ice-cream-stalls/');await expect(page.getByRole('heading',{name:'Need a company workforce portal?'})).toBeVisible();await expect(page.getByText(/an ERP or school subscription does not automatically include it/)).toBeVisible();await page.goto('/solutions/grocery/');await expect(page.getByRole('heading',{name:'A separate company portal for your workforce'})).toBeVisible();});
