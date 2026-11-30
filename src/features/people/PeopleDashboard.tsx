@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useOrg } from "@/features/organizations/OrgContext";
-import { portalEntry } from "@/lib/portal-entry";
+import { PORTALS, portalEntry } from "@/lib/portal-entry";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -21,9 +21,28 @@ import {
 } from "@/services/people.service";
 export function PeopleDashboard() {
   const org = useOrg();
-  return !org.currentOrg || !org.currentUser || org.isDemoMode ? (
-    <Card>Sign in to your online workspace to open your people portal.</Card>
-  ) : (
+  if (!org.currentOrg || !org.currentUser || org.isDemoMode) {
+    const portal = portalEntry();
+    const isPeoplePortal = ["employee", "manager", "hr", "team_lead"].includes(portal);
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">
+          {isPeoplePortal ? PORTALS[portal] + " Portal" : "People & workplace"}
+        </h1>
+        <Card>
+          <p>
+            {portal === "employee"
+              ? "Sign in to a cloud workspace to use employee attendance."
+              : "Sign in to your online workspace to open your people portal."}
+          </p>
+          <p className="mt-2 text-sm text-content-secondary">
+            No staff, payroll or bank records are simulated in this preview.
+          </p>
+        </Card>
+      </div>
+    );
+  }
+  return (
     <PeopleWorkspace
       key={org.currentOrg.id + org.currentUser.id}
       org={org.currentOrg.id}

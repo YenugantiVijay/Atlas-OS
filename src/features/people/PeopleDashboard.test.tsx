@@ -7,14 +7,14 @@ import * as service from "@/services/people.service";
 import { PeopleDashboard } from "./PeopleDashboard";
 import { BankRecords } from "./BankRecords";
 import { PayrollPage } from "./PayrollPage";
-const state = vi.hoisted(() => ({ role: "owner", editable: true }));
+const state = vi.hoisted(() => ({ role: "owner", editable: true, demo: false }));
 vi.mock("@/features/organizations/OrgContext", () => ({
   useOrg: () => ({
     currentOrg: { id: "org-a" },
     currentUser: { id: "user-a" },
     currentRole: state.role,
     canWriteOperations: state.editable,
-    isDemoMode: false,
+    isDemoMode: state.demo,
   }),
 }));
 vi.mock("@/features/team/StaffClockPage", () => ({
@@ -60,11 +60,31 @@ beforeEach(() => {
   vi.restoreAllMocks();
   state.role = "owner";
   state.editable = true;
+  state.demo = false;
   vi.spyOn(service, "peopleRead").mockResolvedValue(data);
   vi.spyOn(service, "peopleWrite").mockResolvedValue("saved");
 });
 afterEach(() => window.history.replaceState({}, "", "/"));
 describe("People and payroll portals", () => {
+  it.each([
+    ["employee", "Employee Portal"],
+    ["manager", "Manager / HR Portal"],
+    ["hr", "HR Portal"],
+    ["team_lead", "Team Lead Portal"],
+  ])("keeps the %s demo landing read-only and free of cloud requests", (portal, title) => {
+    state.demo = true;
+    window.history.replaceState({}, "", "/?portal=" + portal);
+    open(<PeopleDashboard />);
+    expect(screen.getByRole("heading", { name: title })).toBeVisible();
+    if (portal === "employee") {
+      expect(screen.getByText("Sign in to a cloud workspace to use employee attendance.")).toBeVisible();
+    }
+    expect(screen.getByText(/No staff, payroll or bank records are simulated/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Payslips" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Payroll register/ })).toBeNull();
+    expect(service.peopleRead).not.toHaveBeenCalled();
+    expect(service.peopleWrite).not.toHaveBeenCalled();
+  });
   it("gives employee personal tabs and keeps payroll administration out", async () => {
     window.history.replaceState({}, "", "/?portal=employee");
     open(<PeopleDashboard />);
