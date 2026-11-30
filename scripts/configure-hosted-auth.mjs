@@ -6,6 +6,11 @@ export async function configureHostedAuth({ projectRef, token, apply = false, re
   if (!token?.trim()) throw new Error('Set SUPABASE_ACCESS_TOKEN in your terminal before running this command.');
 
   const desired = {
+    password_min_length: 12,
+    security_update_password_require_reauthentication: true,
+    mailer_secure_email_change_enabled: true,
+    external_anonymous_users_enabled: false,
+    refresh_token_rotation_enabled: true,
     mailer_subjects_magic_link: 'Your Atlas OS sign-in code',
     mailer_templates_magic_link_content: await readFile(new URL('../docs/auth-email/sign-in-code.html', import.meta.url), 'utf8'),
     mailer_subjects_confirmation: 'Verify your Atlas OS email',
@@ -56,7 +61,7 @@ async function main() {
     apply: args.includes('--apply'),
   });
   console.log(`Project ${result.projectRef}`);
-  console.log(result.applied ? 'Email-code templates and TOTP settings verified.' : 'Read-only Auth configuration check completed.');
+  console.log(result.applied ? 'Password, email-code and TOTP settings verified.' : 'Read-only Auth configuration check completed.');
   console.log(`Settings ${result.applied ? 'updated' : 'requiring an update'}: ${result.changes.length}`);
   if (!result.applied && result.changes.length) console.log('Add --apply to update these settings.');
   if (result.emailHookEnabled) console.log('A custom email hook is active. Its email content also needs verification.');

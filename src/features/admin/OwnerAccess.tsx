@@ -1,3 +1,4 @@
+import { useWorkspaceSession } from '@/features/auth/useWorkspaceSession';
 import { useEffect, useState } from 'react';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
@@ -17,6 +18,10 @@ export function OwnerAccess() {
   const [access, setAccess] = useState<Access>('loading');
 
   const [retry, setRetry] = useState(0);
+  useWorkspaceSession(session, async () => {
+    cache.clear(); setSession(null); setAccess('signed-out');
+    await supabase?.auth.signOut({ scope: 'local' });
+  });
 
   useEffect(() => {
     if (!supabase) return;

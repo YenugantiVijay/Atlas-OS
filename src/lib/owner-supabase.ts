@@ -1,9 +1,11 @@
+import { sessionAwareFetch } from './session-fetch';
 import { createClient } from '@supabase/supabase-js';
 import { validateSupabaseConfig } from './supabase';
 
 const config = validateSupabaseConfig();
 export const ownerSupabase = config.valid && config.url && config.key
   ? createClient(config.url, config.key, {
+      global: { fetch: sessionAwareFetch },
       auth: {
         storageKey: 'atlas-owner-auth',
         persistSession: true,

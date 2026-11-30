@@ -10,7 +10,7 @@ import { INVOICE_FORMATS } from '../../data/invoice-formats';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const labels: Record<string, string> = {
   '/product': 'Product', '/features': 'Features', '/solutions': 'Industries', '/pricing': 'Pricing',
-  '/resources': 'Resources', '/calculators': 'Atlas Calculators', '/download': 'Downloads', '/support': 'Help Center',
+  '/resources': 'Resources', '/calculators': 'Atlas Calculators', '/online': 'Online access', '/support': 'Help Center',
   '/about': 'About', '/contact': 'Contact', '/security': 'Security', '/request-demo': 'Request a demo',
   '/gst-documents': 'E-invoice and e-way bill', '/invoice-formats': 'Invoice Formats',
   '/receipt-templates': 'Receipt templates', '/client-guide': 'Client walkthrough',
@@ -21,7 +21,7 @@ const tool = CALCULATORS.find(item => path === '/calculators/' + item.id);
 const invoice = INVOICE_FORMATS.find(item => path === '/invoice-formats/' + item.id);
 const crumbs = [{ label: 'Home', href: '/' }];
 if (industry) crumbs.push({ label: 'Industries', href: '/solutions/' }, { label: industry.label, href: path });
-else if (download) crumbs.push({ label: 'Downloads', href: '/download/' }, { label: download[1].name, href: path });
+else if (download) crumbs.push({ label: 'Online access', href: '/online/' }, { label: download[1].name, href: path });
 else if (tool || path === '/gst-calculator') {
   crumbs.push({ label: 'Resources', href: '/resources/' }, { label: 'Atlas Calculators', href: '/calculators/' },
     { label: tool?.label ?? 'GST Calculator', href: path });

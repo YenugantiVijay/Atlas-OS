@@ -6,7 +6,7 @@ import type { ReleaseManifest } from '../types';
  * Truthful Architecture:
  * No fake .exe or .msi installers are fabricated. 
  * Atlas OS Desktop is planned; no packaged release is available.
- * This manifest drives the Download Center with 100% transparency.
+ * This manifest drives the Online access with 100% transparency.
  */
 export const OFFICIAL_RELEASES: ReleaseManifest[] = [
   {

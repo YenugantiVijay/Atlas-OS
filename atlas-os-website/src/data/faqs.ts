@@ -22,7 +22,7 @@ export const FAQS: FaqItem[] = [
   {
     id: 'multi-org-support',
     question: 'Does Atlas OS support multiple business organizations?',
-    answer: 'Yes. Atlas OS features an enterprise multi-tenant architecture. Business owners can switch between organizations they have access to from a single account. Each organization maintains its own isolated database scope, inventory catalog, customer ledgers, and GSTIN profiles.',
+    answer: 'Yes. Sign in with your own account and switch between organizations assigned to you. Each organization has separate products, customer balances and permissions. A subscription covers only its agreed organization and industry.',
     category: 'Product & Features',
   },
   {
@@ -33,14 +33,14 @@ export const FAQS: FaqItem[] = [
   },
   {
     id: 'download-desktop-app',
-    question: 'How can I download the Atlas OS Windows application?',
-    answer: 'Use the Installation Centre to install the web application through Chrome or Edge, or continue online. The PWA is online-first. Native Windows installers are planned and are not available for download.',
+    question: 'Do I need to install Atlas OS?',
+    answer: 'No. Atlas OS currently runs online in your browser. This keeps setup and maintenance costs lower while we focus on the core workflows. Internet is required; no software download is offered.',
     category: 'Download & Deployment',
   },
   {
     id: 'system-requirements',
     question: 'What are the system requirements for Atlas OS?',
-    answer: 'Use a current Chrome or Microsoft Edge browser for installation, with JavaScript, browser storage and internet access for business operations. Other browsers can use the online site where compatible. Native desktop/mobile applications are planned; their hardware requirements have not been established.',
+    answer: 'Use a current browser with JavaScript, browser storage and an internet connection. Atlas OS currently runs online; no software installation is required.',
     category: 'Download & Deployment',
   },
   {
@@ -58,7 +58,7 @@ export const FAQS: FaqItem[] = [
   {
     id: 'pricing-structure',
     question: 'How will Atlas OS be priced?',
-    answer: 'Atlas Sprout covers shop billing and drawer closing. Atlas Stride adds goods receiving, purchasing and supplier price history. Atlas Summit is planned for multi-branch businesses. Request a demo to confirm the proposed terms.',
+    answer: 'Sprout starts at ₹499 monthly or ₹4,990 yearly. Stride is ₹999 monthly or ₹9,990 yearly and adds purchasing, receiving and supplier rates. Prices exclude applicable taxes. Summit is planned; confirm your industry setup and terms in a quotation.',
     category: 'Pricing & Trials',
   },
 ];

@@ -2,12 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/common/Container.astro';
 import Button from '../components/common/Button.astro';
-import { Home, FileQuestion, HelpCircle, Download } from 'lucide-react';
+import { Home, FileQuestion, HelpCircle, Globe } from 'lucide-react';
 ---
 
 <BaseLayout 
   title="404 — Page Not Found | Atlas OS"
-  description="The page you requested could not be found (Error 404). Explore Atlas OS features, solutions, download center, or request a live demonstration."
+  description="The page you requested could not be found (Error 404). Explore Atlas OS features, solutions, online access, or request a live demonstration."
 >
   <section class="min-h-[75vh] flex items-center justify-center py-20 bg-radial-glow relative overflow-hidden">
     <Container>
@@ -31,9 +31,9 @@ import { Home, FileQuestion, HelpCircle, Download } from 'lucide-react';
             <Home className="w-4 h-4 mr-2" />
             <span>Return to Homepage</span>
           </Button>
-          <Button href="/download" variant="outline" size="md" class="font-semibold">
-            <Download className="w-4 h-4 mr-2" />
-            <span>Download Center</span>
+          <Button href="/online" variant="outline" size="md" class="font-semibold">
+            <Globe className="w-4 h-4 mr-2" />
+            <span>Online access</span>
           </Button>
           <Button href="/support" variant="secondary" size="md" class="font-semibold">
             <HelpCircle className="w-4 h-4 mr-2" />

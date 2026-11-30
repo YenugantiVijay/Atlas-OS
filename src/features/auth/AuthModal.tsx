@@ -1,3 +1,4 @@
+import { newPasswordError } from './access-policy';
 import { productEntry, productName, portalEntry, PORTALS } from '@/lib/portal-entry';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -126,8 +127,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    if (!pending && passwordRequired && password.length < 6) {
-      setErrorMessage('Password must be at least 6 characters long.');
+    if (!pending && mode === 'signup' && newPasswordError(password)) {
+      setErrorMessage(newPasswordError(password));
       return;
     }
 
@@ -191,8 +192,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       title={pending ? 'Check your email' : mode === 'signin' ? (productEntry() ? 'Sign in to ' + productName(productEntry()) + ' · ' + PORTALS[portalEntry()] : 'Sign In to Atlas OS') : 'Create Atlas OS Account'}
       description={
         pending ? pending.purpose === 'signin'
-          ? `If ${pending.email} has an Atlas OS account, a six-digit code will arrive in its inbox.`
-          : `Enter the six-digit code for ${pending.email}. Request a new code if needed.`
+          ? `If ${pending.email} has an Atlas OS account, a sign-in email will arrive. Open its link, or enter the six-digit code if the email includes one.`
+          : `Open the verification link sent to ${pending.email}, or enter its six-digit code if included.`
           : mode === 'signin' ? 'Sign in with your password or an email code.' : 'Verify your email. Workspace and student access must still be assigned; creating an account does not grant a subscription.'
       }
       maxWidth="md"
@@ -286,7 +287,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="email"
             required
             disabled={isSubmitting}
-            autoComplete="email"
+            autoComplete={mode === 'signin' ? 'username' : 'email'}
+            name="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="e.g. owner@enterprise.com"
@@ -296,9 +298,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {passwordRequired && <div className="relative">
             <Input
               label="Password"
+              name="password"
               type={showPassword ? 'text' : 'password'}
               required
               disabled={isSubmitting}
+              minLength={mode === 'signup' ? 12 : undefined}
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -317,6 +321,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               }
             />
           </div>}
+
+          <p className="text-xs leading-relaxed text-content-secondary">{mode === 'signup' ? 'Use a unique passphrase of at least 12 characters. ' : ''}Use your own account. Your school or business assigns your role and workspace. Cloud access requires an authenticator; sessions end after 24 hours. Sign in again and verify your authenticator. Save passwords in your browser only on a personal device.</p>
 
           <Button
             type="submit"

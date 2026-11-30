@@ -2,8 +2,8 @@ import {test,expect,Page} from '@playwright/test';
 const user='11111111-1111-4111-8111-111111111111';
 const overview={clients:12,active:8,open_reports:3,urgent_reports:1,overdue_reports:2,due_renewals:2,months:['06','07','08','09','10','11'].map((month,i)=>({month:'2026-'+month,purchases:i+1,revenue:(i+1)*2499})),products:[{product:'professional',purchases:14,revenue:34986},{product:'starter',purchases:7,revenue:6993}],report_areas:[{area:'billing',reports:3}],recent_reports:[{id:'ticket-1',subject:'Fixture billing review',area:'billing',source:'erp',priority:'urgent',created_at:'2026-11-29T12:00:00Z'}],updated_at:'2026-11-29T12:00:00Z'};
 const operations={observed_at:'2026-11-29T12:00:00Z',pending_declarations:2,trial_workspaces:3,active_members:28,student_records:820,staff_records:48,stock_movements:3456,issued_invoices:950,owner_seats:1,tables_without_rls:0,industries:[{product:'school',workspaces:2},{product:'ice-cream-stalls',workspaces:8}],queue:[{id:'22222222-2222-4222-8222-222222222222',name:'Fixture school',category:'school',reason:'Declaration review',ends_at:null}],events:[{id:'1',action:'set_subscription',entity_id:'22222222-2222-4222-8222-222222222222',created_at:'2026-11-29T12:00:00Z',actor_seat:1,workspace:'Fixture school'}]};
-async function prepare(page:Page,options:{blocked?:boolean;failed?:boolean}={}){
- const now=Math.floor(Date.now()/1000);const token=[{alg:'HS256',typ:'JWT'},{sub:user,role:'authenticated',aud:'authenticated',exp:now+3600,iat:now,aal:'aal2',amr:[{method:'totp',timestamp:now}]},'synthetic-signature'].map((item,i)=>i===2?String(item):Buffer.from(JSON.stringify(item)).toString('base64url')).join('.');
+async function prepare(page:Page,options:{blocked?:boolean;failed?:boolean;age?:number}={}){
+ const now=Math.floor(Date.now()/1000);const token=[{alg:'HS256',typ:'JWT'},{sub:user,role:'authenticated',aud:'authenticated',exp:now+3600,iat:now,aal:'aal2',amr:[{method:'password',timestamp:now-(options.age??0)},{method:'totp',timestamp:now-(options.age??0)}]},'synthetic-signature'].map((item,i)=>i===2?String(item):Buffer.from(JSON.stringify(item)).toString('base64url')).join('.');
  await page.addInitScript(({token,user,now})=>localStorage.setItem('atlas-owner-auth',JSON.stringify({access_token:token,refresh_token:'synthetic-refresh',expires_at:now+3600,expires_in:3600,token_type:'bearer',user:{id:user,email:'owner@example.test',aud:'authenticated',role:'authenticated',app_metadata:{provider:'email'},user_metadata:{},factors:[]}})),{token,user,now});
  await page.route('**/auth/v1/**',route=>route.fulfill({json:{id:user,email:'owner@example.test',aud:'authenticated',role:'authenticated',factors:[{id:'factor',factor_type:'totp',status:'verified'}]}}));
  await page.route('**/rest/v1/rpc/**',async route=>{
@@ -29,3 +29,14 @@ test('owner command center, queue, search, industry coverage and activity work o
 });
 test('owner seat denial never exposes the new management panels',async({page})=>{await prepare(page,{blocked:true});await page.goto('/owner/');await expect(page.getByText('This account is not authorized for the owner console.')).toBeVisible();await expect(page.getByRole('navigation',{name:'Owner sections'})).toHaveCount(0);});
 test('an unavailable operational snapshot displays a failure instead of invented zeros',async({page})=>{await prepare(page,{failed:true});await page.goto('/owner/');await page.getByRole('button',{name:'Industry operations',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Operational snapshot unavailable');await expect(page.locator('.owner-industry-grid')).toHaveCount(0);});
+
+test('a refreshed session signs out at the original daily boundary',async({page})=>{
+ test.setTimeout(60000);
+ await page.clock.install({time:new Date()});
+ await prepare(page,{age:24*60*60-60});
+ await page.goto('/owner/');
+ await expect(page.getByRole('heading',{name:'Overview',exact:true})).toBeVisible();
+ await page.clock.runFor(70000);
+ await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ await expect(page.getByRole('navigation',{name:'Owner sections'})).toHaveCount(0);
+});

@@ -240,6 +240,12 @@ async function bootstrapDisposableDatabase(client) {
     GRANT SELECT ON auth.users TO authenticated, anon;
     GRANT ALL ON auth.users TO CURRENT_USER, service_role;
 
+    -- Minimal Auth session metadata for the real daily-session guard.
+    CREATE TABLE IF NOT EXISTS auth.sessions (
+      id uuid PRIMARY KEY, user_id uuid NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(), not_after timestamptz
+    );
+
     -- 7. Auth helper functions
     CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid AS $$
       SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid;
@@ -306,6 +312,8 @@ function assertDisposableDatabase(urlStr) {
  * Strictly asserts identity and active database role before running the callback.
  */
 async function withRoleContext(client, { role = 'authenticated', userId = null, aal = 'aal2' }, fn) {
+  const { rows: sessionRole } = await client.query('SELECT current_user = session_user AS maintenance');
+  if (role === 'authenticated' && userId && sessionRole[0].maintenance) await client.query('INSERT INTO auth.sessions (id,user_id) VALUES ($1,$1) ON CONFLICT (id) DO NOTHING',[userId]);
   // 1. Switch to restricted database role and set transaction/session JWT claims
   await client.query(`SET ROLE ${role};`);
   if (userId) {
@@ -316,7 +324,7 @@ async function withRoleContext(client, { role = 'authenticated', userId = null, 
   await client.query(`SELECT set_config('request.jwt.claim.role', '${role}', false);`);
   const claims = { role };
   if (userId) claims.sub = userId;
-  if (role === 'authenticated') claims.aal = aal;
+  if (role === 'authenticated') { claims.aal = aal; claims.session_id = userId; }
   await client.query("SELECT set_config('request.jwt.claims', $1, false)", [JSON.stringify(claims)]);
 
   // 2. Identity Assertion: verify active database role and auth.uid()

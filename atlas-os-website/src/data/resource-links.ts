@@ -1,4 +1,4 @@
-import { BookOpen, Boxes, Calculator, ClipboardList, Download, FileText, Globe, HelpCircle, Info, Mail, Receipt, Search, ShieldCheck, Truck } from 'lucide-react';
+import { BookOpen, Boxes, Calculator, ClipboardList, FileText, Globe, HelpCircle, Info, Mail, Receipt, Search, ShieldCheck, Truck } from 'lucide-react';
 
 const link = (label: string, href: string, Icon: typeof BookOpen, hue = '#0f766e') => ({ label, href, Icon, hue });
 const invoiceFormats = link('Invoice Formats', '/invoice-formats/', FileText, '#1d4ed8');
@@ -20,7 +20,7 @@ export const RESOURCE_GROUPS = [
     link('E-way bill worksheet', '/calculators/eway-bill-template/', Truck, '#b45309'),
   ] },
   { label: 'Support', links: [
-    link('Download center', '/download', Download, '#1d4ed8'),
+    link('Online access', '/online', Globe, '#1d4ed8'),
     link('Help center & FAQs', '/support', HelpCircle),
     link('Contact team', '/contact', Mail, '#6d28d9'),
   ] },

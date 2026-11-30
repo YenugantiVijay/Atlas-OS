@@ -217,3 +217,13 @@
   .btn-shimmer { transition: translate 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
   .btn-shimmer:hover:not(:disabled) { translate: 0 -1px; }
 }
+
+/* Editorial rhythm: readable body copy, compact metadata, clear heading hierarchy. */
+main { line-height: 1.65; }
+main h1 { text-wrap: balance; line-height: 1.12; }
+main h2 { text-wrap: balance; line-height: 1.2; }
+main h3 { line-height: 1.35; }
+main p { text-wrap: pretty; }
+main p.text-xs, main p.text-sm { font-size: 1rem; line-height: 1.7; }
+main li.text-xs, main ul.text-xs { font-size: .9375rem; line-height: 1.65; }
+@media (max-width: 640px) { main h1 { letter-spacing: -.035em; } }

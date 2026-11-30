@@ -125,7 +125,7 @@ export const FOOTER_SECTIONS = [
     { label: 'Inventory control', href: '/features#inventory' },
     { label: 'GST invoicing', href: '/features#invoicing' },
     { label: 'Pricing plans', href: '/pricing' },
-    { label: 'Download center', href: '/download' },
+    { label: 'Online access', href: '/online' },
   ] },
   { title: 'Industries', links: INDUSTRY_NAVIGATION.map(({ label, href }) => ({ label, href })) },
   { title: 'Resources', links: [

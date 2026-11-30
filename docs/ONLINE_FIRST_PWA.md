@@ -1,3 +1,5 @@
+> Historical installation design — superseded by ONLINE_ONLY_SESSIONS.md. Atlas currently runs online only; do not use the installation instructions below for client onboarding.
+
 # Atlas OS online-first PWA and recovery contract
 
 Date: 26 November 2026. Applies to the existing React/Vite ERP and Astro website. This is an incremental implementation, not a statement that the entire ERP scope is complete.

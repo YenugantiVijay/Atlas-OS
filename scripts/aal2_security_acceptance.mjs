@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 export async function runAal2SecurityAcceptance({
   client, orgAId, ownerAId, withRoleContext, recordTest,
 }) {
@@ -93,4 +94,35 @@ export async function runAal2SecurityAcceptance({
       storageWriteDenied ? 'SQLSTATE 42501' : 'AAL1 storage write was not rejected'
     );
   });
+  // The browser cannot extend access by refreshing a token or opening another tab.
+  const cases = [
+    ['DAILY-01','A session younger than 24 hours is accepted',"interval '23 hours 59 minutes'",ownerAId,null,true],
+    ['DAILY-02','A session at the 24-hour boundary is rejected',"interval '24 hours'",ownerAId,null,false],
+    ['DAILY-03','A refreshed token cannot extend a 25-hour session',"interval '25 hours'",ownerAId,null,false],
+    ['DAILY-04','A session belonging to another user is rejected',"interval '1 hour'",crypto.randomUUID(),null,false],
+    ['DAILY-05','A server-revoked deadline is rejected',"interval '1 hour'",ownerAId,'2000-01-01',false],
+    ['DAILY-06','Future-dated sessions cannot extend access',"interval '-1 hour'",ownerAId,null,false],
+  ];
+  for(const [id,label,age,user,notAfter,allowed] of cases){
+    const sessionId=crypto.randomUUID();
+    await client.query(`INSERT INTO auth.sessions(id,user_id,created_at,not_after) VALUES($1,$2,statement_timestamp()-${age},$3)`,[sessionId,user,notAfter]);
+    let accepted=false,code;
+    try {
+      await withRoleContext(client,{role:'authenticated',userId:ownerAId},async()=>{
+        await client.query("SELECT set_config('request.jwt.claims', (auth.jwt() || jsonb_build_object('session_id',$1::text,'iat',extract(epoch from now())))::text,false)",[sessionId]);
+        await client.query('SELECT public.require_workspace_aal2()'); accepted=true;
+      });
+    }catch(error){code=error.code;}
+    recordTest(id,label,allowed?accepted:!accepted&&code==='PT401',`accepted=${accepted}; code=${code??'none'}`);
+    await client.query('DELETE FROM auth.sessions WHERE id=$1',[sessionId]);
+  }
+  for(const sessionId of [null,'malformed',crypto.randomUUID()]){
+    let denied=false;
+    try{await withRoleContext(client,{role:'authenticated',userId:ownerAId},async()=>{
+      await client.query("SELECT set_config('request.jwt.claims',(auth.jwt() || jsonb_build_object('session_id',$1::text))::text,false)",[sessionId]);
+      await client.query('SELECT public.require_workspace_aal2()');
+    });}catch(error){denied=error.code==='PT401';}
+    recordTest('DAILY-07','Missing, malformed or deleted sessions fail closed',denied,String(sessionId));
+  }
+
 }
