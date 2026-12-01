@@ -71,6 +71,7 @@ export function PayrollWorkspace({
   const [bankPage, setBankPage] = useState(0);
   const [employeeBankPage, setEmployeeBankPage] = useState(0);
   const [staff, setStaff] = useState("");
+  const [draftStaff, setDraftStaff] = useState<{ id: string; name: string } | null>(null);
   const [period, setPeriod] = useState(getBusinessDate().slice(0, 7));
   const [id, setId] = useState<string>(crypto.randomUUID());
   const [revision, setRevision] = useState<number>();
@@ -125,6 +126,7 @@ export function PayrollWorkspace({
     onSuccess: () => {
       setConfirmed(false);
       setRevision(undefined);
+      setDraftStaff(null);
       setId(crypto.randomUUID());
       void client.invalidateQueries({ queryKey: scope });
       void client.invalidateQueries({ queryKey: ["staff-advances"] });
@@ -147,10 +149,12 @@ export function PayrollWorkspace({
         data: { id, revision, staff_id: staff, period: period + "-01", inputs },
       });
     } catch (e) {
+      mutation.reset();
       setError(e instanceof Error ? e.message : "Check pay amounts.");
     }
   }
   function act(r: PayRun, action: string) {
+    setError("");
     mutation.mutate({
       action,
       data: {
@@ -207,6 +211,9 @@ export function PayrollWorkspace({
             }}
             options={[
               { value: "", label: "Choose staff" },
+              ...(draftStaff && !(directory.data?.rows ?? []).some((p) => p.id === draftStaff.id)
+                ? [{ value: draftStaff.id, label: draftStaff.name }]
+                : []),
               ...(directory.data?.rows ?? []).map((p) => ({
                 value: p.id,
                 label: p.display_name,
@@ -414,6 +421,7 @@ export function PayrollWorkspace({
                       setId(r.id);
                       setRevision(r.revision);
                       setStaff(r.staff_id);
+                      setDraftStaff({ id: r.staff_id, name: r.display_name });
                       setPeriod(r.period.slice(0, 7));
                       setMethod(r.inputs.method);
                       setBusinessBank(r.inputs.business_bank_id ?? "");

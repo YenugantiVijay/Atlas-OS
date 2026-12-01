@@ -771,5 +771,67 @@ describe('Excel Financial Reporting & Workbook Engine', () => {
       // Heap allocation for 1,000 invoices should remain under 150 MB
       expect(heapDeltaMb).toBeLessThan(150);
     });
+
+    it('preserves fractional quantities up to 3 decimal places without integer rounding format', async () => {
+      const fractionalInv: Invoice = {
+        id: 'inv-frac-1',
+        organizationId: mockOrg.id,
+        invoiceNumber: 'INV-FRAC-001',
+        customerId: mockCustomerIntra.id,
+        customer: mockCustomerIntra,
+        status: 'ISSUED',
+        invoiceDate: '2025-05-10',
+        dueDate: '2025-06-09',
+        subtotal: 1275,
+        discountAmount: 0,
+        taxAmount: 229.5,
+        totalAmount: 1504.5,
+        totalPaid: 0,
+        createdAt: '2025-05-10T10:00:00Z',
+        updatedAt: '2025-05-10T10:00:00Z',
+        items: [
+          {
+            id: 'item-frac-1',
+            invoiceId: 'inv-frac-1',
+            productId: 'prod-1',
+            productName: 'Submersible Cable 4C',
+            productSku: 'CBL-4C',
+            uom: 'Meters',
+            quantity: 12.75,
+            unitPrice: 100,
+            discountPercent: 0,
+            taxRate: 18,
+            lineSubtotal: 1275,
+            lineTax: 229.5,
+            lineTotal: 1504.5,
+          },
+        ],
+      };
+
+      const buffer = await generateSalesReceiptsWorkbook({
+        organization: mockOrg,
+        criteria: {
+          periodType: 'FY',
+          periodLabel: 'FY 2025–26',
+          startDate: '2025-04-01',
+          endDate: '2026-03-31',
+          documentType: 'ALL',
+          isDemoMode: false,
+        },
+        invoices: [fractionalInv],
+        payments: [],
+      });
+
+      const reader = new ExcelJS.Workbook();
+      await reader.xlsx.load(buffer);
+
+      const prodSheet = reader.getWorksheet('Invoice Products');
+      const qtyCell = prodSheet?.getRow(5).getCell(9);
+      expect(qtyCell?.value).toBe(12.75);
+      expect(qtyCell?.numFmt).not.toBe('#,##0');
+
+      const reconSheet = reader.getWorksheet('Reconciliation');
+      expect(String(reconSheet?.getRow(2).getCell(1).value)).toContain('IST | Business Timezone: Asia/Kolkata (IST)');
+    });
   });
 });

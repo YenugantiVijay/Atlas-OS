@@ -49,6 +49,9 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (ctx) {
+          // Fill white background before JPEG export so transparent PNGs do not render black
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
           const compressed = canvas.toDataURL('image/jpeg', 0.85);
           setError(null);
@@ -115,7 +118,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       />
 
       {error && (
-        <div className="flex items-center gap-1.5 text-xs text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-lg animate-in fade-in">
+        <div role="alert" className="flex items-center gap-1.5 text-xs text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-lg animate-in fade-in">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{error}</span>
         </div>
@@ -173,8 +176,17 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         </div>
       ) : (
         <div
+          role="button"
+          tabIndex={0}
+          aria-label={`Upload ${label}`}
           onClick={() => fileInputRef.current?.click()}
-          className="flex flex-col items-center justify-center p-3.5 rounded-xl border-2 border-dashed border-border bg-surface-panel/60 hover:bg-atlas-50/50 hover:border-atlas-300 transition-all cursor-pointer group"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          className="flex flex-col items-center justify-center p-3.5 rounded-xl border-2 border-dashed border-border bg-surface-panel/60 hover:bg-atlas-50/50 hover:border-atlas-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atlas-600 transition-all cursor-pointer group"
         >
           <div className="w-8 h-8 rounded-lg bg-atlas-100 text-atlas-600 flex items-center justify-center mb-1 group-hover:scale-105 transition-transform shadow-xs">
             <Upload className="w-4 h-4" />

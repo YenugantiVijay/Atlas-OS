@@ -184,7 +184,7 @@ export const SettingsPage: React.FC = () => {
                   onChange={(event) => setReceiptMessage(event.target.value)} placeholder="Thank you for your business." />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="Business Operating Name"
                   required
@@ -198,7 +198,7 @@ export const SettingsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="GSTIN (15 Digits)"
                   value={gstin}
@@ -227,7 +227,7 @@ export const SettingsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="Business Phone"
                   value={phone}
@@ -247,7 +247,7 @@ export const SettingsPage: React.FC = () => {
                 onChange={(e) => setAddressLine1(e.target.value)}
               />
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Input
                   label="City"
                   value={city}

@@ -47,14 +47,21 @@ export function roundMoney(amount: number): number {
  * an explicit fallback rate is passed.
  */
 export function parseTaxRate(val: unknown, fallbackRate?: number): number {
-  if (val === null || val === undefined || val === '') {
+  const trimmedStr = typeof val === 'string' ? val.trim() : val;
+  if (trimmedStr === null || trimmedStr === undefined || trimmedStr === '') {
     if (fallbackRate !== undefined) {
       return fallbackRate;
     }
     throw new Error('Tax rate is required and cannot be omitted or indeterminate');
   }
-  const num = Number(val);
-  if (isNaN(num)) {
+  if (typeof trimmedStr === 'boolean') {
+    if (fallbackRate !== undefined) {
+      return fallbackRate;
+    }
+    throw new Error(`Invalid tax rate: "${String(val)}" is not a valid number`);
+  }
+  const num = Number(trimmedStr);
+  if (!Number.isFinite(num)) {
     if (fallbackRate !== undefined) {
       return fallbackRate;
     }
@@ -70,9 +77,12 @@ export function parseTaxRate(val: unknown, fallbackRate?: number): number {
  * Checks whether a given value is an explicitly defined tax rate (including explicit 0%).
  */
 export function isExplicitTaxRate(val: unknown): boolean {
-  if (val === null || val === undefined || val === '') return false;
-  const num = Number(val);
-  return !isNaN(num) && num >= 0;
+  const trimmedStr = typeof val === 'string' ? val.trim() : val;
+  if (trimmedStr === null || trimmedStr === undefined || trimmedStr === '' || typeof trimmedStr === 'boolean') {
+    return false;
+  }
+  const num = Number(trimmedStr);
+  return Number.isFinite(num) && num >= 0;
 }
 
 export interface LineCalculation {
@@ -339,21 +349,25 @@ export function resolveDocumentPresentation(doc: DocumentHeaderInput): DocumentP
 
   if (doc.items && doc.items.length > 0) {
     for (const it of doc.items) {
-      const qty = Math.max(0, Number(it.quantity) || 0);
-      const price = Math.max(0, Number(it.unitPrice) || 0);
-      const discPct = Math.min(100, Math.max(0, Number(it.discountPercent) || 0));
-      const gPaise = toPaise(qty * price);
-      const dPaise = Math.round(gPaise * (discPct / 100));
+      const rawQty = Number(it.quantity);
+      const rawPrice = Number(it.unitPrice);
+      const rawDisc = Number(it.discountPercent);
+      const qty = Number.isFinite(rawQty) ? Math.max(0, rawQty) : 0;
+      const price = Number.isFinite(rawPrice) ? roundMoney(Math.max(0, rawPrice)) : 0;
+      const discPct = Number.isFinite(rawDisc) ? Math.min(100, Math.max(0, rawDisc)) : 0;
+      const gPaise = roundDecimalProduct(qty, price, 2);
+      const dPaise = roundDecimalProduct(gPaise, discPct, -2);
       const txbPaise = gPaise - dPaise;
       lineGrossPaise += gPaise;
       lineDiscountPaise += dPaise;
       lineTaxablePaise += txbPaise;
 
       if (it.lineTotal !== undefined) {
-        lineTotalPaise += toPaise(Number(it.lineTotal) || 0);
+        const rawLineTotal = Number(it.lineTotal);
+        lineTotalPaise += Number.isFinite(rawLineTotal) ? toPaise(rawLineTotal) : 0;
       } else {
         const tRate = parseTaxRate(it.taxRate, 0);
-        const txPaise = Math.round(txbPaise * (tRate / 100));
+        const txPaise = roundDecimalProduct(txbPaise, tRate, -2);
         lineTaxPaise += txPaise;
         lineTotalPaise += txbPaise + txPaise;
       }

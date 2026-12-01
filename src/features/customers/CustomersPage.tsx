@@ -30,7 +30,7 @@ import { useToast } from '@/components/ui/Toast';
 import { Pagination } from '@/components/ui/Pagination';
 import { paginateArray } from '@/lib/pagination';
 import { formatCurrency } from '@/lib/money';
-import { validateMoneyInput, validateCreditDaysInput } from '@/lib/validation';
+import { validateMoneyInput, validateCreditDaysInput, validateGstin } from '@/lib/validation';
 
 function getInitials(name: string): string {
   if (!name) return 'C';
@@ -204,7 +204,11 @@ export const CustomersPage: React.FC = () => {
   searchParamsRef.current = searchParams;
 
   useEffect(() => {
-    setSearchQuery(searchParams.get('search') || '');
+    const nextSearch = searchParams.get('search') || '';
+    setSearchQuery((prev) => {
+      if (prev !== nextSearch) setPage(1);
+      return nextSearch;
+    });
   }, [searchParams]);
 
   useEffect(() => {
@@ -283,6 +287,12 @@ export const CustomersPage: React.FC = () => {
     const creditDaysVal = validateCreditDaysInput(creditDays, 'Credit days');
     if (!creditDaysVal.valid) {
       showToast('error', 'Validation Error', creditDaysVal.error || 'Invalid credit days.');
+      return;
+    }
+
+    const gstinCheck = validateGstin(gstin);
+    if (!gstinCheck.valid) {
+      showToast('error', 'Validation Error', gstinCheck.error || 'Invalid Indian GSTIN format.');
       return;
     }
 

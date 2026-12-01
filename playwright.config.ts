@@ -7,9 +7,9 @@ const peoplePort = Number(process.env.PLAYWRIGHT_PEOPLE_PORT || e2ePort + 100);
 const peopleBaseURL = `http://127.0.0.1:${peoplePort}`;
 
 export const workspaceWebServer = {
-  command: `npm run dev -- --host 127.0.0.1 --port ${e2ePort} --strictPort`,
+  command: `npx vite --host 127.0.0.1 --port ${e2ePort} --strictPort`,
   url: e2eBaseURL,
-  reuseExistingServer: false,
+  reuseExistingServer: !isCI,
   timeout: 60_000,
 };
 
@@ -22,6 +22,7 @@ export default defineConfig({
   workers: isCI ? 1 : 2,
   timeout: 30_000,
   globalTimeout: 240_000,
+  globalTeardown: './e2e/global-teardown.ts',
   reporter: [
     [isCI ? 'dot' : 'list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
@@ -52,7 +53,7 @@ export default defineConfig({
     workspaceWebServer,
     {
       ...workspaceWebServer,
-      command: `npm run dev -- --config e2e/fixtures/people-vite.config.ts --host 127.0.0.1 --port ${peoplePort} --strictPort`,
+      command: `npx vite --config e2e/fixtures/people-vite.config.ts --host 127.0.0.1 --port ${peoplePort} --strictPort`,
       url: peopleBaseURL,
       // The payroll browser tests use the real client with intercepted synthetic RPCs.
       // Do not require a live Supabase project or change the ordinary workspace tests.

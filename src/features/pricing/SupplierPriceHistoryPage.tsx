@@ -11,10 +11,11 @@ import {
 } from '@/services/supplier-price-history.service';
 import { parseSupplierRate, supplierRateChange } from './supplier-rate-utils';
 import type { Product, Supplier } from '@/types';
+import { getBusinessDate } from '@/lib/dates';
 
 const currency = (rate: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(rate);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => getBusinessDate();
 
 /** A dated, append-only cost record. Neither quotes nor posted GRNs mutate
  * historical stock valuation or the product's configured selling price. */

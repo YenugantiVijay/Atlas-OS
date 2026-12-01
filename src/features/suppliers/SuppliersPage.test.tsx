@@ -316,6 +316,40 @@ describe('SuppliersPage — Operational Write Restrictions & Read-Only Access', 
         );
       });
     });
+
+    it('rejects malformed non-empty GSTIN before calling suppliersService.createSupplier', async () => {
+      setupOrgMock({ canWriteOperations: true });
+
+      render(
+        <MemoryRouter>
+          <SuppliersPage />
+        </MemoryRouter>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Havells India Regional Depot')).toBeInTheDocument();
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: /add supplier/i }));
+      fireEvent.change(screen.getByLabelText(/Supplier Name \/ Depot/i), {
+        target: { value: 'Bad GSTIN Depot' },
+      });
+      fireEvent.change(screen.getByLabelText(/Phone Number/i), {
+        target: { value: '+91 9999988888' },
+      });
+      fireEvent.change(screen.getByLabelText(/GSTIN/i), {
+        target: { value: 'INVALID123' },
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: /Save Supplier/i }));
+
+      expect(mockShowToast).toHaveBeenCalledWith(
+        'error',
+        'Validation Error',
+        expect.stringContaining('Invalid GSTIN format')
+      );
+      expect(suppliersService.createSupplier).not.toHaveBeenCalled();
+    });
   });
 
   // =========================================================================

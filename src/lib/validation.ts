@@ -275,13 +275,35 @@ export const organizationSchema = z
     }
   });
 
+export const VALID_UOMS = [
+  'Nos',
+  'Bags',
+  'Kg',
+  'Litres',
+  'Packs',
+  'Coils',
+  'Meters',
+  'Boxes',
+  'Bundles',
+  'Sets',
+  'Rolls',
+] as const;
+
+function hasAtMostThreeDecimals(val: number): boolean {
+  if (!Number.isFinite(val)) return false;
+  const [mantissa, exp] = val.toString().split(/[eE]/);
+  const fracLen = (mantissa.split('.')[1] || '').length;
+  const exponent = exp ? Number(exp) : 0;
+  return Math.max(0, fracLen - exponent) <= 3;
+}
+
 export const productSchema = z.object({
   sku: z.string().min(2, 'SKU is required').max(50),
   name: z.string().min(3, 'Product name is required').max(150),
   brand: z.string().max(80).optional(),
   category: z.string().min(2, 'Category is required'),
   description: z.string().optional(),
-  uom: z.enum(['Nos', 'Coils', 'Meters', 'Boxes', 'Bundles', 'Sets', 'Rolls', 'Bags', 'Kg', 'Litres', 'Packs']),
+  uom: z.enum(VALID_UOMS),
   purchaseCost: z.number().min(0, 'Purchase cost must be non-negative'),
   sellingPrice: z.number().min(0, 'Selling price must be non-negative'),
   taxRate: z.number().min(0).max(40, 'Tax rate must be between 0% and 40%'),
@@ -289,17 +311,11 @@ export const productSchema = z.object({
   reorderThreshold: z
     .number()
     .min(0, 'Threshold must be non-negative')
-    .refine(
-      (val) => Number.isFinite(val) && (val.toString().split('.')[1] || '').length <= 3,
-      'Threshold can have at most 3 decimal places'
-    ),
+    .refine(hasAtMostThreeDecimals, 'Threshold can have at most 3 decimal places'),
   openingStock: z
     .number()
     .min(0, 'Opening stock must be non-negative')
-    .refine(
-      (val) => Number.isFinite(val) && (val.toString().split('.')[1] || '').length <= 3,
-      'Opening stock can have at most 3 decimal places'
-    )
+    .refine(hasAtMostThreeDecimals, 'Opening stock can have at most 3 decimal places')
     .optional(),
 });
 
@@ -336,14 +352,11 @@ export const orderItemSchema = z.object({
   productId: z.string().guid(),
   productName: z.string(),
   productSku: z.string(),
-  uom: z.enum(['Nos', 'Coils', 'Meters', 'Boxes', 'Bundles', 'Sets', 'Rolls', 'Bags', 'Kg', 'Litres', 'Packs']),
+  uom: z.enum(VALID_UOMS),
   quantity: z
     .number()
     .positive('Quantity must be greater than 0')
-    .refine(
-      (val) => Number.isFinite(val) && (val.toString().split('.')[1] || '').length <= 3,
-      'Quantity can have at most 3 decimal places'
-    ),
+    .refine(hasAtMostThreeDecimals, 'Quantity can have at most 3 decimal places'),
   unitPrice: z.number().min(0, 'Unit price cannot be negative'),
   discountPercent: z.number().min(0).max(100),
   taxRate: z.number().min(0),
@@ -369,10 +382,7 @@ export const stockAdjustmentSchema = z.object({
   quantityChange: z
     .number()
     .refine((val) => val !== 0, 'Adjustment quantity cannot be zero')
-    .refine(
-      (val) => Number.isFinite(val) && (val.toString().split('.')[1] || '').length <= 3,
-      'Adjustment quantity can have at most 3 decimal places'
-    ),
+    .refine(hasAtMostThreeDecimals, 'Adjustment quantity can have at most 3 decimal places'),
   notes: z.string().min(3, 'A reason for adjustment is required for audit trail'),
 });
 

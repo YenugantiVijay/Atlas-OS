@@ -20,6 +20,7 @@ import {
   UOM,
 } from '@/types';
 import { calculateInvoiceBalance, calculateDocumentTotals, parseTaxRate, roundMoney } from './money';
+import { getBusinessDate, getBusinessDateOffset } from './dates';
 
 /**
  * Calculates Indian Financial Year string (e.g. '25-26', '26-27') from date or year.
@@ -906,7 +907,7 @@ class StorageEngine {
       customerId: quotation.customerId,
       quotationId: quotation.id,
       status: 'DRAFT',
-      orderDate: new Date().toISOString().split('T')[0],
+      orderDate: getBusinessDate(),
       subtotal: quotation.subtotal,
       discountAmount: quotation.discountAmount,
       taxAmount: quotation.taxAmount,
@@ -1254,9 +1255,9 @@ class StorageEngine {
     const invNum = this.allocateDocumentNumber(orgId, 'INVOICE');
     const newInvoiceId = 'inv-' + crypto.randomUUID();
 
-    // Due date = today + 30 days default
-    const due = new Date();
-    due.setDate(due.getDate() + 30);
+    // Due date = today + 30 days default in business timezone
+    const invoiceDate = getBusinessDate();
+    const dueDate = getBusinessDateOffset(30, invoiceDate);
 
     const newInvoice: Invoice = {
       id: newInvoiceId,
@@ -1265,8 +1266,8 @@ class StorageEngine {
       customerId: order.customerId,
       salesOrderId: order.id,
       status: 'ISSUED',
-      invoiceDate: new Date().toISOString().split('T')[0],
-      dueDate: due.toISOString().split('T')[0],
+      invoiceDate,
+      dueDate,
       subtotal: order.subtotal,
       discountAmount: order.discountAmount,
       taxAmount: order.taxAmount,
@@ -1744,7 +1745,7 @@ class StorageEngine {
         sku: prod?.sku || line.sku || 'SKU',
         uom: prod?.uom || line.uom || 'Nos',
         totalUnits,
-        usableUnits: line.usableUnits ?? totalUnits,
+        usableUnits: line.usableUnits ?? Math.max(0, totalUnits - (Number(line.damagedUnits) || 0)),
         damagedUnits: line.damagedUnits ?? 0,
       };
     });
@@ -1830,7 +1831,7 @@ class StorageEngine {
     const payments = this.getPayments(orgId);
     const products = this.getProducts(orgId);
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getBusinessDate();
 
     // Today's sales (confirmed/fulfilled orders placed today)
     const todaySales = orders

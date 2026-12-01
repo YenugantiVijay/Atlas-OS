@@ -23,6 +23,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LoadError } from '@/components/ui/LoadError';
 import { useToast } from '@/components/ui/Toast';
+import { validateGstin } from '@/lib/validation';
 
 export const SuppliersPage: React.FC = () => {
   const { currentOrg, isMockAuth, canWriteOperations } = useOrg();
@@ -156,6 +157,11 @@ export const SuppliersPage: React.FC = () => {
     }
     if (!name.trim()) {
       showToast('error', 'Validation Error', 'Supplier Name is required.');
+      return;
+    }
+    const gstinCheck = validateGstin(gstin);
+    if (!gstinCheck.valid) {
+      showToast('error', 'Validation Error', gstinCheck.error || 'Invalid Indian GSTIN format.');
       return;
     }
     if (!currentOrg) return;
@@ -344,7 +350,7 @@ export const SuppliersPage: React.FC = () => {
         maxWidth="lg"
       >
         <form onSubmit={handleSaveSupplier} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Supplier Name / Depot"
               required
@@ -360,7 +366,7 @@ export const SuppliersPage: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Contact Person"
               value={contactPerson}
@@ -376,7 +382,7 @@ export const SuppliersPage: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Email Address"
               type="email"

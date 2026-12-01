@@ -551,5 +551,55 @@ describe('Domain Input Validation Schemas', () => {
         expect(validateCreditDaysInput('15.5').valid).toBe(false);
       });
     });
+
+    describe('Expanded Industry UOMs & Scientific Notation Guards', () => {
+      it('accepts Bags, Kg, Litres, and Packs in product and order item schemas', () => {
+        for (const uom of ['Bags', 'Kg', 'Litres', 'Packs'] as const) {
+          expect(
+            productSchema.safeParse({
+              sku: `SKU-${uom.toUpperCase()}`,
+              name: `Test Product ${uom}`,
+              category: 'Fertilizers',
+              uom,
+              purchaseCost: 100,
+              sellingPrice: 120,
+              taxRate: 5,
+              reorderThreshold: 10,
+            }).success
+          ).toBe(true);
+
+          expect(
+            orderItemSchema.safeParse({
+              productId: '12345678-1234-1234-1234-123456789abc',
+              productName: `Test Product ${uom}`,
+              productSku: `SKU-${uom.toUpperCase()}`,
+              uom,
+              quantity: 2.5,
+              unitPrice: 120,
+              discountPercent: 0,
+              taxRate: 5,
+            }).success
+          ).toBe(true);
+        }
+      });
+
+      it('rejects scientific notation exceeding 3 decimal places while permitting <= 3 decimals', () => {
+        expect(
+          stockAdjustmentSchema.safeParse({
+            productId: 'prod-1',
+            quantityChange: 1e-7,
+            notes: 'Scientific notation underflow',
+          }).success
+        ).toBe(false);
+
+        expect(
+          stockAdjustmentSchema.safeParse({
+            productId: 'prod-1',
+            quantityChange: 1.5e-2,
+            notes: 'Exact 0.015 Kg adjustment',
+          }).success
+        ).toBe(true);
+      });
+    });
   });
 });
