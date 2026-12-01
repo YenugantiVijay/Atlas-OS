@@ -191,7 +191,7 @@ export const dashboardService = {
       return Object.entries(dateMap).map(([date, amount]) => ({
         date,
         amount,
-        label: new Date(date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }),
+        label: new Date(date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
       }));
     }
 
@@ -212,7 +212,7 @@ export const dashboardService = {
     return (data || []).map((row: { order_date: string; total_amount: number | string }) => ({
       date: row.order_date,
       amount: Number(row.total_amount) || 0,
-      label: new Date(row.order_date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }),
+      label: new Date(row.order_date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
     }));
   },
 
@@ -226,7 +226,7 @@ export const dashboardService = {
       let settled = 0;
       let outstanding = 0;
       let overdue = 0;
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getBusinessDate();
 
       invoices.forEach((inv) => {
         // Strictly exclude DRAFT and CANCELLED invoices from issued commercial metrics

@@ -135,7 +135,7 @@ const TOTAL_BORDER: Partial<ExcelJS.Borders> = {
 };
 
 const INR_FORMAT = '₹#,##0.00;[Red](₹#,##0.00);₹0.00';
-const INT_FORMAT = '#,##0';
+const QTY_FORMAT = 'General';
 const PCT_FORMAT = '0.00"%"';
 
 /**
@@ -207,8 +207,19 @@ function buildReconciliationSheet(ws: ExcelJS.Worksheet, payload: WorkbookPayloa
   r1.getCell(1).font = TITLE_FONT;
   ws.mergeCells(1, 1, 1, 6);
 
+  const generatedIst = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  }).format(new Date());
+
   const r2 = ws.addRow([
-    `Generated on: ${new Date().toISOString()} | Business Timezone: Asia/Kolkata (IST)`,
+    `Generated on: ${generatedIst} IST | Business Timezone: Asia/Kolkata (IST)`,
   ]);
   r2.getCell(1).font = SUBTITLE_FONT;
 
@@ -542,7 +553,7 @@ function buildInvoiceProductsSheet(
     { header: 'Product SKU', key: 'product_sku', width: 18 },
     { header: 'HSN Code', key: 'hsn_code', width: 14 },
     { header: 'UOM', key: 'uom', width: 10 },
-    { header: 'Quantity', key: 'quantity', width: 12, numFmt: INT_FORMAT },
+    { header: 'Quantity', key: 'quantity', width: 12, numFmt: QTY_FORMAT },
     { header: 'Unit Price (₹)', key: 'unit_price', width: 16, numFmt: INR_FORMAT },
     { header: 'Discount %', key: 'discount_percent', width: 14, numFmt: PCT_FORMAT },
     { header: 'Doc Discount Share (₹)', key: 'doc_discount_share', width: 22, numFmt: INR_FORMAT },
@@ -604,7 +615,7 @@ function buildInvoiceProductsSheet(
       });
 
       row.getCell('invoice_date').alignment = { horizontal: 'center' };
-      row.getCell('quantity').numFmt = INT_FORMAT;
+      row.getCell('quantity').numFmt = QTY_FORMAT;
       row.getCell('unit_price').numFmt = INR_FORMAT;
       row.getCell('discount_percent').numFmt = PCT_FORMAT;
       row.getCell('doc_discount_share').numFmt = INR_FORMAT;
@@ -647,7 +658,7 @@ function buildInvoiceProductsSheet(
     cell.border = TOTAL_BORDER;
   }
 
-  totalRow.getCell('quantity').numFmt = INT_FORMAT;
+  totalRow.getCell('quantity').numFmt = QTY_FORMAT;
   totalRow.getCell('doc_discount_share').numFmt = INR_FORMAT;
   totalRow.getCell('line_subtotal').numFmt = INR_FORMAT;
   totalRow.getCell('line_tax').numFmt = INR_FORMAT;

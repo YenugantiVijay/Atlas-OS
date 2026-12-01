@@ -11,6 +11,7 @@ import { suppliersService } from '@/services/suppliers.service';
 import { goodsReceivingService, type GoodsReceiptRecord } from '@/services/goods-receiving.service';
 import { supplierPriceHistoryService, type SupplierPriceEntry } from '@/services/supplier-price-history.service';
 import { parseSupplierRate, supplierRateChange } from '@/features/pricing/supplier-rate-utils';
+import { getBusinessDate } from '@/lib/dates';
 import {
   buildGoodsReceiptPayload, computeReceiptLine, parseReceivingNotebook,
   readUniformCartons, writeUniformCartons, parsePackageCounts,
@@ -21,7 +22,7 @@ import {
   clearReceivingWorkspace, readReceivingLists, cacheReceivingLists, clearReceivingLists,
 } from './receiving-workspace';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => getBusinessDate();
 const currency = (amount: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
 
 /**

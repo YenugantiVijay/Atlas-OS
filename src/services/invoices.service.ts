@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { storage } from '@/lib/storage';
 import { Invoice, InvoiceItem, InvoiceStatus, UOM, PaginationParams, PaginatedResult } from '@/types';
 import { parseTaxRate, isExplicitTaxRate, calculateInvoiceBalance } from '@/lib/money';
-import { getBusinessDate } from '@/lib/dates';
+import { getBusinessDate, getBusinessDateOffset } from '@/lib/dates';
 import { buildPaginatedResult, paginateArray } from '@/lib/pagination';
 import { mapDbCustomer } from './customers.service';
 import { offlineQueue, isNetworkError } from '@/lib/offline-queue';
@@ -489,9 +489,8 @@ export const invoicesService = {
       console.warn('Non-blocking existing invoice pre-check query failed:', invErr.message);
     }
 
-    const dueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .split('T')[0];
+    const invoiceDate = getBusinessDate();
+    const dueDate = getBusinessDateOffset(30, invoiceDate);
 
     const orderItems = (order.items || []).map((it: any) => ({
       productId: it.product_id,
@@ -509,7 +508,7 @@ export const invoicesService = {
       {
         customerId: order.customer_id,
         salesOrderId: order.id,
-        invoiceDate: getBusinessDate(),
+        invoiceDate,
         dueDate,
         idempotencyKey,
         notes: `Generated from Sales Order ${order.order_number}`,
