@@ -371,6 +371,7 @@ export interface ProposedAction {
 }
 
 export type BusinessCategory =
+  | 'nursery_trade'
   | 'flower_trade'
   | 'company_workforce'
   | 'stationery_trade'

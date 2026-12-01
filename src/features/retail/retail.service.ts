@@ -3,11 +3,11 @@ import {getSupabaseClient} from '@/lib/supabase';
 import {portalStorageKey} from '@/lib/portal-entry';
 import {storage} from '@/lib/storage';
 import {getBusinessDate} from '@/lib/dates';
-const profileSchema=z.object({batch:z.string(),expiry:z.string().nullable(),mrp_paise:z.number().int().nonnegative().nullable(),manufacturer:z.string(),barcode:z.string(),pack_quantity:z.number().positive(),medicine_name:z.string(),strength:z.string(),form:z.string(),schedule:z.string().nullable(),storage:z.string(),perishable:z.boolean(),blocked:z.boolean(),block_reason:z.string()});
+const profileSchema=z.object({batch:z.string(),expiry:z.string().nullable(),mrp_paise:z.number().int().nonnegative().nullable(),manufacturer:z.string(),barcode:z.string(),pack_quantity:z.number().positive(),medicine_name:z.string(),strength:z.string(),form:z.string(),schedule:z.string().nullable(),storage:z.string(),perishable:z.boolean(),blocked:z.boolean(),block_reason:z.string(),stock_kind:z.string().optional(),botanical_name:z.string().optional(),variety:z.string().optional(),pot_size:z.string().optional(),growth_stage:z.string().optional(),care_notes:z.string().optional()});
 export type RetailProfile=z.infer<typeof profileSchema>;
 const productSchema=z.object({id:z.string(),name:z.string(),sku:z.string(),uom:z.string(),price:z.number().nonnegative(),tax_rate:z.number().nonnegative(),stock:z.number(),revision:z.number().int().nonnegative(),profile:profileSchema.nullable()});
 export type RetailProduct=z.infer<typeof productSchema>;
-const catalogueSchema=z.object({tool:z.enum(['pharmacy','grocery','flowers']),rows:z.array(productSchema),count:z.number().int().nonnegative(),today:z.string()});
+const catalogueSchema=z.object({tool:z.enum(['pharmacy','grocery','flowers','nursery']),rows:z.array(productSchema),count:z.number().int().nonnegative(),today:z.string()});
 export interface RetailReview {mode:'retail'|'wholesale';reviewed:boolean;[key:string]:string|boolean}
 export interface RetailItem {productId:string;quantity:number;unitPrice:number;discountPercent:number;taxRate:number}
 export interface RetailSale {customer:string;items:RetailItem[];review:RetailReview;day:string;due:string}
@@ -17,7 +17,7 @@ export class RetailUnconfirmedError extends Error {}
 async function rpc(name:string,args:Record<string,unknown>){const {data,error}=await getSupabaseClient().rpc(name,args);if(error)throw new Error(error.code==='PGRST202'?'The retail/flower workspace database update is not installed.':error.message);return data;}
 const demoKey=(org:string)=>portalStorageKey('retail-profiles:'+org);
 export const retailService={
- async products(org:string,tool:'pharmacy'|'grocery'|'flowers',search:string,offset:number,demo:boolean){
+ async products(org:string,tool:'pharmacy'|'grocery'|'flowers'|'nursery',search:string,offset:number,demo:boolean){
   if(!demo)return catalogueSchema.parse(await rpc('retail_products',{p_org:org,p_search:search,p_offset:offset}));
   const all=await storage.getProducts(org);const profiles=JSON.parse(localStorage.getItem(demoKey(org))||'{}');const matches=all.filter(p=>[p.name,p.sku,profiles[p.id]?.profile?.barcode,profiles[p.id]?.profile?.batch,profiles[p.id]?.profile?.medicine_name].some(value=>String(value??'').toLowerCase().includes(search.toLowerCase())));return catalogueSchema.parse({tool,today:getBusinessDate(),count:matches.length,rows:matches.slice(offset,offset+25).map(p=>({id:p.id,name:p.name,sku:p.sku,uom:p.uom,price:p.sellingPrice,tax_rate:p.taxRate,stock:p.currentStock??0,revision:profiles[p.id]?.revision??0,profile:profiles[p.id]?.profile??null}))});
  },

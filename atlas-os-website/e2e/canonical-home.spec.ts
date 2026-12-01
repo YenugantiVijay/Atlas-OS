@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import http from 'node:http';
 import fs from 'node:fs';
 import { INDUSTRY_TOOLS } from '../../src/lib/industry-tools';
+import { INDUSTRY_NAVIGATION } from '../src/data/navigation';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -98,7 +99,7 @@ test('Industries spans the desktop header and supports keyboard dismissal', asyn
   await toggle.focus();
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.locator('.industry-links a')).toHaveCount(Object.keys(INDUSTRY_TOOLS).length);
+  await expect(panel.locator('.industry-links a')).toHaveCount(INDUSTRY_NAVIGATION.length);
   await expect(panel.getByRole('link', { name: /Retail & Wholesale Counters/ })).toBeVisible();
   await expect(panel.getByRole('link', { name: /Fertilizers & Agri Inputs/ })).toBeVisible();
   await expect(panel.getByRole('link', { name: 'View all industries' })).toBeVisible();
@@ -644,8 +645,8 @@ test('hero copy shares one font scale and industry icons respect motion preferen
  await page.setViewportSize({width:1920,height:1080});await page.goto('/');
  const sizes=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-title')!).fontSize]);expect(sizes[0]).toBe(sizes[1]);
  await page.getByRole('button',{name:'Industries',exact:true}).click();const panel=page.locator('#industries-panel');
- const icons=panel.locator('.industry-icon svg');await expect(icons).toHaveCount(Object.keys(INDUSTRY_TOOLS).length);
- const names=await icons.evaluateAll(elements=>elements.map(element=>getComputedStyle(element).animationName));expect(new Set(names).size).toBe(Object.keys(INDUSTRY_TOOLS).length);expect(names.every(name=>name.includes('industry-'))).toBe(true);
+ const icons=panel.locator('.industry-icon svg');await expect(icons).toHaveCount(INDUSTRY_NAVIGATION.length);
+ const names=await icons.evaluateAll(elements=>elements.map(element=>getComputedStyle(element).animationName));expect(new Set(names).size).toBe(INDUSTRY_NAVIGATION.length);expect(names.every(name=>name.includes('industry-'))).toBe(true);
  await expect(panel.getByRole('list',{name:'Atlas workflow features'}).getByRole('link')).toHaveCount(8);
  await page.screenshot({path:testInfo.outputPath('industry-menu-desktop.png')});
  await page.emulateMedia({reducedMotion:'reduce'});expect(await icons.evaluateAll(elements=>elements.every(element=>getComputedStyle(element).animationName==='none'))).toBe(true);
@@ -733,12 +734,25 @@ test('static company login preserves the selected lifetime term in each portal l
 test('Flower Business appears in the menu and has an honest online workspace on mobile', async ({ page }, testInfo) => {
   await page.setViewportSize({width:1440,height:950});await page.goto('/');
   await page.getByRole('button',{name:'Industries',exact:true}).hover();
-  const flower=page.locator('.industry-links a[data-industry="flowers"]').first();
-  await expect(flower).toBeVisible();await expect(flower).toHaveAttribute('href','/workspaces/flowers/');
-  await flower.click();await expect(page).toHaveURL(/\/workspaces\/flowers\//);
+  const flower=page.locator('.industry-links a[data-industry="flowers-nursery"]').first();
+  await expect(flower).toBeVisible();await expect(flower).toHaveAttribute('href','/flowers-nursery/');
+  await flower.click();await expect(page).toHaveURL(/\/flowers-nursery\//);
+  await page.getByRole('link',{name:'Explore Flower Business',exact:true}).click();await expect(page).toHaveURL(/\/workspaces\/flowers\//);
   await expect(page.getByRole('heading',{level:1})).toContainText('Flower');
   await page.goto('/solutions/flowers/');await expect(page.getByRole('heading',{level:1})).toContainText(/flower/i);
   await page.setViewportSize({width:390,height:844});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
   await page.screenshot({path:testInfo.outputPath('flower-industry-mobile.png'),fullPage:true});
+});
+
+test('Flowers & Nursery offers separate mobile workspaces and preselects nursery enquiries', async ({ page }, testInfo) => {
+ await page.setViewportSize({width:390,height:844});await page.goto('/flowers-nursery/');
+ await expect(page.getByRole('link',{name:'Explore Flower Business',exact:true})).toHaveAttribute('href','/workspaces/flowers/');
+ await page.getByRole('link',{name:'Explore Plant Nursery',exact:true}).click();
+ await expect(page).toHaveURL(/\/workspaces\/nursery\//);
+ await expect(page.getByRole('heading',{level:1})).toContainText('Nursery');
+ await page.goto('/solutions/nursery/');await expect(page.getByRole('heading',{level:1})).toContainText(/nurseries/i);
+ const business=page.getByLabel('Business type');if(await business.count())await expect(business).toHaveValue('nursery');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+ await page.goto('/flowers-nursery/');await page.screenshot({path:testInfo.outputPath('flowers-nursery-mobile.png'),fullPage:true});
 });

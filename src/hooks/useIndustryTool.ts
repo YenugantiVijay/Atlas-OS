@@ -7,6 +7,7 @@ import type { BusinessCategory } from '@/types';
 import { productEntry, portalEntry, portalPathAllowed } from '@/lib/portal-entry';
 
 const toolsByCategory: Partial<Record<BusinessCategory, IndustryToolId>> = {
+  nursery_trade:'nursery',
   flower_trade:'flowers',
  company_workforce:'company',
   'stationery_trade':'stationery',
@@ -43,7 +44,7 @@ export function allowsIndustryRoute(tool: IndustryToolId | undefined, path: stri
   if (Object.values(SPECIALTY_TOOL_ROUTES).some(route => path === route)) {
     return isSpecialtyToolId(tool) && SPECIALTY_TOOL_ROUTES[tool] === path;
   }
-  if(path==='/retail-desk')return tool==='pharmacy'||tool==='grocery'||tool==='flowers';
+  if(path==='/retail-desk')return tool==='pharmacy'||tool==='grocery'||tool==='flowers'||tool==='nursery';
   if(tool==='pharmacy'&&['/pos','/counter-shift','/orders'].includes(path))return false;
   if (!tool) return true;
   if (path === '/pos' || path === '/counter-shift') return tool === 'retail-wholesale'||tool==='grocery';
