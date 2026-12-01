@@ -14,6 +14,7 @@ const palettes = {
   distribution: ['f0f9ff', 'e0f2fe', 'bae6fd', '7dd3fc', '38bdf8', '0ea5e9', '0369a1', '075985', '0c4a6e', '083751'],
 };
 const categoryPalette: Partial<Record<BusinessCategory, keyof typeof palettes>> = {
+  flower_trade:'stalls',
  company_workforce:'ecommerce',
   'stationery_trade':'studio',
   'computer_hardware_trade':'electronics',

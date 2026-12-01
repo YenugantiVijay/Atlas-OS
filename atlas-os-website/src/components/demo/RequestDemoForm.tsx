@@ -20,6 +20,7 @@ const CONTACT_FIELDS = [
 const INDUSTRIES = [
  ['company_workforce','Atlas People — Company Portal'],
  ['stationery_trade','Stationery Shop'],['computer_hardware_trade','Computer Hardware'],['furniture_trade','Furniture'],['fmcg_trade','FMCG Accounting Software'],
+  ['flowers','Flower Business — retail & wholesale'],
   ['pharmacy','Pharmacy — retail & distribution'],['grocery','Grocery — retail & distribution'],
   ['school', 'School management'],
   ["banner_print_studio", "Banner & Print Studio"],
