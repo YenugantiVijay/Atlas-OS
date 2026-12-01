@@ -349,7 +349,7 @@ export function evaluateActionPermission(
     }
   } else if (ctx.subscription.status === 'active') {
     const endTimestamp = ctx.subscription.gracePeriodEndsAt || ctx.subscription.currentPeriodEndsAt;
-    if (!endTimestamp || now > new Date(endTimestamp).getTime()) {
+    if (!endTimestamp || (endTimestamp !== 'infinity' && (!Number.isFinite(new Date(endTimestamp).getTime()) || now > new Date(endTimestamp).getTime()))) {
       return {
         allowed: false,
         reason: 'subscription_inactive',

@@ -79,7 +79,7 @@ function harness(
         organizationId: org,
         userId: user,
         role: "owner",
-        enabled: true,
+        enabled: true, eligible: true, plan: "enterprise_network", advanced: true,
         ...ctx,
       });
     }
@@ -438,7 +438,7 @@ test("revocation during generation suppresses the response before release", asyn
           organizationId: org,
           userId: user,
           role: "owner",
-          enabled: ++contexts === 1,
+          enabled: ++contexts === 1, eligible: true, plan: "enterprise_network", advanced: true,
         });
       }
       return Response.json(null);
@@ -528,4 +528,13 @@ test("browser preflight allows Atlas product/portal headers only on the exact co
   );
   assert.equal(denied.status, 403);
   assert.equal(denied.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+test("plan denial happens before provider generation", async () => {
+ const h=harness({ctx:{eligible:false,enabled:false,plan:"starter",advanced:false}});
+ const response=await h.request();assert.equal(response.status,403);assert.equal((await response.json()).category,"plan");
+ assert.equal(h.generations(),0);
+});
+test("Stride cannot request an advanced tool even if the model invents the call", async () => {
+ await assert.rejects(run({config:{...cfg,allowedTools:["getSalesExpenseSummary"],maxTools:3},generate:async()=>call("findPotentialDuplicatePayments",dates)}),{category:"authorization"});
 });

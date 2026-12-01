@@ -17,6 +17,7 @@ const result = z.object({
 });
 export type AtlasAiResponse = z.infer<typeof result>;
 const errors: Record<string, string> = {
+  plan: "AI requires an active Stride or Summit subscription. Advanced reviews require Summit.",
   disabled: "Atlas AI is disabled. Your usual Atlas tools are still available.",
   authorization:
     "Sign in again with your authenticator and check workspace permissions.",
@@ -44,7 +45,7 @@ export const atlasAiService = {
         "Atlas AI access is unavailable. Financial permission, current MFA and the AI migration are required.",
       );
     }
-    return z.object({ enabled: z.boolean() }).parse(data);
+    return z.object({ enabled: z.boolean(), eligible: z.boolean().optional(), plan: z.string().optional(), advanced: z.boolean().optional(), monthlyLimit: z.number().nullable().optional(), monthlyRemaining: z.number().nullable().optional() }).parse(data);
   },
   async setEnabled(workspaceId: string, enabled: boolean) {
     if (!supabase) throw new Error(errors.configuration);

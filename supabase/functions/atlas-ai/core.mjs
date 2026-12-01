@@ -397,7 +397,9 @@ export async function orchestrate(
           day: "2-digit",
         }).format(new Date()) +
         ". For this month use the first day through this date, not a guessed month or future date.",
-      tools: toolDeclarations,
+      tools: toolDeclarations.filter((tool) =>
+        !config.allowedTools || config.allowedTools.includes(tool.name)
+      ),
       signal,
     });
     signal.throwIfAborted();
@@ -431,6 +433,9 @@ export async function orchestrate(
       const responses = [];
       for (const part of funcs) {
         const { name, args, id } = part.functionCall;
+        if (config.allowedTools && !config.allowedTools.includes(name)) {
+          throw new AiError("authorization", 403);
+        }
         toolArgs(name, args);
         calls++;
         used.push(name);

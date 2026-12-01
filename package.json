@@ -8,7 +8,7 @@
     "dev:staging": "vite --mode staging",
     "prebuild": "node scripts/check-zod-version.mjs",
     "build": "tsc && vite build",
-    "build:owner": "tsc && vite build --mode owner --outDir dist-owner",
+    "build:owner": "tsc && node scripts/build-owner.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

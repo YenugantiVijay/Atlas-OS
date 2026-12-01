@@ -1,3 +1,4 @@
+import { CompanySubscription } from './CompanySubscription';
 import { Pager } from "./Pager";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -42,14 +43,16 @@ export function PeopleDashboard() {
       </div>
     );
   }
-  return (
+  return (<>
+    {productEntry() === 'company' && <header className="mb-5 flex items-center gap-4">{org.currentOrg.logoUrl && <img className="h-14 w-14 rounded-lg object-contain" src={org.currentOrg.logoUrl} alt="Company logo"/>}<div><p className="text-xs font-semibold text-violet-700">Atlas People · company workspace</p><h2 className="text-xl font-bold">{org.currentOrg.name}</h2></div></header>}
+    {productEntry() === 'company' && ['owner','admin'].includes(org.currentRole || '') && <details className="mb-6 rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Company plan, payments & profile</summary><div className="mt-4"><CompanySubscription org={org.currentOrg.id}/></div></details>}
     <PeopleWorkspace
       key={org.currentOrg.id + org.currentUser.id}
       org={org.currentOrg.id}
       user={org.currentUser.id}
       editable={org.canWriteOperations}
     />
-  );
+  </>);
 }
 export function PeopleWorkspace({
   org,

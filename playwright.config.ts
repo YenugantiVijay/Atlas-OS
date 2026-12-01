@@ -34,8 +34,13 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: ['**/admin-dashboard.spec.ts', '**/people-payroll.spec.ts'],
+      testIgnore: ['**/admin-dashboard.spec.ts', '**/people-payroll.spec.ts', '**/account.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'chromium-account',
+      testMatch: '**/account.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: peopleBaseURL },
     },
     {
       name: 'chromium-payroll',
@@ -55,6 +60,7 @@ export default defineConfig({
         VITE_SUPABASE_URL: 'https://atlas-people-tests.invalid',
         VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_people_browser_tests',
         VITE_SUPABASE_ANON_KEY: '',
+        VITE_PEOPLE_APP_URL: 'https://people.example.test/',
       },
     },
   ],

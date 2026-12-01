@@ -683,3 +683,49 @@ test('company portal is listed with dedicated sign-in entries and mobile layout'
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.getByRole('link',{name:'Request a company demo',exact:true}).click();await expect(page.locator('#industry')).toHaveValue('company_workforce');await expect(page.locator('#primaryRequirement')).toHaveValue('people_payroll');
 });
 test('industry pages explain the separate company subscription',async({page})=>{await page.goto('/workspaces/ice-cream-stalls/');await expect(page.getByRole('heading',{name:'Need a company workforce portal?'})).toBeVisible();await expect(page.getByText(/an ERP or school subscription does not automatically include it/)).toBeVisible();await page.goto('/solutions/grocery/');await expect(page.getByRole('heading',{name:'A separate company portal for your workforce'})).toBeVisible();});
+
+test('customer account keeps selected billing and People separate', async ({ page }) => {
+ await page.goto('/pricing/');
+ const sprout=page.locator('#starter');
+ const saved=sprout.getByRole('link',{name:'Save this plan in My Atlas'});
+ await expect(saved).toBeVisible();
+ let url=new URL((await saved.getAttribute('href'))!);
+ expect(url.pathname).toBe('/account/');expect(url.searchParams.get('plan')).toBe('starter');expect(url.searchParams.get('billing')).toBe('monthly');
+ await page.getByRole('button',{name:/Yearly/}).click();
+ url=new URL((await saved.getAttribute('href'))!);expect(url.searchParams.get('billing')).toBe('yearly');
+ await page.goto('/company/');
+ const company=new URL((await page.getByRole('link',{name:'Save an Atlas People enquiry in My Atlas'}).getAttribute('href'))!);
+ expect(company.searchParams.get('product')).toBe('company');expect(company.searchParams.get('plan')).toBe('people-quote');
+ await page.goto('/login/');await expect(page.getByRole('link',{name:'Open My Atlas customer account'})).toBeVisible();
+ await expect(page.getByText(/Atlas People remains a separate company product/)).toBeVisible();
+});
+
+test('AI pricing separates basic, recommended and advanced plans honestly', async ({ page }) => {
+ await page.goto('/pricing/');
+ await expect(page.locator('#starter')).toContainText('AI assistance not included');
+ await expect(page.locator('#professional')).toContainText('100 questions per organization per calendar month');
+ await expect(page.locator('#professional')).toContainText('Recommended');
+ await expect(page.locator('#enterprise-network')).toContainText('no fixed monthly question allowance');
+ await expect(page.locator('#enterprise-network')).toContainText('possible duplicate-payment review');
+ await expect(page.locator('.pricing-note')).toContainText('School and Atlas People are separately scoped');
+ await page.getByRole('button',{name:/Yearly/}).click();
+ await expect(page.locator('#professional')).toContainText('100 questions per organization per calendar month');
+});
+
+test('People has a separate login, trial and monthly yearly lifetime pricing',async({page})=>{
+ await page.goto('/company/');const plans=page.locator('#company-pricing');
+ await expect(plans).toContainText('Two calendar months free');await expect(plans).toContainText('₹799');await expect(plans).toContainText('₹7,990');await expect(plans).toContainText('₹29,990');await expect(plans).toContainText('25 staff records');await expect(plans).toContainText('operating lifetime');
+ await page.getByRole('link',{name:'Separate Atlas People login'}).click();await expect(page).toHaveURL(/company\/login/);
+ for(const label of ['Owner / Admin','HR','Team Lead','Employee']){const link=page.getByRole('link',{name:label+' sign in',exact:true});const url=new URL((await link.getAttribute('href'))!);expect(url.searchParams.get('tool')).toBe('company');expect(url.hostname).toBe('atlas-os-8328y-people.web.app');}
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('static company login preserves the selected lifetime term in each portal link',async({page})=>{
+ await page.goto('/company/login/?cycle=lifetime');
+ for(const label of ['Owner / Admin','HR','Team Lead','Employee']){
+  const url=new URL((await page.getByRole('link',{name:label+' sign in',exact:true}).getAttribute('href'))!);
+  expect(url.searchParams.get('billing_cycle')).toBe('lifetime');
+ }
+ await page.goto('/company/login/?cycle=unlimited');
+ const url=new URL((await page.getByRole('link',{name:'Owner / Admin sign in',exact:true}).getAttribute('href'))!);expect(url.searchParams.has('billing_cycle')).toBe(false);
+});

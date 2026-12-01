@@ -1,4 +1,5 @@
 ---
+import { accountLink } from '../data/account-link';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/common/Container.astro';
 import { INDUSTRY_TOOLS, industryLaunch } from '../data/industry-downloads';
@@ -7,6 +8,7 @@ const labels = { owner:'Owner / Admin', workspace:'Workspace', hr:'HR', team_lea
 <BaseLayout title="Product and Portal Sign In | Atlas OS" description="Choose your Atlas OS product and role portal. Each workspace subscription covers its bound product; role and student links are granted by the workspace owner.">
  <Container size="wide" class="space-y-8 py-12">
   <header class="max-w-3xl space-y-4"><h1 class="font-heading text-4xl font-bold">Your workspace. Your own sign-in.</h1><p>Choose your industry and the role assigned by your business or school. Use your own email and credentials.</p><p class="text-sm text-content-secondary">An industry link does not grant access. Administrators assign permissions; parents and students see only linked records. Never share administrator credentials.</p></header>
+  <section class="rounded-2xl border border-border bg-brand-50 p-6"><h2 class="text-2xl font-bold">One Atlas Account. Your chosen products.</h2><p class="my-3">Save plan enquiries and see your assigned workspaces in My Atlas. Atlas People remains a separate company product, with its own subscription, roles and dashboard.</p>{accountLink() && <a class="font-semibold text-brand-700 underline" href={accountLink()}>Open My Atlas customer account →</a>}<p class="mt-3 text-sm">Product portals below check their own secure session and may ask you to sign in and verify your authenticator again.</p></section>
   <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{Object.entries(INDUSTRY_TOOLS).map(([id,tool])=>{
    const launch=industryLaunch(id as keyof typeof INDUSTRY_TOOLS);
    const portals=id==='company'?['owner','hr','team_lead','employee']:id==='school'?['school_admin','admissions','teacher','school_accounts','parent','student','hr','team_lead','manager','employee']:['owner','workspace','hr','team_lead','manager','employee'];

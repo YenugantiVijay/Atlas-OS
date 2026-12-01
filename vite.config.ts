@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rollupOptions: {
-        input: path.resolve(__dirname, mode === 'owner' ? 'owner/index.html' : 'index.html'),
+        input: mode === 'owner' ? path.resolve(__dirname, 'owner/index.html') : toolId ? path.resolve(__dirname, 'index.html') : { app: path.resolve(__dirname, 'index.html'), account: path.resolve(__dirname, 'account/index.html') },
         output: {
           manualChunks: {
             'vendor-react': ['react', 'react-dom', 'react-router-dom'],

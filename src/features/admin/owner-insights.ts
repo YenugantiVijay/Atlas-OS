@@ -1,7 +1,7 @@
 import { supportAreaLabel } from '@/lib/support-reports';
 import type { OwnerOverview } from '@/services/owner-console.service';
 
-export type OwnerSection = 'overview' | 'clients' | 'tickets' | 'purchases' | 'operations' | 'security';
+export type OwnerSection = 'company-payments' | 'enquiries' | 'overview' | 'clients' | 'tickets' | 'purchases' | 'operations' | 'security';
 type InsightArea = Exclude<OwnerSection, 'overview'>;
 export interface OwnerInsight {
   message: string;

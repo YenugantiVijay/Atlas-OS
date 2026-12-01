@@ -1,3 +1,5 @@
+import { OwnerPeoplePayments } from './OwnerPeoplePayments';
+import { OwnerEnquiries } from './OwnerEnquiries';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot, Building2, ChartNoAxesCombined, Inbox, LogOut, ReceiptText, RefreshCw, ShieldCheck, Layers3, Search, ArrowRight } from 'lucide-react';
@@ -17,6 +19,8 @@ import type { OwnerSection } from './owner-insights';
 
 const tabs = [
   { id: 'overview', label: 'Overview', Icon: ChartNoAxesCombined },
+  { id: 'company-payments', label: 'Company payments', Icon: ReceiptText },
+  { id: 'enquiries', label: 'Sales enquiries', Icon: Inbox },
   { id: 'clients', label: 'Clients', Icon: Building2 },
   { id: 'tickets', label: 'Support inbox', Icon: Inbox },
   { id: 'purchases', label: 'Purchase ledger', Icon: ReceiptText },
@@ -24,7 +28,7 @@ const tabs = [
   { id: 'security', label: 'Security & activity', Icon: ShieldCheck },
 ] as const;
 const PAGE_SIZE = 25;
-const dateLabel = (date: string | null) => date ? new Intl.DateTimeFormat('en-IN', {
+const dateLabel = (date: string | null) => date === 'infinity' ? 'Lifetime · no renewal' : date ? new Intl.DateTimeFormat('en-IN', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
 }).format(new Date(date)) : '—';
 const label = (value: string | null) => value?.replace(/_/g, ' ') ?? 'Unassigned';
@@ -84,7 +88,7 @@ export function OwnerConsole({ account, onSignOut }: { account: string; onSignOu
           <p className="owner-kicker"><ShieldCheck size={15} aria-hidden="true" /> Atlas OS control center</p>
           <h1 ref={heading} tabIndex={-1}>{current.label}</h1>
           <p>{tab === 'overview' ? 'Your business network, priorities and daily decisions in one workspace.'
-            : tab === 'clients' ? 'Review client activity and manage subscription access.'
+            : tab === 'enquiries' ? 'Review saved plan choices and manage customer follow-ups without changing product access.' : tab === 'clients' ? 'Review client activity and manage subscription access.'
             : tab === 'tickets' ? 'Reports submitted through the ERP and website.'
             : tab === 'operations' ? 'Workspace coverage and aggregate activity across every industry tool.' : tab === 'security' ? 'Access controls, verification boundaries and recorded owner decisions.' : 'Verified subscription payments recorded by your team.'}</p>
         </div>
@@ -102,6 +106,8 @@ export function OwnerConsole({ account, onSignOut }: { account: string; onSignOu
       {tab==='overview'&&operations.isError&&<p role="alert" className="owner-error">{operations.error.message}</p>}
       {tab === 'clients' && <Clients key={clientSearch} initialSearch={clientSearch} account={account} open={setDialog} />}
       {tab === 'tickets' && <Tickets account={account} open={ticket => setDialog({ kind: 'ticket', ticket })} />}
+      {tab === 'company-payments' && <OwnerPeoplePayments account={account}/>}
+      {tab === 'enquiries' && <OwnerEnquiries account={account} />}
       {tab === 'purchases' && <Purchases account={account} />}
     </main>
     <OwnerAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)} snapshot={overview.isError ? undefined : overview.data}
@@ -276,7 +282,7 @@ function TicketDialog({ ticket, close, saved }: { ticket: OwnerTicket; close: ()
         onChange={event => setStatus(event.target.value as TicketStatus)} />
       <Select label="Priority" value={priority} options={[{ value:'normal',label:'Normal' },{value:'urgent',label:'Urgent'}]}
         onChange={event => setPriority(event.target.value as typeof priority)} />
-      {ticket.source === 'erp' && <label className="owner-field">Client update in the ERP
+      {<label className="owner-field">Client update in the signed-in account or workspace
         <textarea value={note} onChange={event => setNote(event.target.value)} maxLength={1000} rows={4} />
       </label>}
       {save.isError && <p role="alert" className="owner-error">{save.error.message}</p>}

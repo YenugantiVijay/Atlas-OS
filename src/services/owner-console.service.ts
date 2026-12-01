@@ -7,7 +7,7 @@ export const EDITIONS = [
   { value: 'enterprise_network', label: 'Atlas Summit' },
 ] as const;
 export type Edition = typeof EDITIONS[number]['value'];
-export const editionLabel = (name: string | null) => EDITIONS.find(item => item.value === name)?.label ?? name ?? 'Unassigned';
+export const editionLabel = (name: string | null) => (name === 'people_orbit' ? 'People Orbit' : EDITIONS.find(item => item.value === name)?.label) ?? name ?? 'Unassigned';
 
 export interface PurchaseMonth { month: string; purchases: number; revenue: number }
 export interface OwnerOverview {
@@ -18,7 +18,7 @@ export interface OwnerOverview {
   overdue_reports: number;
   due_renewals: number;
   months: PurchaseMonth[];
-  products: { product: Edition; purchases: number; revenue: number }[];
+  products: { product: Edition | 'people_orbit'; purchases: number; revenue: number }[];
   report_areas: { area: SupportArea; reports: number }[];
   recent_reports: Pick<OwnerTicket, 'id' | 'subject' | 'area' | 'source' | 'priority' | 'created_at'>[];
   updated_at: string;
@@ -59,7 +59,7 @@ export interface OwnerTicket {
 export interface OwnerPurchase {
   id: string;
   company: string;
-  product: Edition;
+  product: Edition | 'people_orbit';
   amount: number;
   paid_on: string;
   payment_reference: string;
