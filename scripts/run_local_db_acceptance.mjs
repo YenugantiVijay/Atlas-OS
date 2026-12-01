@@ -1,3 +1,4 @@
+import {runNurseryAcceptance} from './nursery_acceptance.mjs';
 import {runFlowerAcceptance} from './flower_acceptance.mjs';
 import { runPeopleCommerceAcceptance } from './people_commerce_acceptance.mjs';
 import { runAiPlanAcceptance } from './ai_plan_acceptance.mjs';
@@ -1480,6 +1481,7 @@ async function runAcceptance() {
     try{const detail=await runCalculationOracleAcceptance(testClient);recordTest('AUDIT-MONEY-ORACLE','Seeded real-PostgreSQL decimal calculation oracle',true,detail);}catch(error){recordTest('AUDIT-MONEY-ORACLE','Seeded real-PostgreSQL decimal calculation oracle',false,null,error);}
     await runRetailAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,salesAId:ledgerSalesId,ownerBId:userBId});
     await runFlowerAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,salesAId:ledgerSalesId,ownerBId:userBId});
+    await runNurseryAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,salesAId:ledgerSalesId,ownerBId:userBId});
     await runInvoiceReviewAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, ownerAId: userAId, salesAId: ledgerSalesId, ownerBId: userBId });
     await runReconciliationAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, ownerAId: userAId, salesAId: ledgerSalesId });
     await runLocationAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, ownerAId: userAId, salesAId: ledgerSalesId, ownerBId: userBId });

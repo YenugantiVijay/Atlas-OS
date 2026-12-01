@@ -9,6 +9,7 @@ import ResourceMenu from './ResourceMenu.astro';
 import ProductMenu from './ProductMenu.astro';
 import { GST_GROUPS, RESOURCE_GROUPS } from '../../data/resource-links';
 import { INDUSTRY_NAVIGATION, MAIN_NAVIGATION } from '../../data/navigation';
+import { INDUSTRY_TOOLS } from '../../data/industry-downloads';
 
 interface Props {
   currentPath?: string;
@@ -64,7 +65,7 @@ const onSolutions = currentPath.startsWith('/company') || currentPath === '/solu
                         <div class="min-w-0">
                           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <h2 class="text-sm font-semibold text-content-primary">Industry solutions</h2>
-                            <a href="/solutions" aria-label={`View all industries — ${INDUSTRY_NAVIGATION.length} industries`} class="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100">{INDUSTRY_NAVIGATION.length} industries <span aria-hidden="true">→</span></a>
+                            <a href="/solutions" aria-label={`View all industries — ${Object.keys(INDUSTRY_TOOLS).length} industries`} class="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100">{Object.keys(INDUSTRY_TOOLS).length} industries <span aria-hidden="true">→</span></a>
                           </div>
                           <IndustryLinks />
                         </div>

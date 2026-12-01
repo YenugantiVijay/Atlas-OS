@@ -1,4 +1,5 @@
 export const INDUSTRY_COLORS = {
+ nursery:{color:'#15803d',tint:'#f0fdf4'},'flowers-nursery':{color:'#be185d',tint:'#fdf2f8'},
  flowers:{color:'#be185d',tint:'#fdf2f8'},
 company:{color:'#6d28d9',tint:'#f5f3ff'},
 "stationery":{"color":"#6d28d9","tint":"#f5f3ff"},

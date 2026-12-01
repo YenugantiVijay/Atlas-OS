@@ -5,7 +5,7 @@ import { filterProductWorkspaces,invalidPortalEntry,portalEntry,portalHref,porta
 afterEach(()=>window.history.replaceState({},'','/'));
 describe('Product and portal entry boundaries',()=>{
  it('isolates the four new trading products from each other and from existing products',()=>{
-  const ids=['stationery','computer-hardware','furniture','fmcg','electronics','grocery','flowers'];
+  const ids=['stationery','computer-hardware','furniture','fmcg','electronics','grocery','flowers','nursery'];
   const scopes=ids.map(id=>{window.history.replaceState({},'','/?tool='+id+'&portal=owner');expect(productEntry()).toBe(id);expect(invalidPortalEntry()).toBe(false);return sessionScope();});expect(new Set(scopes).size).toBe(ids.length);
  });
  it('uses distinct sessions for products and roles',()=>{

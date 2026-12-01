@@ -1,3 +1,4 @@
+import { INDUSTRY_NAVIGATION } from '../src/data/navigation';
 import { INDUSTRY_TOOLS } from '../../src/lib/industry-tools';
 import { test, expect, type Page } from '@playwright/test';
 import http from 'node:http';
@@ -378,10 +379,10 @@ test('Industries presents one unified industry grid and Products exposes truthfu
   await page.setViewportSize({width:1920,height:1080}); await page.goto('/');
   await page.getByRole('button',{name:'Industries',exact:true}).click();
   const panel=page.locator('#industries-panel'); const cards=panel.locator('.industry-links > li:has(a)');
-  await expect(cards).toHaveCount(Object.keys(INDUSTRY_TOOLS).length);
+  await expect(cards).toHaveCount(INDUSTRY_NAVIGATION.length);
   await expect(panel.locator('.industry-summary')).toHaveCount(0);
-  await expect(panel.locator('.industry-links > li')).toHaveCount(Object.keys(INDUSTRY_TOOLS).length);
-  const grid=await panel.locator('.industry-links').boundingBox();const last=await cards.last().boundingBox();const previous=await cards.nth(Object.keys(INDUSTRY_TOOLS).length-2).boundingBox();expect(Math.abs(last!.y-previous!.y)).toBeLessThan(2);expect(Math.abs(last!.x+last!.width-grid!.x-grid!.width)).toBeLessThan(2);
+  await expect(panel.locator('.industry-links > li')).toHaveCount(INDUSTRY_NAVIGATION.length);
+  const grid=await panel.locator('.industry-links').boundingBox();const last=await cards.last().boundingBox();const previous=await cards.nth(INDUSTRY_NAVIGATION.length-2).boundingBox();expect(Math.abs(last!.y-previous!.y)).toBeLessThan(2);expect(Math.abs(last!.x+last!.width-grid!.x-grid!.width)).toBeLessThan(2);
   const count=panel.getByRole('link',{name:/View all industries/});await expect(count).toContainText(String(Object.keys(INDUSTRY_TOOLS).length));const countBox=await count.boundingBox();expect(countBox!.x).toBeGreaterThan(grid!.x+grid!.width/2);
   await expect(panel.getByRole('heading',{name:'Electrical & Electronics',exact:true})).toHaveCount(0);
   await expect(panel.getByRole('heading',{name:'Other industry tools',exact:true})).toHaveCount(0);

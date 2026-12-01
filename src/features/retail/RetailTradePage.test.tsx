@@ -45,4 +45,17 @@ describe('Pharmacy and Grocery supply workflows',()=>{
   expect(await screen.findByRole('button',{name:'Add to supply'})).toBeDisabled();
  });
 
+ it('records a nursery plant profile without forcing expiry or perishable control',async()=>{
+  state.tool='nursery';vi.mocked(retailService.products).mockResolvedValue({tool:'nursery',rows:[{...product,profile:null}],count:1,today:getBusinessDate()});
+  const user=userEvent.setup();open();expect(await screen.findByRole('heading',{name:'Plant Nursery & Garden Centre Retail & Distribution'})).toBeVisible();
+  await user.click(await screen.findByRole('button',{name:'Edit batch / pack'}));
+  expect(screen.getByLabelText('Expiry date',{exact:false})).not.toBeRequired();
+  expect(screen.getByRole('checkbox',{name:'Expiry-controlled / perishable'})).not.toBeChecked();
+  await user.type(screen.getByLabelText('Species / common plant name',{exact:false}),'Rose');
+  await user.type(screen.getByLabelText('Pot size / container specification',{exact:false}),'6 inch');
+  await user.selectOptions(screen.getByLabelText('Manual growth stage',{exact:false}),'ready');
+  await user.click(screen.getByRole('button',{name:'Save product profile'}));await waitFor(()=>expect(retailService.saveProfile).toHaveBeenCalled());
+  expect(vi.mocked(retailService.saveProfile).mock.calls[0][2]).toMatchObject({stock_kind:'plant',botanical_name:'Rose',pot_size:'6 inch',growth_stage:'ready',expiry:null,perishable:false});
+ });
+
 });
