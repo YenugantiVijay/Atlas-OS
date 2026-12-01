@@ -28,6 +28,7 @@ const cardSpan=(index:number,columns:number)=>{const rows=Math.ceil(INDUSTRY_NAV
   .industry-icon :global(svg){animation-duration:3.6s;animation-delay:var(--motion-delay);animation-iteration-count:2;animation-timing-function:ease-in-out;transform-origin:center}
   .industry-link:is(:hover,:focus-visible) .industry-icon :global(svg){animation-iteration-count:infinite}
   [data-industry="company"] .industry-icon :global(svg){animation-name:industry-company}
+  [data-industry="flowers"] .industry-icon :global(svg){animation-name:industry-flower}
   [data-industry="stationery"] .industry-icon :global(svg){animation-name:industry-stationery}
   [data-industry="computer-hardware"] .industry-icon :global(svg){animation-name:industry-computer-hardware}
   [data-industry="furniture"] .industry-icon :global(svg){animation-name:industry-furniture}
@@ -46,7 +47,7 @@ const cardSpan=(index:number,columns:number)=>{const rows=Math.ceil(INDUSTRY_NAV
   [data-industry="ice-cream-stalls"] .industry-icon :global(svg){animation-name:industry-cone}
   [data-industry="school"] .industry-icon :global(svg){animation-name:industry-school}
  }
- [data-industry="flowers"] .industry-icon :global(svg){animation-name:industry-leaf}
+ @keyframes industry-flower{0%,100%{transform:rotate(0) scale(1)}35%{transform:rotate(-7deg) scale(1.07)}70%{transform:rotate(7deg) scale(1.03)}}
  @keyframes industry-company{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scale(1.05)}}
  @keyframes industry-stationery{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1px) rotate(-3deg)}}
  @keyframes industry-computer-hardware{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(3deg)}}
