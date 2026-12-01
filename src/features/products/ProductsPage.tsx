@@ -225,7 +225,11 @@ export const ProductsPage: React.FC = () => {
   searchParamsRef.current = searchParams;
 
   useEffect(() => {
-    setSearchQuery(searchParams.get('search') || '');
+    const nextSearch = searchParams.get('search') || '';
+    setSearchQuery((prev) => {
+      if (prev !== nextSearch) setPage(1);
+      return nextSearch;
+    });
   }, [searchParams]);
 
   useEffect(() => {

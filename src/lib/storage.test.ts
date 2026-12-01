@@ -1,5 +1,5 @@
 import { seedTestStorage } from '@/test/storage-fixtures';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { storage } from './storage';
 
 describe('Empty local workspaces', () => {
@@ -442,6 +442,56 @@ describe('Storage Engine Multi-Tenant & Transaction Integrity', () => {
 
       const linkedInvoices = storage.getInvoices(orgA).filter((i) => i.salesOrderId === order.id);
       expect(linkedInvoices.length).toBe(0);
+    });
+
+    it('uses IST business calendar dates for invoices and subtracts damagedUnits in goods receipts', () => {
+      vi.useFakeTimers();
+      try {
+        // 01:30 AM IST on 2026-11-02 (still 2026-11-01 20:00 UTC)
+        vi.setSystemTime(new Date('2026-11-01T20:00:00.000Z'));
+
+        const customer = storage.createCustomer(orgA, {
+          name: 'IST Customer',
+          creditLimit: 50000,
+          creditDays: 30,
+          isActive: true,
+        });
+        const order = storage.createSalesOrder(orgA, {
+          customerId: customer.id,
+          orderDate: '2026-11-02',
+          items: [],
+        });
+        storage.confirmSalesOrder(orgA, order.id, 'owner');
+        const inv = storage.createInvoiceFromOrder(orgA, order.id);
+        expect(inv.invoiceDate).toBe('2026-11-02');
+        expect(inv.dueDate).toBe('2026-12-02');
+
+        const prod = storage.createProduct(orgA, {
+          sku: 'DMG-TEST-1',
+          name: 'Damage Test Item',
+          category: 'General Merchandise',
+          uom: 'Nos',
+          purchaseCost: 10,
+          sellingPrice: 15,
+          taxRate: 18,
+          reorderThreshold: 5,
+          isActive: true,
+        }, 0);
+        const receiptId = 'rcpt-dmg-1';
+        storage.saveGoodsReceiptDraft({
+          organizationId: orgA,
+          receiptId,
+          supplierId: 'supp-1',
+          supplierInvoiceNumber: 'SUP-99',
+          receivedOn: '2026-11-02',
+          notes: '',
+          lines: [{ productId: prod.id, totalUnits: 10, damagedUnits: 2 }],
+        });
+        const posted = storage.postGoodsReceipt(orgA, receiptId);
+        expect(posted.total_units).toBe(8);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 });

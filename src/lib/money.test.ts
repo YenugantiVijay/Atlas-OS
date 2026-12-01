@@ -765,4 +765,27 @@ describe('Audit: financial bounds and precision',()=>{
   expect(result.items.reduce((sum,item)=>sum+toPaise(item.documentDiscountShare!),0)).toBe(toPaise(result.documentDiscount));
   expect(toPaise(result.taxableAmount)+toPaise(result.taxAmount)).toBe(toPaise(result.totalAmount));
  });
+ it('rejects whitespace-only strings and booleans in parseTaxRate and isExplicitTaxRate', () => {
+  expect(() => parseTaxRate('   ')).toThrow(/Tax rate is required/);
+  expect(() => parseTaxRate(true)).toThrow(/Invalid tax rate/);
+  expect(() => parseTaxRate(false)).toThrow(/Invalid tax rate/);
+  expect(parseTaxRate('   ', 18)).toBe(18);
+  expect(isExplicitTaxRate('   ')).toBe(false);
+  expect(isExplicitTaxRate(true)).toBe(false);
+  expect(isExplicitTaxRate(' 0 ')).toBe(true);
+ });
+ it('avoids floating-point drift in resolveDocumentPresentation for fractional quantities', () => {
+  const doc = calculateDocumentTotals([{ quantity: 1.1, unitPrice: 100.5, discountPercent: 10, taxRate: 18 }]);
+  const presentation = resolveDocumentPresentation({
+   totalsVersion: 2,
+   subtotal: doc.grossSubtotal,
+   discountAmount: doc.discountTotal,
+   taxAmount: doc.taxAmount,
+   totalAmount: doc.totalAmount,
+   items: [{ quantity: 1.1, unitPrice: 100.5, discountPercent: 10, taxRate: 18 }],
+  });
+  expect(presentation.linesReconciled).toBe(true);
+  expect(presentation.subtotalAmount).toBe(doc.grossSubtotal);
+  expect(presentation.totalAmount).toBe(doc.totalAmount);
+ });
 });

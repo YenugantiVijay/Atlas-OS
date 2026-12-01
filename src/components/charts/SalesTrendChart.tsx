@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { SalesOrder, SalesTrendPoint } from '@/types';
 import { formatCurrency } from '@/lib/money';
+import { getBusinessDate, getBusinessDateOffset } from '@/lib/dates';
 
 export interface SalesTrendChartProps {
   orders?: SalesOrder[];
@@ -40,15 +41,13 @@ export const SalesTrendChart: React.FC<SalesTrendChartProps> = ({
       return [];
     }
 
-    const now = new Date();
+    const todayStr = getBusinessDate();
     const days = range === '7D' ? 7 : range === '30D' ? 30 : range === '90D' ? 90 : 365;
     
-    // Generate consecutive dates up to today
+    // Generate consecutive dates up to today in business timezone (IST)
     const dateMap: Record<string, number> = {};
     for (let i = days - 1; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - i);
-      const key = d.toISOString().split('T')[0];
+      const key = getBusinessDateOffset(-i, todayStr);
       dateMap[key] = 0;
     }
 
@@ -62,7 +61,7 @@ export const SalesTrendChart: React.FC<SalesTrendChartProps> = ({
     const entries = Object.entries(dateMap).map(([date, amount]) => ({
       date,
       amount,
-      label: new Date(date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }),
+      label: new Date(date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
     }));
 
     return entries;

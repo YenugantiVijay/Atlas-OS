@@ -1696,5 +1696,91 @@ describe('Invoices Service & Atomic Invoice Creation (DEF-001 Repair)', () => {
       expect(result.items).toHaveLength(1);
       expect(result.totalAmount).toBe(1180.0);
     });
+
+    it('uses IST business date for dueDate offset between 00:00 and 05:30 IST in createInvoiceFromOrder', async () => {
+      vi.useFakeTimers();
+      try {
+        // 01:30 AM IST on 2026-11-02 (UTC is still 2026-11-01 20:00)
+        vi.setSystemTime(new Date('2026-11-01T20:00:00.000Z'));
+
+        const orderRow = {
+          id: 'ord-ist-001',
+          organization_id: orgId,
+          order_number: 'ORD-001',
+          customer_id: customerId,
+          status: 'CONFIRMED',
+          items: [
+            {
+              product_id: productId1,
+              product_name: 'Cable',
+              product_sku: 'CBL-1',
+              uom: 'Coils',
+              quantity: 1,
+              unit_price: 1000,
+              discount_percent: 0,
+              tax_rate: 18,
+            },
+          ],
+        };
+
+        const mockFrom = vi.fn((table: string) => {
+          if (table === 'sales_orders') {
+            return {
+              select: () => ({
+                eq: () => ({
+                  eq: () => ({
+                    single: () => Promise.resolve({ data: orderRow, error: null }),
+                  }),
+                }),
+              }),
+            };
+          }
+          return {
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  neq: () => ({
+                    limit: () => Promise.resolve({ data: [], error: null }),
+                  }),
+                }),
+              }),
+            }),
+          };
+        });
+
+        const mockRpc = vi.fn().mockResolvedValue({
+          data: {
+            id: 'inv-ist-001',
+            organization_id: orgId,
+            invoice_number: 'ATL/26-27/0100',
+            customer_id: customerId,
+            sales_order_id: orderRow.id,
+            status: 'ISSUED',
+            invoice_date: '2026-11-02',
+            due_date: '2026-12-02',
+            subtotal: 1000,
+            discount_amount: 0,
+            tax_amount: 180,
+            total_amount: 1180,
+            total_paid: 0,
+            items: [],
+          },
+          error: null,
+        });
+
+        mockSupabaseInstance = { from: mockFrom, rpc: mockRpc };
+
+        await invoicesService.createInvoiceFromOrder(orgId, orderRow.id, false);
+        expect(mockRpc).toHaveBeenCalledWith(
+          'create_invoice_atomic',
+          expect.objectContaining({
+            p_invoice_date: '2026-11-02',
+            p_due_date: '2026-12-02',
+          })
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });

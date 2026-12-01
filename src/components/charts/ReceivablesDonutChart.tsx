@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Invoice, ReceivablesSummary } from '@/types';
 import { formatCurrency, calculateInvoiceBalance } from '@/lib/money';
+import { getBusinessDate } from '@/lib/dates';
 
 export interface ReceivablesDonutChartProps {
   invoices?: Invoice[];
@@ -28,7 +29,7 @@ export const ReceivablesDonutChart: React.FC<ReceivablesDonutChartProps> = ({ in
     let settled = 0;
     let outstanding = 0;
     let overdue = 0;
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getBusinessDate();
 
     invoices.forEach((inv) => {
       // Strictly exclude DRAFT and CANCELLED invoices from issued commercial metrics
