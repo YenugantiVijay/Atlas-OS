@@ -234,3 +234,17 @@ describe("Atlas AI read-only interface", () => {
     ).toBeVisible();
   });
 });
+
+it("shows Stride monthly allowance and disables sending when exhausted", async () => {
+ vi.clearAllMocks();
+ api.status.mockResolvedValue({enabled:true,eligible:true,plan:"professional",advanced:false,monthlyLimit:100,monthlyRemaining:0});
+ view();await screen.findByText(/used its monthly AI allowance/);
+ expect(screen.getByRole("button",{name:"Send"})).toBeDisabled();
+ expect(api.ask).not.toHaveBeenCalled();
+});
+it("shows Summit advanced suggestions only for the advanced entitlement", async () => {
+ api.status.mockResolvedValue({enabled:true,eligible:true,plan:"enterprise_network",advanced:true,monthlyLimit:null});
+ view();await ready();
+ await userEvent.click(screen.getByRole("button",{name:"More suggestions"}));
+ expect(screen.getByRole("button",{name:"Identify possible duplicate payments."})).toBeInTheDocument();
+});

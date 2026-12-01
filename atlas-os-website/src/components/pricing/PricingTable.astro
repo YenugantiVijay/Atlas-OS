@@ -1,4 +1,5 @@
 ---
+import { accountLink } from '../../data/account-link';
 import { PRICING_TIERS, PLAN_COMPARISON } from '../../data/pricing';
 import Button from '../common/Button.astro';
 const money=(amount:number)=>'₹'+amount.toLocaleString('en-IN');
@@ -11,17 +12,18 @@ const money=(amount:number)=>'₹'+amount.toLocaleString('en-IN');
   <p class="billing-status" data-billing-status aria-live="polite">Monthly billing. Choose yearly to pay for 10 months instead of 12.</p>
   <div class="plan-grid">
     {PRICING_TIERS.map(tier=><article id={tier.id} class:list={['plan-card',{'plan-featured':tier.isFeatured}]}>
-      <div class="plan-badge">{tier.isFeatured?'For growing trade teams':tier.id==='enterprise-network'?'Planned':'Everyday essentials'}</div>
+      <div class="plan-badge">{tier.isFeatured?'Recommended · for growing teams':tier.id==='enterprise-network'?'Planned':'Everyday essentials'}</div>
       <h2>{tier.name}</h2><p class="plan-description">{tier.description}</p>
       <div class="plan-amount"><strong data-monthly>{money(tier.monthly)}</strong><strong data-yearly hidden>{money(tier.annual)}</strong><span data-monthly>/ month</span><span data-yearly hidden>/ year</span></div>
       <p class="plan-billing"><span data-monthly>{tier.id==='enterprise-network'?'Indicative future budget':'Billed monthly'}</span><span data-yearly hidden>{tier.id==='enterprise-network'?'Indicative annual budget':`Billed yearly · save ${money(tier.monthly*12-tier.annual)} per year`}</span></p>
       <p class="plan-scope">{tier.scope}</p>
       <Button href={'/request-demo?tier='+tier.id} variant={tier.isFeatured?'primary':'outline'} class="w-full">{tier.id==='enterprise-network'?'Discuss branch requirements':'Discuss '+tier.name.replace('Atlas ','')}</Button>
+      {accountLink(tier.id) && <a data-account-plan class="mt-4 text-center text-sm font-semibold text-brand-700 underline" href={accountLink(tier.id)}>Save this plan in My Atlas</a>}
       <h3>{tier.additions}</h3>
       <ul>{tier.features.map(feature=><li><span aria-hidden="true">✓</span>{feature}</li>)}</ul>
     </article>)}
   </div>
-  <p class="pricing-note">Proposed quotations in INR, excluding applicable taxes. Yearly pricing is paid upfront. Scope, user access, onboarding and support terms are confirmed in your quotation; there is no online checkout.</p>
+  <p class="pricing-note">AI access requires an active eligible ERP subscription, workspace opt-in and provider availability. Stride has 100 accepted questions shared across the organization each calendar month (India time), with up to 20 per day. Summit has no fixed monthly allowance, with up to 50 per day under fair use. Deployment and provider limits may be lower. Accepted requests count even if cancelled or unsuccessful; unused questions do not roll over. School and Atlas People are separately scoped and do not gain ERP AI access. Summit remains planned. Proposed quotations in INR, excluding applicable taxes. Yearly pricing is paid upfront. Scope, user access, onboarding and support terms are confirmed in your quotation; there is no online checkout.</p>
   <div class="pricing-boundary"><strong>Choose a workspace, then an edition.</strong><p>A subscription applies to the agreed organization and industry. It does not unlock every Atlas product. School, pharmacy, grocery and ice-cream rollouts need a workflow review. Additional organizations and services are quoted separately.</p></div>
   <section class="plan-comparison" aria-labelledby="compare-plans-title">
     <h2 id="compare-plans-title">What changes when you upgrade?</h2><p>Yearly and monthly billing include the same features.</p>
@@ -33,6 +35,7 @@ const money=(amount:number)=>'₹'+amount.toLocaleString('en-IN');
  document.querySelectorAll<HTMLElement>('[data-pricing]').forEach(root=>{
   root.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach(button=>button.addEventListener('click',()=>{
    const yearly=button.dataset.billing==='yearly';
+   root.querySelectorAll<HTMLAnchorElement>('[data-account-plan]').forEach(link=>{const url=new URL(link.href);url.searchParams.set('billing',yearly?'yearly':'monthly');link.href=url.href;});
    root.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
    root.querySelectorAll<HTMLElement>('[data-monthly]').forEach(el=>el.hidden=yearly);
    root.querySelectorAll<HTMLElement>('[data-yearly]').forEach(el=>el.hidden=!yearly);

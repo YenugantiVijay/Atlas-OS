@@ -1,3 +1,6 @@
+import { runPeopleCommerceAcceptance } from './people_commerce_acceptance.mjs';
+import { runAiPlanAcceptance } from './ai_plan_acceptance.mjs';
+import { runAccountAcceptance } from './account_acceptance.mjs';
 import {runAtlasAiAcceptance} from './atlas_ai_acceptance.mjs';
 import {runCompanyProductAcceptance} from './company_product_acceptance.mjs';
 import { runPeopleAcceptance } from './people_acceptance.mjs';
@@ -1498,6 +1501,7 @@ async function runAcceptance() {
     });
 
     await runAtlasAiAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,ownerBId:userBId,salesAId:ledgerSalesId});
+    await runAiPlanAcceptance({client:testClient,withRoleContext,recordTest,orgAId});
     await runCompanyProductAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,ownerBId:userBId,salesAId:ledgerSalesId});
     await runPeopleAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,ownerBId:userBId,salesAId:ledgerSalesId});
 
@@ -4865,6 +4869,8 @@ async function runAcceptance() {
     await runIndustryReceiptsAcceptance({ client: testClient, withRoleContext, recordTest });
     await runEcommercePlatformAdminAcceptance({ client: testClient, withRoleContext, recordTest });
     await runOwnerConsoleAcceptance({ client: testClient, withRoleContext, recordTest });
+    await runPeopleCommerceAcceptance({client:testClient,withRoleContext,recordTest,orgAId,ownerAId:userAId,ownerBId:userBId});
+    await runAccountAcceptance({ client: testClient, withRoleContext, recordTest, orgAId, ownerAId: userAId });
 
     if (process.env.ATLAS_TEST_RESTORE === '1') {
       try {

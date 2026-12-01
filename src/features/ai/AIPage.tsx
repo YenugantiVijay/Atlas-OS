@@ -60,6 +60,7 @@ export const AIPage: React.FC = () => {
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [retry, setRetry] = useState("");
+  const [planInfo, setPlanInfo] = useState<{ eligible?: boolean; advanced?: boolean; plan?: string; monthlyLimit?: number | null; monthlyRemaining?: number | null }>({});
   const [enabled, setEnabled] = useState(false),
     [sharing, setSharing] = useState(false),
     [statusError, setStatusError] = useState("");
@@ -112,6 +113,7 @@ export const AIPage: React.FC = () => {
     setError("");
     setRetry("");
     setLoading(false);
+    setPlanInfo({});
     setEnabled(false);
     setSharing(false);
     setStatusError("");
@@ -122,6 +124,7 @@ export const AIPage: React.FC = () => {
     if (organizationId && !isMockAuth && canRead) {
       void atlasAiService.status(organizationId).then((s) => {
         if (epoch.current === version) {
+          setPlanInfo(s);
           setEnabled(s.enabled);
           setSharing(s.enabled);
           if (!s.enabled) setPrivacyOpen(true);
@@ -146,7 +149,7 @@ export const AIPage: React.FC = () => {
   const send = async (text: string, appendUser = true) => {
     if (
       !currentOrg || loading || !text.trim() ||
-      (!isMockAuth && (!canRead || !enabled))
+      (!isMockAuth && (!canRead || !enabled || (planInfo.monthlyLimit != null && planInfo.monthlyRemaining === 0)))
     ) return;
     const controller = new AbortController();
     active.current = controller;
@@ -208,6 +211,7 @@ export const AIPage: React.FC = () => {
         setLoading(false);
         active.current = null;
         prompt.current?.focus();
+        if (!isMockAuth && organizationId) void atlasAiService.status(organizationId).then(status => { if (epoch.current === version) { setPlanInfo(status); setEnabled(status.enabled); } }).catch(() => {});
       }
     }
   };
@@ -236,9 +240,9 @@ export const AIPage: React.FC = () => {
   };
   const prompts = isMockAuth
     ? demoPrompts.filter((_, i) => i !== 2 || canRead)
-    : cloudPrompts.map((p) => [p, p]);
+    : cloudPrompts.filter(p => planInfo.advanced === true || !["Identify possible duplicate payments.", "Explain why this invoice failed validation."].includes(p)).map((p) => [p, p]);
   const blocked = loading || !currentOrg ||
-    (!isMockAuth && (!canRead || !enabled));
+    (!isMockAuth && (!canRead || !enabled || (planInfo.monthlyLimit != null && planInfo.monthlyRemaining === 0)));
   const newChat = () => {
     active.current?.abort();
     active.current = null;
@@ -252,7 +256,7 @@ export const AIPage: React.FC = () => {
   };
   const primaryPrompts = isMockAuth
     ? prompts
-    : [prompts[0], prompts[2], prompts[3], prompts[5]];
+    : prompts.slice(0, 4);
   const titles: Record<string, string> = {
     "Summarize active orders and sales": "Sales overview",
     "Low-stock reorder suggestions": "Low stock",
@@ -305,7 +309,7 @@ export const AIPage: React.FC = () => {
             <p className="truncate text-xs text-slate-500">
               {currentOrg?.name ?? "Your workspace"}{" "}
               <span aria-hidden="true">·</span>{" "}
-              {isMockAuth ? "Local demo" : "Read-only financial assistant"}
+              {isMockAuth ? "Local demo" : planInfo.eligible === false ? "AI is included in active Stride and Summit plans" : planInfo.advanced ? "Summit AI · advanced read-only review · fair use" : planInfo.monthlyLimit ? `Stride AI · ${planInfo.monthlyRemaining ?? 0}/${planInfo.monthlyLimit} questions left this month` : "Read-only financial assistant"}
             </p>
           </div>
         </div>
@@ -361,7 +365,7 @@ export const AIPage: React.FC = () => {
             {enabled ? "enabled" : "disabled"}. The server feature switch must
             also be enabled.
           </p>
-          {canRead && canManage && (
+          {canRead && canManage && planInfo.eligible !== false && (
             <div className="space-y-3">
               <label className="flex items-start gap-2 text-xs leading-5 text-slate-700">
                 <input
@@ -392,6 +396,7 @@ export const AIPage: React.FC = () => {
           accounts role.
         </p>
       )}
+      {!isMockAuth && planInfo.monthlyLimit != null && planInfo.monthlyRemaining === 0 && <p role="status" className="shrink-0 border-b border-amber-100 bg-amber-50 px-5 py-3 text-xs text-amber-900">Your organization has used its monthly AI allowance. It resets on the first day of next month (India time).</p>}
       {statusError && (
         <p
           role="alert"

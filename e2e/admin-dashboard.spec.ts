@@ -40,3 +40,22 @@ test('a refreshed session signs out at the original daily boundary',async({page}
  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
  await expect(page.getByRole('navigation',{name:'Owner sections'})).toHaveCount(0);
 });
+
+test('private enquiry pipeline saves follow-ups without activating products', async ({ page }) => {
+ await prepare(page);
+ const row={id:'44444444-4444-4444-8444-444444444444',product:'company',plan:'people-quote',billing:'yearly',kind:'quote',note:'Fictional company requires HR.',status:'new',owner_note:'',follow_up:null,created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z',email:'customer@example.test',display_name:'Fictional customer',company_name:'Example Ltd',activity:[]};
+ const updates:Record<string,unknown>[]=[];
+ await page.route('**/rest/v1/rpc/atlas_enquiry_pipeline',async route=>{
+  const body=route.request().postDataJSON();
+  if(body.p_action==='list')return route.fulfill({json:[row]});
+  updates.push(body.p_data);row.status=body.p_data.status;row.updated_at='2026-12-01T00:01:00Z';return route.fulfill({json:{saved:true}});
+ });
+ await page.goto('/owner/');await page.getByRole('button',{name:'Sales enquiries',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Customer enquiries'})).toBeVisible();
+ await expect(page.getByText('Separate Atlas People quotation and company subscription required.')).toBeVisible();
+ await page.getByLabel('Stage for '+row.id).selectOption('quoted');
+ await page.getByLabel('Private follow-up note').fill('Review company team sizes.');
+ await page.getByRole('button',{name:'Save follow-up',exact:true}).click();
+ await expect.poll(()=>updates.length).toBe(1);expect(updates[0]).toMatchObject({status:'quoted',owner_note:'Review company team sizes.'});
+ await expect(page.getByLabel('Stage for '+row.id)).toHaveValue('quoted');
+});

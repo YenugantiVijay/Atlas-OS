@@ -283,6 +283,7 @@ export function evaluateOperationalWriteAccess(
   if (subscription.status === 'active') {
     const endTimestamp = subscription.gracePeriodEndsAt || subscription.currentPeriodEndsAt;
     if (!endTimestamp) return false;
+    if (endTimestamp === 'infinity') return true;
     const endsAt = new Date(endTimestamp).getTime();
     return now <= endsAt;
   }
@@ -436,7 +437,11 @@ export const OrgProvider: React.FC<{ children: React.ReactNode; requireAuthentic
 
         // 4. Derive active organization
         const savedOrgId = localStorage.getItem(ACTIVE_ORG_STORAGE_KEY);
-        const active = orgList.find((o) => o.id === preferredOrgId)
+        const requestedOrgId = new URLSearchParams(window.location.search).get('org');
+        if (requestedOrgId && !orgList.some(o => o.id === requestedOrgId)) {
+          throw new Error('The requested workspace is not assigned to this account and product. Return to My Atlas to choose a workspace.');
+        }
+        const active = orgList.find((o) => o.id === (requestedOrgId || preferredOrgId))
           || orgList.find((o) => o.id === savedOrgId) || orgList[0] || null;
 
         // 5. Hydrate business eligibility & subscription for active org

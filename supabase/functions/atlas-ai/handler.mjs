@@ -1,5 +1,13 @@
-import { AiError, configFrom, inputFrom, orchestrate } from "./core.mjs";
+import {
+  AiError,
+  configFrom,
+  inputFrom,
+  orchestrate,
+  TOOL_NAMES,
+} from "./core.mjs";
 const MESSAGES = {
+  plan:
+    "AI requires an active Atlas Stride or Atlas Summit subscription. Advanced reviews require Summit.",
   authorization:
     "Sign in again with your authenticator and check workspace permissions.",
   disabled: "Atlas AI is disabled. Your usual Atlas tools are still available.",
@@ -195,6 +203,17 @@ export function createAiHandler(
           context.organizationId !== input.workspaceId ||
           !["owner", "admin", "accounts"].includes(context.role)
         ) throw new AiError("authorization", 403);
+        if (context.eligible !== true) throw new AiError("plan", 403);
+        const planConfig = {
+          ...configuration,
+          maxTools: context.advanced === true ? 8 : 3,
+          maxCalls: context.advanced === true ? 4 : 3,
+          allowedTools: TOOL_NAMES.filter((name) =>
+            context.advanced === true ||
+            !["findPotentialDuplicatePayments", "validateInvoiceTaxBreakdown"]
+              .includes(name)
+          ),
+        };
         if (!configuration.enabled || context.enabled !== true) {
           throw new AiError("disabled", 503);
         }
@@ -205,10 +224,10 @@ export function createAiHandler(
           p_daily_limit: configuration.dailyLimit,
         }, signal);
         reserved = true;
-        const generate = makeGenerate(configuration);
+        const generate = makeGenerate(planConfig);
         const response = await orchestrate({
           input,
-          config: configuration,
+          config: planConfig,
           generate,
           validateInvoice,
           signal,
@@ -228,7 +247,9 @@ export function createAiHandler(
           p_org_id: context.organizationId,
         }, signal);
         if (
-          fresh?.enabled !== true || fresh.userId !== context.userId ||
+          fresh?.enabled !== true || fresh.eligible !== true ||
+          fresh.plan !== context.plan || fresh.advanced !== context.advanced ||
+          fresh.userId !== context.userId ||
           fresh.organizationId !== context.organizationId ||
           !["owner", "admin", "accounts"].includes(fresh.role)
         ) throw new AiError("authorization", 403);

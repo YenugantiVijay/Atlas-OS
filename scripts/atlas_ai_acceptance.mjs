@@ -6,6 +6,7 @@ export async function runAtlasAiAcceptance(
   { client, withRoleContext, recordTest, orgAId, ownerAId, ownerBId, salesAId },
 ) {
   const org = await createProductFixture(client, orgAId, "general_retail");
+  await client.query("UPDATE public.organization_subscriptions SET plan_tier='enterprise_network' WHERE organization_id=$1", [org]);
   const as = (user, fn, aal = "aal2") =>
     withRoleContext(client, {
       userId: user,
