@@ -105,6 +105,11 @@ jobs:
         run: npm run build
 
       - name: Verify the private console builds separately
+        # Build-only fixtures: CI must never need a live private-console backend.
+        env:
+          VITE_SUPABASE_URL: https://atlas-owner-ci.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_synthetic_owner_build_check
+          VITE_SUPABASE_ANON_KEY: ''
         run: |
           test ! -e dist/owner/index.html
           npm run build:owner
