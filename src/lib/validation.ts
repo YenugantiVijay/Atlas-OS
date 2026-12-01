@@ -303,11 +303,7 @@ export const productSchema = z.object({
   brand: z.string().max(80).optional(),
   category: z.string().min(2, 'Category is required'),
   description: z.string().optional(),
-<<<<<<< HEAD
   uom: z.enum(VALID_UOMS),
-=======
-  uom: z.enum(['Nos', 'Coils', 'Meters', 'Boxes', 'Bundles', 'Sets', 'Rolls', 'Bags', 'Kg', 'Litres', 'Packs']),
->>>>>>> 0da5f97ee10bfe5dc7318680062a9b3d2077f36e
   purchaseCost: z.number().min(0, 'Purchase cost must be non-negative'),
   sellingPrice: z.number().min(0, 'Selling price must be non-negative'),
   taxRate: z.number().min(0).max(40, 'Tax rate must be between 0% and 40%'),
@@ -356,11 +352,7 @@ export const orderItemSchema = z.object({
   productId: z.string().guid(),
   productName: z.string(),
   productSku: z.string(),
-<<<<<<< HEAD
   uom: z.enum(VALID_UOMS),
-=======
-  uom: z.enum(['Nos', 'Coils', 'Meters', 'Boxes', 'Bundles', 'Sets', 'Rolls', 'Bags', 'Kg', 'Litres', 'Packs']),
->>>>>>> 0da5f97ee10bfe5dc7318680062a9b3d2077f36e
   quantity: z
     .number()
     .positive('Quantity must be greater than 0')
