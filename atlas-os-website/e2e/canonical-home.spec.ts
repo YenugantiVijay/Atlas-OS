@@ -729,3 +729,16 @@ test('static company login preserves the selected lifetime term in each portal l
  await page.goto('/company/login/?cycle=unlimited');
  const url=new URL((await page.getByRole('link',{name:'Owner / Admin sign in',exact:true}).getAttribute('href'))!);expect(url.searchParams.has('billing_cycle')).toBe(false);
 });
+
+test('Flower Business appears in the menu and has an honest online workspace on mobile', async ({ page }, testInfo) => {
+  await page.setViewportSize({width:1440,height:950});await page.goto('/');
+  await page.getByRole('button',{name:'Industries',exact:true}).hover();
+  const flower=page.locator('.industry-links a[data-industry="flowers"]').first();
+  await expect(flower).toBeVisible();await expect(flower).toHaveAttribute('href','/workspaces/flowers/');
+  await flower.click();await expect(page).toHaveURL(/\/workspaces\/flowers\//);
+  await expect(page.getByRole('heading',{level:1})).toContainText('Flower');
+  await page.goto('/solutions/flowers/');await expect(page.getByRole('heading',{level:1})).toContainText(/flower/i);
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+  await page.screenshot({path:testInfo.outputPath('flower-industry-mobile.png'),fullPage:true});
+});

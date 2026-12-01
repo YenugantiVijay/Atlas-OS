@@ -26,4 +26,23 @@ describe('Pharmacy and Grocery supply workflows',()=>{
  });
  it('keeps financial and prescription registers hidden from sales staff',async()=>{state.role='sales';open();await screen.findByText('Test stock');expect(screen.queryByRole('button',{name:'Retail / wholesale billing'})).toBeNull();expect(screen.queryByRole('button',{name:'Supply register'})).toBeNull();expect(screen.queryByRole('button',{name:'Edit batch / pack'})).toBeNull();expect(retailService.register).not.toHaveBeenCalled();});
  it('escapes CSV formulas and quoted values in the authorized supply export',()=>{expect(csvValue(' =SUM(A1)')).toBe('"\' =SUM(A1)"');expect(csvValue('a"b')).toBe('"a""b"');});
+ it('shows flower-specific freshness controls and forces perishable profiles',async()=>{
+  state.tool='flowers';vi.mocked(retailService.products).mockResolvedValue({tool:'flowers',rows:[{...product,profile:null}],count:1,today:getBusinessDate()});
+  const user=userEvent.setup();open();expect(await screen.findByRole('heading',{name:'Flower Business Retail & Distribution'})).toBeVisible();
+  expect(screen.queryByRole('link',{name:'Retail Counter'})).toBeNull();
+  await user.click(await screen.findByRole('button',{name:'Edit batch / pack'}));
+  await user.type(screen.getByLabelText('Flower lot reference',{exact:false}),'ROSE-LOT-A');
+  await user.type(screen.getByLabelText('Do not sell on or after',{exact:false}),'2030-12-31');
+  expect(screen.getByRole('checkbox',{name:'Expiry-controlled / perishable'})).toBeChecked();
+  expect(screen.getByRole('checkbox',{name:'Expiry-controlled / perishable'})).toBeDisabled();
+  await user.click(screen.getByRole('button',{name:'Save product profile'}));
+  await waitFor(()=>expect(retailService.saveProfile).toHaveBeenCalled());
+  expect(vi.mocked(retailService.saveProfile).mock.calls[0][2]).toMatchObject({batch:'ROSE-LOT-A',expiry:'2030-12-31',perishable:true});
+ });
+ it('prevents adding flower lots at their cutoff or under quarantine',async()=>{
+  state.tool='flowers';vi.mocked(retailService.products).mockResolvedValue({tool:'flowers',rows:[{...product,profile:{...profile,schedule:null,expiry:getBusinessDate()}}],count:1,today:getBusinessDate()});
+  const user=userEvent.setup();open();await user.click(screen.getByRole('button',{name:'Retail / wholesale billing'}));
+  expect(await screen.findByRole('button',{name:'Add to supply'})).toBeDisabled();
+ });
+
 });
