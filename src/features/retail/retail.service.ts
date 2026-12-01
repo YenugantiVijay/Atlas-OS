@@ -7,17 +7,17 @@ const profileSchema=z.object({batch:z.string(),expiry:z.string().nullable(),mrp_
 export type RetailProfile=z.infer<typeof profileSchema>;
 const productSchema=z.object({id:z.string(),name:z.string(),sku:z.string(),uom:z.string(),price:z.number().nonnegative(),tax_rate:z.number().nonnegative(),stock:z.number(),revision:z.number().int().nonnegative(),profile:profileSchema.nullable()});
 export type RetailProduct=z.infer<typeof productSchema>;
-const catalogueSchema=z.object({tool:z.enum(['pharmacy','grocery']),rows:z.array(productSchema),count:z.number().int().nonnegative(),today:z.string()});
+const catalogueSchema=z.object({tool:z.enum(['pharmacy','grocery','flowers']),rows:z.array(productSchema),count:z.number().int().nonnegative(),today:z.string()});
 export interface RetailReview {mode:'retail'|'wholesale';reviewed:boolean;[key:string]:string|boolean}
 export interface RetailItem {productId:string;quantity:number;unitPrice:number;discountPercent:number;taxRate:number}
 export interface RetailSale {customer:string;items:RetailItem[];review:RetailReview;day:string;due:string}
 export interface RetailInvoice {id:string;invoice_number:string;total_amount:number;items:Array<Record<string,unknown>>}
 export interface SupplyRecord {request_id:string;invoice_id:string;invoice_number:string;day:string;review:RetailReview;snapshots:Array<{product_id:string;profile:RetailProfile}>;invoice:RetailInvoice;customer_name:string;customer_address:string|null;recorded_at:string}
 export class RetailUnconfirmedError extends Error {}
-async function rpc(name:string,args:Record<string,unknown>){const {data,error}=await getSupabaseClient().rpc(name,args);if(error)throw new Error(error.code==='PGRST202'?'The Pharmacy/Grocery database update is not installed.':error.message);return data;}
+async function rpc(name:string,args:Record<string,unknown>){const {data,error}=await getSupabaseClient().rpc(name,args);if(error)throw new Error(error.code==='PGRST202'?'The retail/flower workspace database update is not installed.':error.message);return data;}
 const demoKey=(org:string)=>portalStorageKey('retail-profiles:'+org);
 export const retailService={
- async products(org:string,tool:'pharmacy'|'grocery',search:string,offset:number,demo:boolean){
+ async products(org:string,tool:'pharmacy'|'grocery'|'flowers',search:string,offset:number,demo:boolean){
   if(!demo)return catalogueSchema.parse(await rpc('retail_products',{p_org:org,p_search:search,p_offset:offset}));
   const all=await storage.getProducts(org);const profiles=JSON.parse(localStorage.getItem(demoKey(org))||'{}');const matches=all.filter(p=>[p.name,p.sku,profiles[p.id]?.profile?.barcode,profiles[p.id]?.profile?.batch,profiles[p.id]?.profile?.medicine_name].some(value=>String(value??'').toLowerCase().includes(search.toLowerCase())));return catalogueSchema.parse({tool,today:getBusinessDate(),count:matches.length,rows:matches.slice(offset,offset+25).map(p=>({id:p.id,name:p.name,sku:p.sku,uom:p.uom,price:p.sellingPrice,tax_rate:p.taxRate,stock:p.currentStock??0,revision:profiles[p.id]?.revision??0,profile:profiles[p.id]?.profile??null}))});
  },

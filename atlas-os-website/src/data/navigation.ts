@@ -52,6 +52,7 @@ export const FEATURED_INDUSTRIES = [
 ] as const;
 
 export const INDUSTRY_NAVIGATION = [
+ {icon:'flower',label:'Flower Business',href:industryHref('flowers'),description:'Fresh flower lots, sale cutoff dates, reviewed billing and customer collections.'},
  {icon:'company',label:'Atlas People — Company Portal',href:industryHref('company'),description:'Standalone HR, team lead and employee workspace with attendance, leave, payroll and bank records.'},
 {"icon":"stationery","label":"Stationery Shop","href":"/solutions/stationery/","description":"Keep separate SKUs for stationery sizes and packs, receive supplier stock and track shop or institutional orders."},
 {"icon":"computer","label":"Computer Hardware","href":"/solutions/computer-hardware/","description":"Track computers, components and peripherals by specification-specific SKU, prepare quotations and follow orders through billing."},

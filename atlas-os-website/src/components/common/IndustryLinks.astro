@@ -1,9 +1,9 @@
 ---
-import {UsersRound,NotebookPen,Monitor,Armchair,Package,Pill,ShoppingCart,GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
+import {Flower2,UsersRound,NotebookPen,Monitor,Armchair,Package,Pill,ShoppingCart,GraduationCap,CircuitBoard,ShoppingBag,ShoppingBasket,Store,Wrench,Zap,Leaf,Printer,IceCreamCone,Snowflake} from 'lucide-react';
 import {INDUSTRY_COLORS} from '../../data/industry-colors';
 import {industryDownloadHref} from '../../data/industry-downloads';
 import {INDUSTRY_NAVIGATION} from '../../data/navigation';
-const icons={company:UsersRound,stationery:NotebookPen,computer:Monitor,furniture:Armchair,fmcg:Package,pharmacy:Pill,grocery:ShoppingCart,school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
+const icons={flower:Flower2,company:UsersRound,stationery:NotebookPen,computer:Monitor,furniture:Armchair,fmcg:Package,pharmacy:Pill,grocery:ShoppingCart,school:GraduationCap,electrical:Zap,electronics:CircuitBoard,hardware:Wrench,retail:ShoppingBasket,shop:Store,ecommerce:ShoppingBag,agriculture:Leaf,printer:Printer,icecreamcone:IceCreamCone,snowflake:Snowflake};
 const cardSpan=(index:number,columns:number)=>{const rows=Math.ceil(INDUSTRY_NAVIGATION.length/columns);const shorter=Math.floor(INDUSTRY_NAVIGATION.length/rows);const longer=INDUSTRY_NAVIGATION.length%rows;return 12/(index<(shorter+1)*longer?shorter+1:shorter);};
 ---
 <ul class="industry-links" aria-label="Industry solutions">{INDUSTRY_NAVIGATION.map(({icon,label,href,description},index)=>{
@@ -46,6 +46,7 @@ const cardSpan=(index:number,columns:number)=>{const rows=Math.ceil(INDUSTRY_NAV
   [data-industry="ice-cream-stalls"] .industry-icon :global(svg){animation-name:industry-cone}
   [data-industry="school"] .industry-icon :global(svg){animation-name:industry-school}
  }
+ [data-industry="flowers"] .industry-icon :global(svg){animation-name:industry-leaf}
  @keyframes industry-company{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scale(1.05)}}
  @keyframes industry-stationery{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1px) rotate(-3deg)}}
  @keyframes industry-computer-hardware{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(3deg)}}
