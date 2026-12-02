@@ -67,7 +67,7 @@ test('interactive product preview really hydrates and changes content', async ({
   await page.getByRole('button', { name: 'Commercial Invoicing' }).click();
   await expect(page.getByText('GST invoice', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Multi-UOM Inventory' }).click();
-  await expect(page.getByText('28 coils', { exact: true })).toBeVisible();
+  await expect(page.locator('.atlas-workbench dd').getByText('28 coils', { exact: true })).toBeVisible();
 });
 
 test('Industries opens on desktop hover and stays open while moving to its links', async ({ page }) => {
@@ -208,7 +208,7 @@ test('the home introduction and scroll motion respect reduced motion', async ({ 
   await page.goto('/');
   const heading = page.getByRole('heading', { level: 1 });
   const workflow = page.getByText('Connected Business Workflow', { exact: true }).locator('..');
-  await expect(heading).toHaveCSS('animation-name', 'atlas-enter');
+  await expect(page.locator('[data-hero-line]').first()).toBeVisible();
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
   await expect(workflow).toHaveClass(/atlas-pending/);
   await page.mouse.move(700, 350);
@@ -583,27 +583,12 @@ test('invoice formats are discoverable and download three real files', async ({ 
   await expect(page.getByRole('heading', { level: 1, name: 'GST e-invoice and e-way bill' })).toBeVisible();
 });
 
-test('homepage typing settles and respects reduced motion, and the mobile footer clears the floating control', async ({ page }) => {
-  const time = new Date('2026-11-16T10:00:00Z');
-  await page.clock.install({ time });
-  await page.clock.pauseAt(new Date(time.getTime() + 1000));
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const topics = page.locator('[data-hero-topics]');
-  const word = page.locator('[data-hero-word]');
-  await expect(topics).toHaveClass(/is-typing/);
-  await page.clock.runFor(7600);
-  await expect(word).toHaveText('Billing, made clearer.');
-  await page.clock.runFor(6500);
-  await expect(word).toHaveText('Payments, in view.');
-  await page.clock.runFor(9500);
-  await expect(topics).not.toHaveClass(/is-typing/);
-  await expect(word).toHaveText('Stock, under control.');
-  await page.clock.resume();
+test('motion hero remains readable with reduced motion and mobile footer clears floating controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.reload();
-  await expect(word).toHaveText('Stock, under control.');
-  await expect(page.locator('[data-hero-topics]')).not.toHaveClass(/is-typing/);
+  await page.goto('/');
+  await expect(page.locator('[data-motion-hero] h1')).toHaveText('Your daily business.One clear workspace.');
+  expect(await page.locator('[data-hero-line]').first().evaluate(el=>getComputedStyle(el).transform)).toBe('none');
   await page.locator('footer').evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const social = page.getByRole('navigation', { name: 'Atlas OS social links' });
   const back = page.getByRole('button', { name: 'Back to top' });
@@ -658,18 +643,19 @@ test('portal sign-in directory separates product and role entry links without mo
 
 test('hero copy shares one font scale and industry icons respect motion preferences',async({page},testInfo)=>{
  await page.setViewportSize({width:1920,height:1080});await page.goto('/');
- const intro=await page.locator('.hero-intro').boundingBox();const scene=await page.locator('[data-workflow-sculpture]').boundingBox();expect(scene!.x).toBeGreaterThanOrEqual(intro!.x+intro!.width);
- const sizes=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-title')!).fontSize]);expect(sizes[0]).toBe(sizes[1]);
+ await expect(page.locator('[data-motion-hero] h1')).toBeVisible();
+ expect(await page.locator('.hero-workflow-card').count()).toBe(3);
+ const sizes=await page.locator('[data-hero-line]').evaluateAll(els=>els.map(el=>getComputedStyle(el).fontSize));expect(sizes[0]).toBe(sizes[1]);
  await page.getByRole('button',{name:'Industries',exact:true}).click();const panel=page.locator('#industries-panel');
  const icons=panel.locator('.industry-icon svg');await expect(icons).toHaveCount(INDUSTRY_NAVIGATION.length);
  const names=await icons.evaluateAll(elements=>elements.map(element=>getComputedStyle(element).animationName));expect(new Set(names).size).toBe(INDUSTRY_NAVIGATION.length);expect(names.every(name=>name.includes('industry-'))).toBe(true);
  await expect(panel.getByRole('list',{name:'Atlas workflow features'}).getByRole('link')).toHaveCount(8);
  await page.screenshot({path:testInfo.outputPath('industry-menu-desktop.png')});
  await page.emulateMedia({reducedMotion:'reduce'});expect(await icons.evaluateAll(elements=>elements.every(element=>getComputedStyle(element).animationName==='none'))).toBe(true);
- await page.keyboard.press('Escape');await expect(page.locator('[data-hero-topics]')).not.toHaveClass(/is-typing/);await expect(page.locator('[data-hero-word]')).toHaveText('Stock, under control.');
+ await page.keyboard.press('Escape');await expect(page.locator('[data-motion-hero] h1')).toBeVisible();
  await page.screenshot({path:testInfo.outputPath('hero-desktop.png')});
  await page.setViewportSize({width:390,height:844});await page.reload();
- const mobile=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-title')!).fontSize]);expect(mobile[0]).toBe(mobile[1]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:testInfo.outputPath('hero-mobile.png')});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:testInfo.outputPath('hero-mobile.png')});
 });
 
 test('pricing switches exact annual totals and keeps scope explicit',async({page},testInfo)=>{
@@ -804,21 +790,31 @@ test('footer stays compact and walkthrough CTA remains readable on phones',async
  await cta.click();await expect(page.getByRole('dialog').getByLabel('Full name')).toBeVisible();
 });
 
-test('hero scene moves as one smooth group and settles after pointer exit',async({page})=>{
- await page.setViewportSize({width:1440,height:1000});await page.goto('/');
- const scene=page.locator('[data-workflow-sculpture]');const motion=scene.locator('[data-sculpture-motion]');
- const bounds=(await scene.boundingBox())!;
- await page.mouse.move(bounds.x+bounds.width-30,bounds.y+30);
- await expect.poll(()=>scene.evaluate(el=>parseFloat((el as HTMLElement).style.getPropertyValue('--scene-x')))).toBeGreaterThan(1);
- expect(await motion.locator('.workflow-chip').count()).toBe(3);
- expect(await scene.locator('.sculpture-core').evaluate(el=>getComputedStyle(el).filter)).toBe('none');
- const chips=await motion.locator('.workflow-chip').evaluateAll(elements=>elements.map(el=>getComputedStyle(el).transform));expect(new Set(chips).size).toBe(1);
- await page.mouse.move(bounds.x-10,bounds.y);await scene.dispatchEvent('pointerleave');
- await expect.poll(()=>scene.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--scene-x'))).toBe('0.0000deg');
- await page.emulateMedia({reducedMotion:'reduce'});
- await scene.evaluate(el=>el.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:el.getBoundingClientRect().right,clientY:el.getBoundingClientRect().top})));
- expect(await scene.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--scene-x'))).toBe('0.0000deg');
- await page.emulateMedia({reducedMotion:'no-preference'});
- await scene.evaluate(el=>el.dispatchEvent(new PointerEvent('pointermove',{pointerType:'touch',clientX:el.getBoundingClientRect().right,clientY:el.getBoundingClientRect().top})));
- expect(await scene.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--scene-x'))).toBe('0.0000deg');
+test('sample workspace updates stock, payments and downloads an honest report',async({page})=>{
+ await page.goto('/');const preview=page.locator('.atlas-workbench');await preview.scrollIntoViewIfNeeded();
+ await preview.getByRole('button',{name:'Multi-UOM Inventory'}).click();
+ await preview.getByRole('button',{name:'Try reserving 1 coil'}).click();await expect(preview.getByText('5 reserved · 23 available')).toBeVisible();
+ await preview.getByRole('button',{name:'Reset reservation'}).click();await expect(preview.getByText('4 reserved · 24 available')).toBeVisible();
+ await preview.getByRole('button',{name:'Customer Receivables'}).click();await preview.getByRole('button',{name:'Try a ₹2,000 payment'}).click();await expect(preview.getByText('Sample balance updated to ₹1,800')).toBeVisible();
+ await preview.getByRole('button',{name:'1-Click Excel Exports'}).click();const downloading=page.waitForEvent('download');await preview.getByRole('button',{name:'Download sample CSV'}).click();expect((await downloading).suggestedFilename()).toBe('atlas-sample-sales.csv');
+});
+
+test('product storytelling explains one company portal with four included roles',async({page})=>{
+ await page.goto('/');const section=page.locator('.product-stories');await section.scrollIntoViewIfNeeded();await section.getByRole('button',{name:'Atlas People'}).click();await expect(section.getByText(/no separate portal fees/)).toBeVisible();for(const role of ['Owner / CEO','HR','Team Lead','Employee']) await expect(section.locator('.story-roles').getByText(role,{exact:true})).toBeVisible();await section.getByRole('button',{name:'School Management'}).click();await expect(section.locator('.story-app li').filter({hasText:'Student register'})).toBeVisible();
+});
+
+test('strong wheel gestures advance one chapter and reduced motion retains native scroll',async({page})=>{
+ await page.setViewportSize({width:1440,height:1100});await page.goto('/');await page.waitForTimeout(2000);
+ const start=await page.locator('#daily-workflow').evaluate(el=>el.getBoundingClientRect().top+scrollY-(document.querySelector('header')?.getBoundingClientRect().height||80));
+ await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),start);await page.mouse.move(700,500);await page.mouse.wheel(0,1600);await page.waitForTimeout(1200);
+ const supplier=await page.locator('.supplier-section').boundingBox();expect(Math.abs(supplier!.y-(await page.locator('header').first().boundingBox())!.height)).toBeLessThan(8);
+ await page.emulateMedia({reducedMotion:'reduce'});const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,100);await page.waitForTimeout(250);const after=await page.evaluate(()=>scrollY);expect(after-before).toBeGreaterThan(20);expect(after-before).toBeLessThan(300);
+});
+
+
+test('a large wheel gesture cannot skip the next chapter on a short screen',async({page})=>{
+ await page.setViewportSize({width:1280,height:650});await page.goto('/');await page.waitForTimeout(2100);await page.mouse.move(600,400);
+ await page.mouse.wheel(0,5000);await page.waitForTimeout(1200);
+ const y=await page.locator('#daily-workflow').evaluate(el=>el.getBoundingClientRect().top);const header=(await page.locator('header').first().boundingBox())!.height;expect(Math.abs(y-header)).toBeLessThan(8);
+ await page.mouse.wheel(0,5000);await page.waitForTimeout(1200);expect(Math.abs((await page.locator('.supplier-section').boundingBox())!.y-header)).toBeLessThan(8);
 });

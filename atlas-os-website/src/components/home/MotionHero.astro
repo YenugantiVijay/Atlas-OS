@@ -1,0 +1,20 @@
+---
+import { ArrowDown, ArrowRight, Boxes, Receipt, Wallet } from 'lucide-react';
+import Button from '../common/Button.astro';
+---
+<section id="home-overview" class="motion-hero" data-motion-hero data-chapter aria-labelledby="home-title">
+  <div class="hero-orbit hero-orbit-one" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 2 60 27 84 15 75 40 100 50 75 60 84 85 60 73 50 98 40 73 16 85 25 60 0 50 25 40 16 15 40 27Z" fill="currentColor"/></svg></div>
+  <div class="hero-orbit hero-orbit-two" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M10 70Q10 10 40 30T70 50T90 20M10 85Q10 25 40 45T70 65T90 35" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg></div>
+  <div class="hero-kicker"><span></span> YOUR BUSINESS. A LITTLE MORE CONNECTED.</div>
+  <h1 id="home-title"><span class="hero-line"><span data-hero-line>Your daily business.</span></span><span class="hero-line hero-line-accent"><span data-hero-line>One clear workspace.</span></span></h1>
+  <p class="motion-hero-copy">Keep stock, GST invoices and customer balances together. Give each person access to the work they handle.</p>
+  <div class="motion-hero-actions"><Button href="/request-demo" variant="primary" size="lg">Request a Demo <ArrowRight size={18} aria-hidden="true" /></Button><a class="hero-tour-link" href="#product-preview">See Atlas OS in action <ArrowDown size={17} aria-hidden="true" /></a></div>
+  <div class="hero-workflow" aria-label="Connected business workflow">
+    <div class="hero-workflow-card"><span class="workflow-icon mint"><Boxes size={23} aria-hidden="true" /></span><div><small>01 / INVENTORY</small><strong>Know what’s available.</strong></div><span class="workflow-check" aria-hidden="true">✓</span></div>
+    <span class="workflow-connector" aria-hidden="true">→</span>
+    <div class="hero-workflow-card"><span class="workflow-icon lilac"><Receipt size={23} aria-hidden="true" /></span><div><small>02 / INVOICING</small><strong>Turn orders into invoices.</strong></div><span class="workflow-check" aria-hidden="true">✓</span></div>
+    <span class="workflow-connector" aria-hidden="true">→</span>
+    <div class="hero-workflow-card"><span class="workflow-icon lemon"><Wallet size={23} aria-hidden="true" /></span><div><small>03 / COLLECTIONS</small><strong>Follow every balance.</strong></div><span class="workflow-check" aria-hidden="true">✓</span></div>
+  </div>
+  <div class="hero-bottom"><span>ONLINE BY DESIGN · NO INSTALLATION</span><a href="#daily-workflow">A better flow for your day <ArrowDown size={14} aria-hidden="true" /></a><span>SCROLL TO EXPLORE</span></div>
+</section>

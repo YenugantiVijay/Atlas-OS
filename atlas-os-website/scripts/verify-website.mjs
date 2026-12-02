@@ -187,9 +187,9 @@ if (!fs.existsSync(canonicalSource) || !fs.existsSync(compiledHome)) {
   const source = fs.readFileSync(canonicalSource, 'utf8');
   const generated = fs.readFileSync(compiledHome, 'utf8');
   const checks = [
-    [source.includes('home-overview'), 'Astro homepage source includes the overview'],
+    [source.includes('<MotionHero') && generated.includes('id="home-overview"'), 'Astro homepage includes the motion overview component'],
     [source.includes('InteractivePreview client:load'), 'Astro homepage hydrates the original React product preview'],
-    [generated.includes('data-hero-topics=') && !generated.includes('hero-visual'), 'Built homepage has a text hero with animated workflow topics'],
+    [generated.includes('data-motion-hero') && generated.includes('data-hero-line'), 'Built homepage has an accessible motion headline'],
     [generated.includes('Connected Business Workflow'), 'Built homepage contains original workflow storytelling'],
     [generated.includes('Keep stock, GST invoices and customer balances together'), 'Built homepage explains daily operations'],
     [generated.includes('supplier-rate-review'), 'Built homepage links to the supplier-rate review feature'],
