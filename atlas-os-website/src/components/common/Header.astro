@@ -137,22 +137,12 @@ const onSolutions = currentPath.startsWith('/company') || currentPath === '/solu
         </nav>
 
       <!-- Action Buttons -->
-      <div class="hidden items-center gap-3 whitespace-nowrap sm:flex lg:justify-self-end">
-        <a href={accountLink() || "/login/"} class="hidden rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 xl:inline-flex">My Atlas</a>
-        <Button href="/request-demo" variant="primary" size="md" class="site-header-cta">
-          <span>Request Demo</span>
-          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </Button>
+      <div class="hidden items-center gap-3 whitespace-nowrap lg:flex lg:justify-self-end">
+        <a href={accountLink() || "/login/"} aria-label="Customer account" title="Customer account" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border text-brand-700 hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.7 18.4a6.5 6.5 0 0 1 12.6 0"/></svg></a>
       </div>
 
       <!-- Mobile Hamburger Button -->
-      <div class="flex items-center lg:hidden gap-2">
-        <Button href="/request-demo" variant="primary" size="sm" class="site-header-cta sm:hidden">
-          <span>Demo</span>
-        </Button>
+      <div class="flex items-center lg:hidden gap-2"><a href={accountLink() || "/login/"} aria-label="Customer account" title="Customer account" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border text-brand-700 hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.7 18.4a6.5 6.5 0 0 1 12.6 0"/></svg></a>
         <button
           type="button"
           id="mobile-menu-btn"
@@ -237,10 +227,6 @@ const onSolutions = currentPath.startsWith('/company') || currentPath === '/solu
         <span>Use Atlas OS online</span>
       </Button>
       <a href="/login/" class="block rounded-xl border border-border px-4 py-3 text-center font-semibold text-brand-700">Product and portal sign in</a>
-      {accountLink() && <a href={accountLink()} class="block rounded-xl border border-border px-4 py-3 text-center font-semibold text-brand-700">My Atlas customer account</a>}
-      <Button href="/request-demo" variant="primary" size="md" class="w-full justify-center">
-        <span>Request Guided Demonstration</span>
-      </Button>
     </div>
   </div>
   <div class="atlas-scroll-progress" aria-hidden="true"></div>

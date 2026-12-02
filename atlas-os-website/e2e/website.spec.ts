@@ -300,21 +300,7 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
     await expect(ctaSection.locator('text=See Atlas OS with your workflow')).toBeVisible();
     await expect(ctaSection.locator('text=Bring a sample invoice, order, or stock delivery to the walkthrough.')).toBeVisible();
 
-    // Check Primary Button (Request a Demo)
-    const primaryBtn = ctaSection.locator('a:has-text("Request a Demo")');
-    await expect(primaryBtn).toBeVisible();
-    await expect(primaryBtn).toHaveAttribute('href', '/request-demo');
-
-    // Contrast check: primary button must have dark text on light background (not white on white)
-    const primaryColors = await primaryBtn.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return {
-        color: style.color,
-        backgroundColor: style.backgroundColor,
-      };
-    });
-    // Color should NOT be white rgb(255, 255, 255)
-    expect(primaryColors.color).not.toBe('rgb(255, 255, 255)');
+    await expect(ctaSection.getByRole('link', { name: 'Request a Demo' })).toHaveCount(0);
 
     // Check Secondary Button (Explore Atlas OS)
     const secondaryBtn = ctaSection.locator('a:has-text("Explore Atlas OS")');
@@ -327,10 +313,10 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
 
     // Primary CTA button has shimmer class
     const ctaSection = page.locator('section:has-text("See Atlas OS with your workflow")');
-    const primaryBtn = ctaSection.locator('a:has-text("Request a Demo")');
+    const primaryBtn = ctaSection.locator('a:has-text("Explore Atlas OS")');
     const classes = await primaryBtn.getAttribute('class');
     expect(classes).toContain('btn-shimmer');
-    expect(classes).toContain('btn-shimmer-teal');
+    expect(classes).not.toContain('btn-shimmer-teal');
 
     // Hero button has shimmer class
     const heroBtn = page.getByRole('link', { name: 'See Atlas OS in action' });

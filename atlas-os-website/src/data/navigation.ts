@@ -143,6 +143,5 @@ export const FOOTER_SECTIONS = [
     { label: 'Security architecture', href: '/security' },
     { label: 'Help center & FAQs', href: '/support' },
     { label: 'Contact us', href: '/contact' },
-    { label: 'Request a demo', href: '/request-demo' },
   ] },
 ];

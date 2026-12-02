@@ -171,15 +171,21 @@ test('homepage CTAs navigate to the actual Astro pages', async ({ page }) => {
 
   await page.goto('/');
   await page.getByRole('link', { name: /Request a Demo/ }).first().click();
-  await expect(page).toHaveURL(/\/request-demo\/?$/);
-  await expect(page).toHaveTitle(/Request a Personalized Live Demo/i);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('dialog', { name: 'Arrange a walkthrough' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByLabel('Business type')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole('link', { name: /Request a Demo/ }).first()).toBeFocused();
 });
 
 test('header buttons and footer establish a readable hierarchy', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const ctas = page.locator('#site-header .site-header-cta:visible');
-  await expect(ctas).toHaveCount(1);
+  await expect(ctas).toHaveCount(0);
+  await expect(page.locator('a[aria-label="Customer account"]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-hero-pause]')).toHaveCount(0);
   for (const cta of await ctas.all()) {
     const style = await cta.evaluate((element) => {
       const { paddingInlineStart, paddingInlineEnd, gap } = getComputedStyle(element);
@@ -273,6 +279,7 @@ test('pricing plans and industry links lead to the right workflows', async ({ pa
   await expect(page.locator('#enterprise-network').getByText('Planned', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Discuss Stride' }).click();
   await expect(page.getByRole('form', { name: 'Request a demo' })).toContainText('Discuss Atlas Stride');
+  await page.keyboard.press('Escape');
   await page.locator('footer').getByRole('link', { name: 'Fertilizers & Agri Inputs' }).click();
   await expect(page).toHaveURL(/\/solutions\/agricultural-inputs\/?$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('fertilizer and agri-input dealers');
@@ -354,7 +361,7 @@ test('desktop header centers its links and the footer links to the Atlas OS repo
     await page.setViewportSize({ width, height: 800 });
     const navigation = (await page.getByRole('navigation', { name: 'Main Navigation' }).boundingBox())!;
     const header = (await page.locator('#site-header').boundingBox())!;
-    const demo = (await page.locator('#site-header').getByRole('link', { name: 'Request Demo', exact: true }).boundingBox())!;
+    const demo = (await page.locator('#site-header').locator('a[aria-label="Customer account"]:visible').boundingBox())!;
     expect(Math.abs(navigation.x + navigation.width / 2 - (header.x + header.width / 2))).toBeLessThan(2);
     expect(navigation.x + navigation.width).toBeLessThanOrEqual(demo.x);
   }
@@ -631,11 +638,14 @@ test('portal sign-in directory separates product and role entry links without mo
  await page.goto('/login/');
  await expect(page.getByRole('heading',{level:1,name:'Your workspace. Your own sign-in.'})).toBeVisible();
  const school=page.locator('main section').filter({has:page.getByRole('heading',{name:'School Management',exact:true})});
+ await expect(school.getByRole('link',{name:'School sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=workspace#\/school$/);
+ await school.getByText('Parent or student access').click();
  await expect(school.getByRole('link',{name:'Parent sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=parent#\/school$/);
- await expect(school.getByRole('link',{name:'Teacher sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=teacher#\/school$/);
- await expect(school.getByRole('link',{name:'Employee sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=employee#\/people$/);
- await expect(school.getByRole('link',{name:'HR sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=hr#\/people$/);
- await expect(school.getByRole('link',{name:'Team Lead sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=team_lead#\/people$/);
+ await expect(school.getByRole('link',{name:'Teacher sign in',exact:true})).toHaveCount(0);
+ await expect(page.locator('main h2')).toHaveCount(4);
+ await page.getByLabel('Business type').selectOption({label:'Flower Business'});
+ await expect(page.getByRole('link',{name:'ERP sign in',exact:true})).toHaveAttribute('href',/tool=flowers&portal=workspace/);
+ await expect(page.getByRole('link',{name:'Company sign in',exact:true})).toHaveAttribute('href','/company/login/');
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -681,7 +691,7 @@ test('company portal is listed with dedicated sign-in entries and mobile layout'
  await page.setViewportSize({width:1440,height:1000});await page.goto('/');await page.getByRole('button',{name:'Industries',exact:true}).click();const menu=page.locator('#industries-panel');await expect(menu.getByRole('link',{name:'Atlas People — Company Portal',exact:true})).toHaveAttribute('href','/company/');await menu.getByRole('link',{name:'Atlas People — Company Portal',exact:true}).click();
  await expect(page.getByRole('heading',{level:1})).toContainText('Atlas People.');await expect(page.getByText('Online only. A separate company workspace and subscription. No ERP purchase is required.')).toBeVisible();
  for(const [name,id] of [['Owner / Admin','owner'],['HR','hr'],['Team Lead','team_lead'],['Employee','employee']]){const url=new URL(await page.getByRole('link',{name:name+' sign in',exact:true}).getAttribute('href')||'');expect(url.hostname).toBe('atlas-os-8328y-people.web.app');expect(url.searchParams.get('tool')).toBe('company');expect(url.searchParams.get('portal')).toBe(id);expect(url.hash).toBe('#/people');}
- await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.getByRole('link',{name:'Request a company demo',exact:true}).click();await expect(page.locator('#industry')).toHaveValue('company_workforce');await expect(page.locator('#primaryRequirement')).toHaveValue('people_payroll');
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.getByRole('link',{name:'Request a company demo',exact:true}).click();await expect(page.getByRole('dialog').getByLabel('Business type')).toHaveValue('company_workforce');await expect(page.getByRole('dialog').locator('select[id$=primaryRequirement]')).toHaveValue('people_payroll');
 });
 test('industry pages explain the separate company subscription',async({page})=>{await page.goto('/workspaces/ice-cream-stalls/');await expect(page.getByRole('heading',{name:'Need a company workforce portal?'})).toBeVisible();await expect(page.getByText(/an ERP or school subscription does not automatically include it/)).toBeVisible();await page.goto('/solutions/grocery/');await expect(page.getByRole('heading',{name:'A separate company portal for your workforce'})).toBeVisible();});
 
@@ -698,7 +708,7 @@ test('customer account keeps selected billing and People separate', async ({ pag
  const company=new URL((await page.getByRole('link',{name:'Save an Atlas People enquiry in My Atlas'}).getAttribute('href'))!);
  expect(company.searchParams.get('product')).toBe('company');expect(company.searchParams.get('plan')).toBe('people-quote');
  await page.goto('/login/');await expect(page.getByRole('link',{name:'Open My Atlas customer account'})).toBeVisible();
- await expect(page.getByText(/Atlas People remains a separate company product/)).toBeVisible();
+ await expect(page.getByText(/Uses its own company subscription and dedicated sign-in/)).toBeVisible();
 });
 
 test('AI pricing separates basic, recommended and advanced plans honestly', async ({ page }) => {

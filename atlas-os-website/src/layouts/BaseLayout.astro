@@ -1,4 +1,5 @@
 ---
+import DemoDialog from '../components/demo/DemoDialog.tsx';
 import Header from '../components/common/Header.astro';
 import Breadcrumbs from '../components/common/Breadcrumbs.astro';
 import BackToTop from '../components/common/BackToTop.astro';
@@ -118,6 +119,7 @@ const structuredData = {
     <!-- Footer -->
     <Footer />
     <BackToTop />
+    <DemoDialog client:load />
     <script>
       import { initScrollReveals } from '../scripts/scroll-motion';
 

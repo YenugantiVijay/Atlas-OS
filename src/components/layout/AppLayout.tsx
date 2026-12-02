@@ -425,7 +425,7 @@ export const AppLayout: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-atlas-100 text-atlas-600 mx-auto flex items-center justify-center">
                 <Lock className="w-6 h-6" />
               </div>
-              <h2 className="text-lg font-bold text-content-primary">{tool ? 'Sign in to ' + tool.name + (portalEntry() === 'workspace' ? '' : ' · ' + PORTALS[portalEntry()]) : 'Authentication Required'}</h2>
+              <h2 className="text-lg font-bold text-content-primary">{tool ? 'Sign in to ' + tool.name + (portalEntry() === 'workspace' ? '' : ' · ' + PORTALS[portalEntry()]) : 'Welcome to Atlas OS'}</h2>
               <p className="text-xs text-content-secondary leading-relaxed">
                 {portalEntry() === 'workspace' ? tool?.description ?? 'Sign in to access your assigned organization.' : PORTAL_DESCRIPTIONS[portalEntry()]}
               </p>
@@ -435,14 +435,14 @@ export const AppLayout: React.FC = () => {
                   className="w-full"
                   onClick={() => setIsAuthModalOpen(true)}
                 >
-                  Sign in to this portal
+                  Sign in
                 </Button>
                 <Button
                   variant="outline"
                   className="w-full"
                   onClick={enterDemoMode}
                 >
-                  Explore Demo Sandbox
+                  Explore sample workspace
                 </Button>
               </div>
             </div>
