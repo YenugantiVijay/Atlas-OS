@@ -4,7 +4,7 @@ import ExcelJS from 'exceljs';
 
 test('previews a BUSY workbook with editable mappings and keeps records local', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Explore Demo Sandbox' }).click();
+  await page.getByRole('button', { name: 'Explore sample workspace' }).click();
   await openNavigationGroup(page,'Inventory');
   await page.getByRole('link', { name: 'Products & SKUs' }).click();
   await page.getByRole('link', { name: 'BUSY import preview' }).click();
@@ -72,7 +72,7 @@ test('previews a BUSY workbook with editable mappings and keeps records local', 
 test('handles late headers, unnamed columns and Excel display formats on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Explore Demo Sandbox' }).click();
+  await page.getByRole('button', { name: 'Explore sample workspace' }).click();
   await page.goto('/#/import-preview');
   const workbook = new ExcelJS.Workbook();
   const items = workbook.addWorksheet('Item Master');

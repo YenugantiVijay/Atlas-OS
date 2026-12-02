@@ -4,7 +4,7 @@ import ExcelJS from 'exceljs';
 test('reviews a warehouse workbook on mobile and downloads separate stock lists', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Explore Demo Sandbox' }).click();
+  await page.getByRole('button', { name: 'Explore sample workspace' }).click();
   await page.goto('/#/stock-count');
   await expect(page.getByRole('heading', { name: 'Stock count & expiry review' })).toBeVisible();
 

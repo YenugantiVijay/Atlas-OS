@@ -5,8 +5,8 @@ import { test, expect } from './workspace-fixture';
 test.describe('ATLAS OS — Electrical Distribution E2E Operational Workflows', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    // When opened in Live Cloud default mode without active session, click Explore Demo Sandbox
-    const exploreBtn = page.getByRole('button', { name: 'Explore Demo Sandbox' });
+    // When opened in Live Cloud default mode without active session, click Explore sample workspace
+    const exploreBtn = page.getByRole('button', { name: 'Explore sample workspace' });
     if (await exploreBtn.isVisible()) {
       await exploreBtn.click();
     }
@@ -145,7 +145,7 @@ test.describe('ATLAS OS — Electrical Distribution E2E Operational Workflows', 
 
 unseededTest('an unseeded browser opens an empty local workspace', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Explore Demo Sandbox' }).click();
+  await page.getByRole('button', { name: 'Explore sample workspace' }).click();
   await expect(page.getByRole('heading', { name: 'Local workspace', exact: true })).toBeVisible();
   await expect(page.getByText('Sri Lakshmi Electrical Distributors')).toHaveCount(0);
   await openNavigationGroup(page,'Inventory');
