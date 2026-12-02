@@ -42,11 +42,16 @@ const PRIORITIES = [
   ['other', 'Something else'],
 ];
 const CONTROL = 'demo-request__control';
+const industrySelection = (value: string) => {
+  const industry = INDUSTRIES.some(([id]) => id === value) ? value : EMPTY_FORM.industry;
+  return { industry, primaryRequirement: industry === 'company_workforce' ? 'people_payroll' : industry === 'school' ? 'school_management' : EMPTY_FORM.primaryRequirement };
+};
 
-export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry, initialTier, idPrefix = "" }: { initialIndustry?: string; initialTier?: string; idPrefix?: string }) {
+export default function RequestDemoForm({ initialIndustry, initialTier, initialBilling, idPrefix = "" }: { initialIndustry?: string; initialTier?: string; initialBilling?: string; idPrefix?: string }) {
   const fieldId = (name: string) => idPrefix + name;
-  const [formData, setFormData] = useState(() => ({ ...EMPTY_FORM, industry: initialIndustry, primaryRequirement: initialIndustry === 'company_workforce' ? 'people_payroll' : initialIndustry === 'school' ? 'school_management' : EMPTY_FORM.primaryRequirement }));
+  const [formData, setFormData] = useState(() => ({ ...EMPTY_FORM, ...industrySelection(initialIndustry || EMPTY_FORM.industry) }));
   const [plan, setPlan] = useState('');
+  const [billing, setBilling] = useState('monthly');
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [resetCounter, setResetCounter] = useState(0);
@@ -57,11 +62,14 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry,
   const sending = useRef(false);
 
   useEffect(() => {
-    if(new URLSearchParams(location.search).get('industry')==='company_workforce')setFormData(form=>({...form,industry:'company_workforce',primaryRequirement:'people_payroll'}));
+    const queryIndustry = new URLSearchParams(location.search).get('industry');
+    if (!initialIndustry && queryIndustry) setFormData(form => ({ ...form, ...industrySelection(queryIndustry) }));
     const selected = initialTier ?? new URLSearchParams(location.search).get('tier');
     const tier = PRICING_TIERS.find((item) => item.id === (selected === 'essentials' ? 'starter' : selected));
-    setPlan(tier?.name ?? '');
-  }, [initialTier]);
+    setPlan(tier?.name ?? (selected === 'people-orbit' ? 'Atlas People Orbit' : ''));
+    const term = initialBilling ?? new URLSearchParams(location.search).get('billing');
+    setBilling(term === 'yearly' ? 'yearly' : term === 'lifetime' && selected === 'people-orbit' ? 'lifetime' : 'monthly');
+  }, [initialTier, initialBilling, initialIndustry]);
 
   const update = (key: keyof DemoRequestPayload, value: string) => setFormData((current) => ({ ...current, [key]: value }));
 
@@ -85,7 +93,7 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry,
     }
     const data = {
       ...formData,
-      additionalMessage: [plan && 'Plan interest: ' + plan, formData.additionalMessage?.trim()].filter(Boolean).join('\n'),
+      additionalMessage: [plan && 'Plan interest: ' + plan + ' | Billing: ' + billing, formData.additionalMessage?.trim()].filter(Boolean).join('\n'),
     };
     sending.current = true;
     setIsSubmitting(true);
@@ -109,11 +117,7 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry,
       <span className="demo-request__icon"><CalendarDays size={19} aria-hidden="true" /></span>
       <div className="min-w-0">
         <h2 className="text-lg font-bold leading-snug text-content-primary sm:text-xl">Request a demo</h2>
-        {leadDeliveryConfigured && (
-          <p className="mt-0.5 text-sm text-content-secondary">
-            {plan ? 'Discuss ' + plan + ' with our team.' : 'Tell us what you’d like to see.'}
-          </p>
-        )}
+        <p className="mt-1 text-sm text-content-secondary">{plan ? 'Discuss ' + plan + ' with our team.' : 'A walkthrough shaped around your working day.'}</p>
       </div>
     </div>
   );
@@ -125,7 +129,7 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry,
       <p className="text-sm text-content-secondary">We’ll be in touch to arrange your walkthrough.</p>
       <p className="break-all text-xs text-content-secondary">Reference <strong>{reference}</strong></p>
       <button type="button" className="text-sm font-semibold text-brand-700 underline" onClick={() => {
-        setFormData({ ...EMPTY_FORM, industry: initialIndustry, primaryRequirement: initialIndustry === 'company_workforce' ? 'people_payroll' : initialIndustry === 'school' ? 'school_management' : EMPTY_FORM.primaryRequirement }); setReference(''); setTurnstileToken(''); setResetCounter((value) => value + 1);
+        setFormData({ ...EMPTY_FORM, ...industrySelection(initialIndustry || EMPTY_FORM.industry) }); setReference(''); setTurnstileToken(''); setResetCounter((value) => value + 1);
       }}>Submit another enquiry</button>
     </div>
   );
@@ -134,7 +138,8 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry,
   return (
     <form onSubmit={submit} aria-label="Request a demo" className="demo-request space-y-3">
       {heading}
-      {!leadDeliveryConfigured && <p role="status" className="text-sm text-content-secondary">Enquiries are temporarily unavailable. You can review the form; sending will be available when booking resumes.</p>}
+      {plan && <section className="demo-request__selection" aria-label="Selected plan"><span>YOUR SELECTED PLAN</span><strong>{plan}</strong><p>{billing === 'yearly' ? 'Yearly billing' : billing === 'lifetime' ? 'Lifetime access' : 'Monthly billing'} · We’ll confirm the scope and quotation with you.</p>{plan === PRICING_TIERS.find(tier => tier.id === "enterprise-network")?.name && <p>Summit is planned. This enquiry is for requirements review, not a live Summit demonstration.</p>}</section>}
+      {!leadDeliveryConfigured && <p role="status" className="text-sm text-content-secondary">Online requests are currently unavailable. Your request has not been sent. Please try again later.</p>}
       {error && <p role="alert" className="flex gap-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-800"><AlertCircle size={17} className="shrink-0" />{error}</p>}
       <div hidden aria-hidden="true">
         <label htmlFor={fieldId("website-trap")}>Leave this blank</label>
@@ -176,6 +181,7 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry,
         </details>
       </fieldset>
       <TurnstileWidget action="lead_demo" onToken={setTurnstileToken} resetCounter={resetCounter} />
+      <p className="demo-request__privacy">Your details are used to respond to this enquiry. No payment or product activation happens here.</p>
       <div className="demo-request__actions">
         <button type="submit" disabled={isSubmitting || !leadDeliveryConfigured || !turnstileToken} className="demo-request__submit">
           <Send size={15} aria-hidden="true" />{isSubmitting ? 'Sending…' : 'Send demo request'}

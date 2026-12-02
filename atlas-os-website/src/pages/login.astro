@@ -10,7 +10,7 @@ const entry = (id: keyof typeof INDUSTRY_TOOLS, portal = 'workspace') => {
 };
 ---
 <BaseLayout title="Product Sign In | Atlas OS" description="Sign in to Business ERP, School Management or the separate Atlas People company dashboard with your assigned account.">
- <Container size="wide" class="space-y-8 py-12">
+ <Container size="wide" class="space-y-8 py-12"><a href="/" class="site-back-link"><span aria-hidden="true">←</span> Back to website</a>
   <header class="max-w-3xl space-y-4"><h1 class="font-heading text-4xl font-bold">Your workspace. Your own sign-in.</h1><p>Choose the product your organization uses. Sign in with your own account; your assigned role controls what you can see and do.</p></header>
   <div class="grid items-start gap-5 lg:grid-cols-3">
    <section class="space-y-4 rounded-2xl border border-border bg-white p-6"><h2 class="font-heading text-2xl font-bold">Business ERP</h2><p class="text-sm text-content-secondary">Sales, stock, invoices, payments and business accounts.</p>

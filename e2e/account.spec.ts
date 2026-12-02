@@ -157,3 +157,13 @@ test('SMTP failure stays on account details and never claims an email was sent',
  await page.getByRole('button',{name:'Create account',exact:true}).click();
  await expect(page.getByRole('alert')).toContainText('couldn’t send your email');await expect(page.getByLabel('Email code',{exact:true})).toHaveCount(0);
 });
+
+test('customer login is a contained mobile form with a working return to the website',async({page},testInfo)=>{
+ await prepare(page,{out:true});await page.setViewportSize({width:390,height:844});await page.goto('/account/');
+ await expect(page.getByRole('heading',{name:'Welcome to My Atlas'})).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('account-entry-mobile.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:testInfo.outputPath('account-entry-desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:844});
+ const back=page.getByRole('link',{name:'Back to website',exact:true});await expect(back).toHaveAttribute('href','https://atlas-os-8328y.web.app/');
+ await expect(page.getByLabel('Email',{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.route('https://atlas-os-8328y.web.app/',route=>route.fulfill({contentType:'text/html',body:'<h1>Atlas website</h1>'}));await back.click();await expect(page.getByRole('heading',{name:'Atlas website'})).toBeVisible();
+});

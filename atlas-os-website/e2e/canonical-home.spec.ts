@@ -280,7 +280,12 @@ test('pricing plans and industry links lead to the right workflows', async ({ pa
   await page.getByRole('link', { name: 'Discuss Stride' }).click();
   await expect(page.getByRole('form', { name: 'Request a demo' })).toContainText('Discuss Atlas Stride');
   await page.keyboard.press('Escape');
-  await page.locator('footer').getByRole('link', { name: 'Fertilizers & Agri Inputs' }).click();
+  await page.locator('footer').getByRole('link', { name: 'Explore all industries' }).click();
+  await expect(page.getByRole('heading',{name:'Atlas OS by industry',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Industries',exact:true}).hover();
+  await page.locator('#industries-panel').getByRole('link', { name: 'Fertilizers & Agri Inputs', exact: true }).click();
+  await expect(page).toHaveURL(/\/workspaces\/agricultural-inputs\/?$/);
+  await page.getByRole('link',{name:'Explore the industry workflow',exact:true}).click();
   await expect(page).toHaveURL(/\/solutions\/agricultural-inputs\/?$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('fertilizer and agri-input dealers');
   await expect(page.getByRole('form', { name: 'Request a demo' }).getByLabel('Business type')).toHaveValue('agricultural_inputs');
@@ -653,6 +658,7 @@ test('portal sign-in directory separates product and role entry links without mo
 
 test('hero copy shares one font scale and industry icons respect motion preferences',async({page},testInfo)=>{
  await page.setViewportSize({width:1920,height:1080});await page.goto('/');
+ const intro=await page.locator('.hero-intro').boundingBox();const scene=await page.locator('[data-workflow-sculpture]').boundingBox();expect(scene!.x).toBeGreaterThanOrEqual(intro!.x+intro!.width);
  const sizes=await page.locator('#home-overview').evaluate(element=>[getComputedStyle(element.querySelector('.hero-topics')!).fontSize,getComputedStyle(element.querySelector('.hero-title')!).fontSize]);expect(sizes[0]).toBe(sizes[1]);
  await page.getByRole('button',{name:'Industries',exact:true}).click();const panel=page.locator('#industries-panel');
  const icons=panel.locator('.industry-icon svg');await expect(icons).toHaveCount(INDUSTRY_NAVIGATION.length);
@@ -768,4 +774,32 @@ test('Flowers & Nursery offers separate mobile workspaces and preselects nursery
  const business=page.getByLabel('Business type');if(await business.count())await expect(business).toHaveValue('nursery');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
  await page.goto('/flowers-nursery/');await page.screenshot({path:testInfo.outputPath('flowers-nursery-mobile.png'),fullPage:true});
+});
+
+test('redesigned pricing carries each plan and billing period into its demo form',async({page})=>{
+ for(const yearly of [false,true]){
+  await page.goto('/pricing/');
+  if(yearly)await page.getByRole('button',{name:/Yearly/}).click();
+  for(const [id,name] of [['starter','Atlas Sprout'],['professional','Atlas Stride'],['enterprise-network','Atlas Summit']]){
+   await page.locator('#'+id).getByRole('link',{name:name,exact:true}).click();
+   const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
+   await expect(dialog.getByRole('region',{name:'Selected plan'})).toContainText(name);
+   await expect(dialog).toContainText(yearly?'Yearly billing':'Monthly billing');
+   await page.keyboard.press('Escape');
+  }
+ }
+ await page.goto('/request-demo?industry=school&tier=professional&billing=yearly');await expect(page.getByLabel('Business type')).toHaveValue('school');await expect(page.getByRole('region',{name:'Selected plan'})).toContainText('Atlas Stride');
+ await page.goto('/company/');await page.locator('#company-pricing article').nth(2).getByRole('link',{name:'Discuss this company plan'}).click();
+ const dialog=page.getByRole('dialog');await expect(dialog).toContainText('Atlas People Orbit');await expect(dialog).toContainText('Lifetime access');await expect(dialog.getByLabel('Business type')).toHaveValue('company_workforce');
+});
+
+test('footer stays compact and walkthrough CTA remains readable on phones',async({page})=>{
+ await page.goto('/contact/');
+ const columns=page.locator('footer .footer-heading');expect(await columns.count()).toBe(4);
+ for(const heading of await columns.all())expect(await heading.locator('..').locator('li').count()).toBeLessThanOrEqual(6);
+ await expect(page.locator('footer').getByRole('link',{name:'Explore all industries'})).toBeVisible();
+ const cta=page.getByRole('link',{name:'Book Live Walkthrough'});await cta.scrollIntoViewIfNeeded();
+ const colors=await cta.evaluate(el=>({color:getComputedStyle(el).color,background:getComputedStyle(el).backgroundColor}));expect(colors.color).not.toBe(colors.background);expect(colors.color).not.toBe('rgb(255, 255, 255)');
+ await page.setViewportSize({width:390,height:844});await cta.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await cta.click();await expect(page.getByRole('dialog').getByLabel('Full name')).toBeVisible();
 });

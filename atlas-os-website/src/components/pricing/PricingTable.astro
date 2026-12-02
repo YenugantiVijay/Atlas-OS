@@ -13,11 +13,11 @@ const money=(amount:number)=>'₹'+amount.toLocaleString('en-IN');
   <div class="plan-grid">
     {PRICING_TIERS.map(tier=><article id={tier.id} class:list={['plan-card',{'plan-featured':tier.isFeatured}]}>
       <div class="plan-badge">{tier.isFeatured?'Recommended · for growing teams':tier.id==='enterprise-network'?'Planned':'Everyday essentials'}</div>
-      <h2>{tier.name}</h2><p class="plan-description">{tier.description}</p>
+      <h2><a href={"/request-demo?tier="+tier.id+"&billing=monthly"}>{tier.name}</a></h2><p class="plan-description">{tier.description}</p>
       <div class="plan-amount"><strong data-monthly>{money(tier.monthly)}</strong><strong data-yearly hidden>{money(tier.annual)}</strong><span data-monthly>/ month</span><span data-yearly hidden>/ year</span></div>
       <p class="plan-billing"><span data-monthly>{tier.id==='enterprise-network'?'Indicative future budget':'Billed monthly'}</span><span data-yearly hidden>{tier.id==='enterprise-network'?'Indicative annual budget':`Billed yearly · save ${money(tier.monthly*12-tier.annual)} per year`}</span></p>
       <p class="plan-scope">{tier.scope}</p>
-      <Button href={'/request-demo?tier='+tier.id} variant={tier.isFeatured?'primary':'outline'} class="w-full">{tier.id==='enterprise-network'?'Discuss branch requirements':'Discuss '+tier.name.replace('Atlas ','')}</Button>
+      <Button href={'/request-demo?tier='+tier.id+'&billing=monthly'} variant={tier.isFeatured?'primary':'outline'} class="w-full">{tier.id==='enterprise-network'?'Discuss branch requirements':'Discuss '+tier.name.replace('Atlas ','')}</Button>
       {accountLink(tier.id) && <a data-account-plan class="mt-4 text-center text-sm font-semibold text-brand-700 underline" href={accountLink(tier.id)}>Save this plan in My Atlas</a>}
       <h3>{tier.additions}</h3>
       <ul>{tier.features.map(feature=><li><span aria-hidden="true">✓</span>{feature}</li>)}</ul>
@@ -35,6 +35,7 @@ const money=(amount:number)=>'₹'+amount.toLocaleString('en-IN');
  document.querySelectorAll<HTMLElement>('[data-pricing]').forEach(root=>{
   root.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach(button=>button.addEventListener('click',()=>{
    const yearly=button.dataset.billing==='yearly';
+   root.querySelectorAll<HTMLAnchorElement>('a[href*="/request-demo?tier="]').forEach(link=>{const url=new URL(link.href);url.searchParams.set('billing',yearly?'yearly':'monthly');link.href=url.href;});
    root.querySelectorAll<HTMLAnchorElement>('[data-account-plan]').forEach(link=>{const url=new URL(link.href);url.searchParams.set('billing',yearly?'yearly':'monthly');link.href=url.href;});
    root.querySelectorAll<HTMLButtonElement>('[data-billing]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
    root.querySelectorAll<HTMLElement>('[data-monthly]').forEach(el=>el.hidden=yearly);

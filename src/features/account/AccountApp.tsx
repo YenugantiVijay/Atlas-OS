@@ -79,7 +79,7 @@ function AccountLogin() {
     setNow(Date.now()); setResendAt(Date.now() + 60000);
     setNotice('Check your inbox for the verification email. If your address is eligible, it contains a six-digit code. Check Spam too.');
   };
-  return <main className="account-auth"><p className="account-eyebrow">One identity. Your chosen products.</p>
+  return <main className="account-auth-layout"><aside className="account-welcome" aria-label="About your Atlas account"><div className="account-welcome-mark" aria-hidden="true">A<span>↗</span></div><p className="account-eyebrow">YOUR BUSINESS. CONNECTED.</p><h2>A clear starting point<br/>for your working day.</h2><p>One account to follow your enquiries and find the products your organization has assigned to you.</p><ul><li><span>01</span> Keep your plan enquiries together</li><li><span>02</span> Find your assigned workspaces</li><li><span>03</span> Get help from the Atlas team</li></ul><p className="account-welcome-note">ERP · School Management · Atlas People</p></aside><section className="account-auth account-auth-card"><a className="account-back" href="https://atlas-os-8328y.web.app/"><span aria-hidden="true">←</span> Back to website</a><p className="account-eyebrow">YOUR ATLAS ACCOUNT</p>
     <p className="account-muted">{mode === 'signup' ? 'Step 1 of 2 · Account details' : mode === 'code' ? 'Step 2 of 2 · Email verification' : 'Secure customer access'}</p>
     <h1>{mode === 'signup' ? 'Create your Atlas Account' : mode === 'code' ? 'Check your email' : 'Welcome to My Atlas'}</h1>
     <p>{mode === 'code' ? `Enter the six-digit code for ${email.trim()}. Codes expire after 10 minutes.` : 'Manage your enquiries and open your assigned products. Each product keeps its own subscription and permissions.'}</p>
@@ -126,8 +126,8 @@ function AccountLogin() {
         if (result.error) throw result.error; showCode('email');
       })}>Use an email code</button>}
     </>}</div>
-    <p className="account-muted">Your browser can offer to save your password. Your website account uses email verification; no authenticator setup is required. Sessions end after 24 hours.</p>
-  </main>;
+    <p className="account-muted">Email verification protects your website account. No authenticator setup is required here. Sessions end after 24 hours.</p>
+  </section></main>;
 }
 
 
