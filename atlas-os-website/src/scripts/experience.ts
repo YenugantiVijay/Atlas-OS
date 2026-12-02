@@ -50,9 +50,13 @@ export function initExperience() {
     if (index < 0) return;
     const current = chapters[index];
     const bottom = current.getBoundingClientRect().bottom;
-    if (direction > 0 && bottom > innerHeight + 24) return;
-    if (direction < 0 && window.scrollY > points[index] + 24) return;
-    const next = index + direction;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    let next = index + direction;
+    if (direction > 0 && bottom > innerHeight + 24 && window.scrollY + delta < (points[next] ?? Infinity)) return;
+    if (direction < 0 && window.scrollY > points[index] + 24) {
+      if (window.scrollY + delta > points[index]) return;
+      next = index;
+    }
     if (next < 0 || next >= points.length) return;
     event.preventDefault(); locked = true;
     previousScrollBehavior = document.documentElement.style.scrollBehavior;

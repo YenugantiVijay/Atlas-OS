@@ -810,3 +810,11 @@ test('strong wheel gestures advance one chapter and reduced motion retains nativ
  const supplier=await page.locator('.supplier-section').boundingBox();expect(Math.abs(supplier!.y-(await page.locator('header').first().boundingBox())!.height)).toBeLessThan(8);
  await page.emulateMedia({reducedMotion:'reduce'});const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,100);await page.waitForTimeout(250);const after=await page.evaluate(()=>scrollY);expect(after-before).toBeGreaterThan(20);expect(after-before).toBeLessThan(300);
 });
+
+
+test('a large wheel gesture cannot skip the next chapter on a short screen',async({page})=>{
+ await page.setViewportSize({width:1280,height:650});await page.goto('/');await page.waitForTimeout(2100);await page.mouse.move(600,400);
+ await page.mouse.wheel(0,5000);await page.waitForTimeout(1200);
+ const y=await page.locator('#daily-workflow').evaluate(el=>el.getBoundingClientRect().top);const header=(await page.locator('header').first().boundingBox())!.height;expect(Math.abs(y-header)).toBeLessThan(8);
+ await page.mouse.wheel(0,5000);await page.waitForTimeout(1200);expect(Math.abs((await page.locator('.supplier-section').boundingBox())!.y-header)).toBeLessThan(8);
+});
