@@ -689,8 +689,11 @@ test('pricing switches exact annual totals and keeps scope explicit',async({page
 
 test('company portal is listed with dedicated sign-in entries and mobile layout',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await page.goto('/');await page.getByRole('button',{name:'Industries',exact:true}).click();const menu=page.locator('#industries-panel');await expect(menu.getByRole('link',{name:'Atlas People — Company Portal',exact:true})).toHaveAttribute('href','/company/');await menu.getByRole('link',{name:'Atlas People — Company Portal',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'One company portal. Four included roles.'})).toBeVisible();
+ await expect(page.locator('#company-pricing')).toContainText('No separate portal fees');
+ await expect(page.locator('#company-portals article')).toHaveCount(4);
  await expect(page.getByRole('heading',{level:1})).toContainText('Atlas People.');await expect(page.getByText('Online only. A separate company workspace and subscription. No ERP purchase is required.')).toBeVisible();
- for(const [name,id] of [['Owner / Admin','owner'],['HR','hr'],['Team Lead','team_lead'],['Employee','employee']]){const url=new URL(await page.getByRole('link',{name:name+' sign in',exact:true}).getAttribute('href')||'');expect(url.hostname).toBe('atlas-os-8328y-people.web.app');expect(url.searchParams.get('tool')).toBe('company');expect(url.searchParams.get('portal')).toBe(id);expect(url.hash).toBe('#/people');}
+ for(const [name,id] of [['Owner / CEO','owner'],['HR','hr'],['Team Lead','team_lead'],['Employee','employee']]){const url=new URL(await page.getByRole('link',{name:'Open '+name+' Portal',exact:true}).getAttribute('href')||'');expect(url.hostname).toBe('atlas-os-8328y-people.web.app');expect(url.searchParams.get('tool')).toBe('company');expect(url.searchParams.get('portal')).toBe(id);expect(url.hash).toBe('#/people');}
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.getByRole('link',{name:'Request a company demo',exact:true}).click();await expect(page.getByRole('dialog').getByLabel('Business type')).toHaveValue('company_workforce');await expect(page.getByRole('dialog').locator('select[id$=primaryRequirement]')).toHaveValue('people_payroll');
 });
 test('industry pages explain the separate company subscription',async({page})=>{await page.goto('/workspaces/ice-cream-stalls/');await expect(page.getByRole('heading',{name:'Need a company workforce portal?'})).toBeVisible();await expect(page.getByText(/an ERP or school subscription does not automatically include it/)).toBeVisible();await page.goto('/solutions/grocery/');await expect(page.getByRole('heading',{name:'A separate company portal for your workforce'})).toBeVisible();});
@@ -727,18 +730,18 @@ test('People has a separate login, trial and monthly yearly lifetime pricing',as
  await page.goto('/company/');const plans=page.locator('#company-pricing');
  await expect(plans).toContainText('Two calendar months free');await expect(plans).toContainText('₹799');await expect(plans).toContainText('₹7,990');await expect(plans).toContainText('₹29,990');await expect(plans).toContainText('25 staff records');await expect(plans).toContainText('operating lifetime');
  await page.getByRole('link',{name:'Separate Atlas People login'}).click();await expect(page).toHaveURL(/company\/login/);
- for(const label of ['Owner / Admin','HR','Team Lead','Employee']){const link=page.getByRole('link',{name:label+' sign in',exact:true});const url=new URL((await link.getAttribute('href'))!);expect(url.searchParams.get('tool')).toBe('company');expect(url.hostname).toBe('atlas-os-8328y-people.web.app');}
+ for(const label of ['Owner / CEO','HR','Team Lead','Employee']){const link=page.getByRole('link',{name:label+' sign in',exact:true});const url=new URL((await link.getAttribute('href'))!);expect(url.searchParams.get('tool')).toBe('company');expect(url.hostname).toBe('atlas-os-8328y-people.web.app');}
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('static company login preserves the selected lifetime term in each portal link',async({page})=>{
  await page.goto('/company/login/?cycle=lifetime');
- for(const label of ['Owner / Admin','HR','Team Lead','Employee']){
+ for(const label of ['Owner / CEO','HR','Team Lead','Employee']){
   const url=new URL((await page.getByRole('link',{name:label+' sign in',exact:true}).getAttribute('href'))!);
   expect(url.searchParams.get('billing_cycle')).toBe('lifetime');
  }
  await page.goto('/company/login/?cycle=unlimited');
- const url=new URL((await page.getByRole('link',{name:'Owner / Admin sign in',exact:true}).getAttribute('href'))!);expect(url.searchParams.has('billing_cycle')).toBe(false);
+ const url=new URL((await page.getByRole('link',{name:'Owner / CEO sign in',exact:true}).getAttribute('href'))!);expect(url.searchParams.has('billing_cycle')).toBe(false);
 });
 
 test('Flower Business appears in the menu and has an honest online workspace on mobile', async ({ page }, testInfo) => {
