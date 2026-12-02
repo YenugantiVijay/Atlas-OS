@@ -425,6 +425,7 @@ export const AppLayout: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-atlas-100 text-atlas-600 mx-auto flex items-center justify-center">
                 <Lock className="w-6 h-6" />
               </div>
+              <a href="https://atlas-os-8328y.web.app/" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-atlas-700"><span aria-hidden="true">←</span> Back to website</a>
               <h2 className="text-lg font-bold text-content-primary">{tool ? 'Sign in to ' + tool.name + (portalEntry() === 'workspace' ? '' : ' · ' + PORTALS[portalEntry()]) : 'Welcome to Atlas OS'}</h2>
               <p className="text-xs text-content-secondary leading-relaxed">
                 {portalEntry() === 'workspace' ? tool?.description ?? 'Sign in to access your assigned organization.' : PORTAL_DESCRIPTIONS[portalEntry()]}

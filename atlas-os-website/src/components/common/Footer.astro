@@ -34,7 +34,7 @@ const socialLinks = [
               {section.title}
             </h2>
             <ul class="space-y-1">
-              {section.links.map((link) => (
+              {(section.title === 'Industries' ? section.links.slice(0, 5) : section.links).map((link) => (
                 <li>
                   <a
                     href={link.href}
@@ -45,6 +45,7 @@ const socialLinks = [
                 </li>
               ))}
             </ul>
+            {section.title === 'Industries' && <a href="/solutions/" class="footer-link footer-all-industries inline-flex items-center gap-2 py-1 font-semibold text-brand-700">Explore all industries <span aria-hidden="true">↗</span></a>}
           </div>
         ))
       }

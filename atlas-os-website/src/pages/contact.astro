@@ -130,21 +130,7 @@ import {
     </Container>
   </section>
 
-  <!-- Quick Demo Banner -->
-  <section class="py-16 bg-white border-t border-border">
-    <Container>
-      <div class="bg-surface-dark rounded-3xl p-8 sm:p-12 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 border border-brand-500/20">
-        <div>
-          <h3 class="text-2xl font-bold font-heading mb-2">Looking for a live software walkthrough?</h3>
-          <p class="text-content-muted text-sm max-w-xl">
-            Book a dedicated 30-minute demonstration with our product architects to see how Atlas OS handles your exact product catalog and trade counter.
-          </p>
-        </div>
-        <Button href="/request-demo" variant="primary" size="lg" class="shrink-0 bg-white text-navy-900 hover:bg-brand-50 font-bold">
-          <span>Book Live Walkthrough</span>
-          <ArrowRight className="w-4 h-4 ml-2" />
-        </Button>
-      </div>
-    </Container>
+  <section class="walkthrough-section">
+    <Container><div class="walkthrough-panel" data-reveal><div><p class="walkthrough-eyebrow">LET’S WALK THROUGH YOUR WORKFLOW</p><h3>See how your working day connects.</h3><p>Bring a sample invoice, stock delivery or team workflow. We’ll focus the demo on what matters to your business.</p></div><Button href="/request-demo" variant="white" size="lg">Book Live Walkthrough <ArrowRight size={18} aria-hidden="true" /></Button></div></Container>
   </section>
 </BaseLayout>
