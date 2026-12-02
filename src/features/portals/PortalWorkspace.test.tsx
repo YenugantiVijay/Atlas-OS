@@ -44,7 +44,7 @@ describe('Server-authorized role portals',()=>{
 
 it('company directory exposes only dedicated company portals',()=>{
  window.history.replaceState({},'','/?tool=company');open(<PortalDirectory/>);
- fireEvent.click(screen.getByText('Staff sign in'));
+ fireEvent.click(screen.getByText('Included staff portals'));
  expect(screen.getByRole('link',{name:'Company sign in'})).toHaveAttribute('href',expect.stringContaining('tool=company'));
  for(const name of ['HR','Team Lead','Employee'])expect(screen.getByRole('link',{name:name+' sign in'})).toHaveAttribute('href',expect.stringContaining('tool=company'));
  expect(screen.getAllByRole('link')).toHaveLength(4);
