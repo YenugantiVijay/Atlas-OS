@@ -20,11 +20,25 @@ export function usePortalAccess() {
       return data as PortalAccess;},retry:false,refetchInterval:30_000,refetchOnWindowFocus:'always'});
 }
 export function PortalDirectory({ access }: {access?:PortalAccess}) {
-  const product=productEntry()??fixedProductEntry();
-  return <Card className="space-y-4"><h2 className="text-xl font-bold">Choose your product and portal</h2><p className="text-sm text-content-secondary">Each workspace subscription covers its bound product. Sign in with your own account; the workspace owner grants your role. Staff and family portals do not grant another product subscription.</p>
-    <div className="grid gap-4 md:grid-cols-2">{Object.entries(INDUSTRY_TOOLS).filter(([id])=>access ? id===access.product : !product || id===product).map(([id,tool])=><section key={id} className="rounded-xl border border-border p-4 space-y-3"><h3 className="font-semibold">{tool.name}</h3>
-      <div className="flex flex-wrap gap-2">{(id==='company'?['owner','hr','team_lead','employee']:id==='school'?['workspace','school_admin','admissions','teacher','school_accounts','parent','student','hr','team_lead','manager','employee']:['owner','workspace','hr','team_lead','manager','employee']).filter(portal=>!access || access.portals.includes(portal as PortalId)).map(portal=><a key={portal} href={portalHref(id as IndustryToolId,portal as PortalId)} className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">{PORTALS[portal as PortalId]} sign in</a>)}</div></section>)}</div>
-    {product && !access && <p className="text-xs text-content-secondary">Opening a portal starts its own sign-in session. It does not copy another product’s selected workspace or saved local records.</p>}
+  const product = productEntry() ?? fixedProductEntry();
+  const [industry, setIndustry] = useState<IndustryToolId>(product && !['school','company'].includes(product) ? product : 'electrical');
+  const entryLink = (id: IndustryToolId, portal: PortalId = 'workspace') => {
+    const href = portalHref(id, portal);
+    if (id !== 'company') return href;
+    const target = new URL(import.meta.env.VITE_PEOPLE_APP_URL || 'https://atlas-os-8328y-people.web.app/');
+    const entry = new URL(href); target.search = entry.search; target.hash = '/people'; return target.href;
+  };
+  if (access) return <Card className="space-y-4"><h2 className="text-xl font-bold">Your assigned access</h2><p className="text-sm text-content-secondary">{INDUSTRY_TOOLS[access.product].name}. Your administrator controls the records and actions available to you.</p><div className="flex flex-wrap gap-2">{access.portals.map(portal => <a key={portal} href={entryLink(access.product, portal)} className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-teal-800">{PORTALS[portal]} sign in</a>)}</div></Card>;
+  const products = product ? [product] : [industry, 'school', 'company'] as IndustryToolId[];
+  return <Card className="space-y-4"><h2 className="text-xl font-bold">Choose your product</h2><p className="text-sm text-content-secondary">Sign in with your own account. Your organization assigns your access; choosing a product does not unlock another subscription.</p>
+    <div className="grid gap-4 md:grid-cols-3">{products.map(id => <section key={id === 'school' || id === 'company' ? id : 'erp'} className="rounded-xl border border-border p-5 space-y-4">
+      <h3 className="font-semibold">{id === 'school' ? 'School Management' : id === 'company' ? 'Atlas People' : product ? INDUSTRY_TOOLS[id].name : 'Business ERP'}</h3>
+      <p className="text-sm text-content-secondary">{id === 'school' ? 'Students, attendance, admissions and school fees.' : id === 'company' ? 'A separate company dashboard for HR, teams and employees.' : 'Sales, stock, invoices, payments and business accounts.'}</p>
+      {!product && id !== 'school' && id !== 'company' && <label className="block space-y-2 text-sm"><span>Business type</span><select value={industry} onChange={event => setIndustry(event.target.value as IndustryToolId)} className="w-full rounded-lg border border-border bg-surface-card p-2">{Object.entries(INDUSTRY_TOOLS).filter(([key]) => !['school','company'].includes(key)).map(([key, tool]) => <option key={key} value={key}>{tool.name}</option>)}</select></label>}
+      <a href={entryLink(id, id === 'company' ? 'owner' : 'workspace')} className="inline-flex rounded-lg bg-teal-700 px-4 py-3 text-sm font-semibold text-white">{id === 'company' ? 'Company sign in' : id === 'school' ? 'School sign in' : 'ERP sign in'}</a>
+      {id === 'school' && <details className="text-sm"><summary className="cursor-pointer font-semibold text-teal-800">Parent or student access</summary><div className="mt-3 flex flex-wrap gap-3">{(['parent','student'] as PortalId[]).map(portal => <a key={portal} href={entryLink(id,portal)} className="underline">{PORTALS[portal]} sign in</a>)}</div><p className="mt-2 text-content-secondary">Use the account linked by your school.</p></details>}
+      {id === 'company' && <details className="text-sm"><summary className="cursor-pointer font-semibold text-teal-800">Staff sign in</summary><div className="mt-3 flex flex-wrap gap-3">{(['hr','team_lead','employee'] as PortalId[]).map(portal => <a key={portal} href={entryLink(id,portal)} className="underline">{PORTALS[portal]} sign in</a>)}</div></details>}
+    </section>)}</div>
   </Card>;
 }
 export function PortalGate({children}:{children:ReactNode}) {

@@ -227,3 +227,9 @@ main p { text-wrap: pretty; }
 main p.text-xs, main p.text-sm { font-size: 1rem; line-height: 1.7; }
 main li.text-xs, main ul.text-xs { font-size: .9375rem; line-height: 1.65; }
 @media (max-width: 640px) { main h1 { letter-spacing: -.035em; } }
+.demo-dialog { width:min(42rem,calc(100% - 2rem)); max-height:calc(100dvh - 2rem); margin:auto; padding:2rem; border:1px solid #dce5ee; border-radius:1.25rem; color:#172d50; background:white; box-shadow:0 24px 80px #172d5030; overflow-y:auto; }
+.demo-dialog::backdrop { background:rgb(15 30 50 / .5); backdrop-filter:blur(3px); }
+.demo-dialog__close { display:block; margin-left:auto; min-width:44px; min-height:44px; border-radius:50%; font-size:1.75rem; line-height:1; }
+.demo-dialog__close:hover { background:#edf7f5; }
+body:has(.demo-dialog[open]) { overflow:hidden; }
+@media(max-width:640px) { .demo-dialog { padding:1rem; } }

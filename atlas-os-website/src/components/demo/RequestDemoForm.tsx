@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AlertCircle, ArrowRight, CalendarDays, CheckCircle2, Send } from 'lucide-react';
+import { AlertCircle, CalendarDays, CheckCircle2, Send } from 'lucide-react';
 import TurnstileWidget from '../common/TurnstileWidget';
 import { getOrCreateRequestId, leadDeliveryConfigured, submitWebsiteLead } from '../../lib/websiteLeads';
 import { PRICING_TIERS } from '../../data/pricing';
@@ -43,7 +43,8 @@ const PRIORITIES = [
 ];
 const CONTROL = 'demo-request__control';
 
-export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry }: { initialIndustry?: string }) {
+export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry, initialTier, idPrefix = "" }: { initialIndustry?: string; initialTier?: string; idPrefix?: string }) {
+  const fieldId = (name: string) => idPrefix + name;
   const [formData, setFormData] = useState(() => ({ ...EMPTY_FORM, industry: initialIndustry, primaryRequirement: initialIndustry === 'company_workforce' ? 'people_payroll' : initialIndustry === 'school' ? 'school_management' : EMPTY_FORM.primaryRequirement }));
   const [plan, setPlan] = useState('');
   const [honeypot, setHoneypot] = useState('');
@@ -57,10 +58,10 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry 
 
   useEffect(() => {
     if(new URLSearchParams(location.search).get('industry')==='company_workforce')setFormData(form=>({...form,industry:'company_workforce',primaryRequirement:'people_payroll'}));
-    const selected = new URLSearchParams(location.search).get('tier');
+    const selected = initialTier ?? new URLSearchParams(location.search).get('tier');
     const tier = PRICING_TIERS.find((item) => item.id === (selected === 'essentials' ? 'starter' : selected));
     setPlan(tier?.name ?? '');
-  }, []);
+  }, [initialTier]);
 
   const update = (key: keyof DemoRequestPayload, value: string) => setFormData((current) => ({ ...current, [key]: value }));
 
@@ -129,33 +130,25 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry 
     </div>
   );
 
-  if (!leadDeliveryConfigured) return (
-    <section aria-label="Request a demo" className="demo-request space-y-3">
-      {heading}
-      <p role="status" className="text-sm text-content-secondary">Online booking is temporarily unavailable. Contact us to arrange a walkthrough.</p>
-      <a href="/contact/" className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">
-        Contact Atlas OS <ArrowRight size={15} aria-hidden="true" />
-      </a>
-    </section>
-  );
 
   return (
     <form onSubmit={submit} aria-label="Request a demo" className="demo-request space-y-3">
       {heading}
+      {!leadDeliveryConfigured && <p role="status" className="text-sm text-content-secondary">Enquiries are temporarily unavailable. You can review the form; sending will be available when booking resumes.</p>}
       {error && <p role="alert" className="flex gap-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-800"><AlertCircle size={17} className="shrink-0" />{error}</p>}
       <div hidden aria-hidden="true">
-        <label htmlFor="website-trap">Leave this blank</label>
-        <input id="website-trap" type="text" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} tabIndex={-1} autoComplete="off" />
+        <label htmlFor={fieldId("website-trap")}>Leave this blank</label>
+        <input id={fieldId("website-trap")} type="text" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} tabIndex={-1} autoComplete="off" />
       </div>
       <fieldset disabled={isSubmitting} className="demo-request__fields">
-        {CONTACT_FIELDS.map((item) => <label key={item.id} htmlFor={item.id} className="min-w-0 space-y-1 text-xs font-semibold">
+        {CONTACT_FIELDS.map((item) => <label key={item.id} htmlFor={fieldId(item.id)} className="min-w-0 space-y-1 text-xs font-semibold">
           <span>{item.label}</span>
-          <input id={item.id} className={CONTROL} type={'type' in item ? item.type : 'text'} required autoComplete={item.autoComplete}
+          <input id={fieldId(item.id)} className={CONTROL} type={'type' in item ? item.type : 'text'} required autoComplete={item.autoComplete}
             maxLength={item.maxLength} value={formData[item.id]} onChange={(event) => update(item.id, event.target.value)} />
         </label>)}
-        <label htmlFor="industry" className="min-w-0 space-y-1 text-xs font-semibold">
+        <label htmlFor={fieldId("industry")} className="min-w-0 space-y-1 text-xs font-semibold">
           <span>Business type</span>
-          <select id="industry" className={CONTROL + ' appearance-auto'} value={formData.industry}
+          <select id={fieldId("industry")} className={CONTROL + ' appearance-auto'} value={formData.industry}
             onChange={(event) => update('industry', event.target.value)}>
             {INDUSTRIES.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
           </select>
@@ -166,9 +159,9 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry 
             {([
               ['businessSize', 'Team size', TEAM_SIZES],
               ['primaryRequirement', 'Demo focus', PRIORITIES],
-            ] as const).map(([key, label, options]) => <label key={key} htmlFor={key} className="min-w-0 space-y-1 text-xs font-semibold">
+            ] as const).map(([key, label, options]) => <label key={key} htmlFor={fieldId(key)} className="min-w-0 space-y-1 text-xs font-semibold">
               <span>{label}</span>
-              <select id={key} className={CONTROL + ' appearance-auto'} value={formData[key]}
+              <select id={fieldId(key)} className={CONTROL + ' appearance-auto'} value={formData[key]}
                 onChange={(event) => update(key, event.target.value)}>
                 {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
               </select>
@@ -177,8 +170,8 @@ export default function RequestDemoForm({ initialIndustry = EMPTY_FORM.industry 
         </details>
         <details className="demo-request__notes">
           <summary className="w-fit cursor-pointer text-sm font-semibold text-brand-700">Add a note <span className="font-normal text-content-secondary">(optional)</span></summary>
-          <label htmlFor="additionalMessage" className="sr-only">Notes</label>
-          <textarea id="additionalMessage" rows={2} maxLength={1800} className={CONTROL + ' mt-2 resize-y'} value={formData.additionalMessage}
+          <label htmlFor={fieldId("additionalMessage")} className="sr-only">Notes</label>
+          <textarea id={fieldId("additionalMessage")} rows={2} maxLength={1800} className={CONTROL + ' mt-2 resize-y'} value={formData.additionalMessage}
             placeholder="Tell us about a workflow you want to see." onChange={(event) => update('additionalMessage', event.target.value)} />
         </details>
       </fieldset>

@@ -1,4 +1,4 @@
-import { render,screen } from '@testing-library/react';
+import { render,screen,fireEvent } from '@testing-library/react';
 import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
@@ -13,8 +13,9 @@ beforeEach(()=>rpc.mockReset());
 describe('Server-authorized role portals',()=>{
  it('offers separate school entry URLs without showing another company',()=>{
   window.history.replaceState({},'','/?tool=school');open(<PortalDirectory/>);
+  fireEvent.click(screen.getByText('Parent or student access'));
   expect(screen.getByRole('link',{name:'Parent sign in'})).toHaveAttribute('href',expect.stringContaining('tool=school&portal=parent'));
-  expect(screen.getByRole('link',{name:'Teacher sign in'})).toBeVisible();expect(screen.queryByText('Electronics Wholesale')).toBeNull();
+  expect(screen.getByRole('link',{name:'School sign in'})).toBeVisible();expect(screen.queryByRole('link',{name:'Teacher sign in'})).toBeNull();expect(screen.queryByText('Electronics Wholesale')).toBeNull();
  });
  it('keeps workspace data hidden when the server rejects the selected role',async()=>{
   window.history.replaceState({},'','/?tool=school&portal=school_admin');rpc.mockResolvedValue({data:{product:'school',portals:['parent'],allowed:false},error:null});
@@ -43,7 +44,9 @@ describe('Server-authorized role portals',()=>{
 
 it('company directory exposes only dedicated company portals',()=>{
  window.history.replaceState({},'','/?tool=company');open(<PortalDirectory/>);
- for(const name of ['Owner / Admin','HR','Team Lead','Employee'])expect(screen.getByRole('link',{name:name+' sign in'})).toHaveAttribute('href',expect.stringContaining('tool=company'));
+ fireEvent.click(screen.getByText('Staff sign in'));
+ expect(screen.getByRole('link',{name:'Company sign in'})).toHaveAttribute('href',expect.stringContaining('tool=company'));
+ for(const name of ['HR','Team Lead','Employee'])expect(screen.getByRole('link',{name:name+' sign in'})).toHaveAttribute('href',expect.stringContaining('tool=company'));
  expect(screen.getAllByRole('link')).toHaveLength(4);
 });
 it('a company workspace blocks ERP routes even without a company entry parameter',async()=>{
@@ -51,4 +54,12 @@ it('a company workspace blocks ERP routes even without a company entry parameter
  open(<PortalGate><div>Private inventory data</div></PortalGate>,'/products');
  expect(await screen.findByText('This company subscription includes workforce tools. Trading and school products use separate workspaces and subscriptions.')).toBeVisible();
  expect(screen.queryByText('Private inventory data')).toBeNull();
+});
+
+it('offers three product choices and keeps the selected ERP industry',()=>{
+ open(<PortalDirectory/>);
+ for(const name of ['Business ERP','School Management','Atlas People'])expect(screen.getByRole('heading',{name})).toBeVisible();
+ expect(screen.queryByRole('link',{name:'Manager / HR sign in'})).toBeNull();
+ fireEvent.change(screen.getByRole('combobox',{name:'Business type'}),{target:{value:'flowers'}});
+ expect(screen.getByRole('link',{name:'ERP sign in'})).toHaveAttribute('href',expect.stringContaining('tool=flowers&portal=workspace'));
 });
