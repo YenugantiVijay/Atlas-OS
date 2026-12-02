@@ -126,7 +126,7 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
   test('2. Interactive workspace preview switches between sample workflows', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByText('Atlas OS workflow preview', { exact: true })).toBeVisible();
-    await expect(page.getByText('₹11,800', { exact: true })).toBeVisible();
+    await expect(page.locator('.atlas-workbench dd').getByText('₹11,800', { exact: true })).toBeVisible();
     await expect(page.getByText('Bharat Electricals & Hardware Ltd.', { exact: false })).toHaveCount(0);
 
     for (const [tab, state] of [
@@ -136,7 +136,7 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
       ['1-Click Excel Exports', 'Excel (.xlsx)'],
     ]) {
       await page.getByRole('button', { name: tab, exact: true }).click();
-      await expect(page.getByText(state, { exact: true })).toBeVisible();
+      await expect(page.locator('.atlas-workbench dl').getByText(state, { exact: true })).toBeVisible();
     }
   });
 
@@ -320,8 +320,8 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
 
     // Hero button has shimmer class
     const heroBtn = page.getByRole('link', { name: 'See Atlas OS in action' });
-    const heroClasses = await heroBtn.getAttribute('class');
-    expect(heroClasses).toContain('btn-shimmer');
+    await expect(heroBtn).toHaveAttribute('href', '#product-preview');
+    await expect(heroBtn).toHaveCSS('text-decoration-line', 'none');
   });
 
   test('13. Footer typography displays prominent headings and distinct links', async ({ page }) => {

@@ -4,7 +4,7 @@ export function initScrollReveals() {
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   const targets = new Set(document.querySelectorAll('[data-enter], [data-reveal], [data-reveal-group] > *'));
   document.querySelectorAll('#main-content section').forEach((section) => {
-    if (section.closest('[data-enter], [data-reveal], [data-reveal-group]') ||
+    if (section.matches('[data-motion-hero]') || section.closest('[data-enter], [data-reveal], [data-reveal-group]') ||
         section.querySelector('[data-enter], [data-reveal], [data-reveal-group], section')) return;
     const heading = section.querySelector('h1, h2, h3');
     const content = [...section.children].find((child) => child.contains(heading)) ?? section.firstElementChild;

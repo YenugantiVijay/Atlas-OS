@@ -112,14 +112,14 @@ export default {
           'sans-serif',
         ],
         heading: [
-          'Poppins',
+          'Inter',
           'Inter',
           '-apple-system',
           'BlinkMacSystemFont',
           'sans-serif',
         ],
         display: [
-          'Poppins',
+          'Inter',
           'Inter',
           '-apple-system',
           'BlinkMacSystemFont',
