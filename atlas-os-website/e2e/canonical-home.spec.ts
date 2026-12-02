@@ -803,3 +803,22 @@ test('footer stays compact and walkthrough CTA remains readable on phones',async
  await page.setViewportSize({width:390,height:844});await cta.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await cta.click();await expect(page.getByRole('dialog').getByLabel('Full name')).toBeVisible();
 });
+
+test('hero scene moves as one smooth group and settles after pointer exit',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.goto('/');
+ const scene=page.locator('[data-workflow-sculpture]');const motion=scene.locator('[data-sculpture-motion]');
+ const bounds=(await scene.boundingBox())!;
+ await page.mouse.move(bounds.x+bounds.width-30,bounds.y+30);
+ await expect.poll(()=>scene.evaluate(el=>parseFloat((el as HTMLElement).style.getPropertyValue('--scene-x')))).toBeGreaterThan(1);
+ expect(await motion.locator('.workflow-chip').count()).toBe(3);
+ expect(await scene.locator('.sculpture-core').evaluate(el=>getComputedStyle(el).filter)).toBe('none');
+ const chips=await motion.locator('.workflow-chip').evaluateAll(elements=>elements.map(el=>getComputedStyle(el).transform));expect(new Set(chips).size).toBe(1);
+ await page.mouse.move(bounds.x-10,bounds.y);await scene.dispatchEvent('pointerleave');
+ await expect.poll(()=>scene.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--scene-x'))).toBe('0.0000deg');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await scene.evaluate(el=>el.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:el.getBoundingClientRect().right,clientY:el.getBoundingClientRect().top})));
+ expect(await scene.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--scene-x'))).toBe('0.0000deg');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await scene.evaluate(el=>el.dispatchEvent(new PointerEvent('pointermove',{pointerType:'touch',clientX:el.getBoundingClientRect().right,clientY:el.getBoundingClientRect().top})));
+ expect(await scene.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--scene-x'))).toBe('0.0000deg');
+});
