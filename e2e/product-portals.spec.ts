@@ -11,6 +11,7 @@ test('a school role entry does not reopen a legacy business demo or saved compan
  await expect(page.getByText('Vijay Electronics',{exact:true})).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem('atlas-school-parent-v1:mode'))).toBeNull();
  expect(await page.evaluate(()=>localStorage.getItem('atlas_active_org_id_v2'))).toBe('old-company');
+ await page.getByText('Parent or student access',{exact:true}).click();
  await expect(page.getByRole('link',{name:'Parent sign in',exact:true})).toHaveAttribute('href',/tool=school&portal=parent#\/school$/);
 });
 
@@ -37,4 +38,15 @@ test('an invalid portal URL cannot fall back to a saved workspace session',async
  await page.goto('/?tool=school&portal=superuser#/');
  await expect(page.getByRole('heading',{name:'Unknown product or portal',exact:true})).toBeVisible();
  await expect(page.getByRole('navigation',{name:'Workspace navigation'})).toHaveCount(0);
+});
+
+for (const width of [320,390]) test(`product sign-in fits ${width}px without repeating industry role buttons`,async({page})=>{
+ await page.setViewportSize({width,height:844});
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Choose your product',exact:true})).toBeVisible();
+ for(const name of ['Business ERP','School Management','Atlas People']) await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();
+ await page.getByRole('combobox',{name:'Business type'}).selectOption('flowers');
+ await expect(page.getByRole('link',{name:'ERP sign in',exact:true})).toHaveAttribute('href',/tool=flowers&portal=workspace/);
+ await expect(page.getByRole('link',{name:'Manager / HR sign in',exact:true})).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
