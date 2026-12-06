@@ -67,7 +67,7 @@ test('interactive product preview really hydrates and changes content', async ({
   await page.getByRole('button', { name: 'Commercial Invoicing' }).click();
   await expect(page.getByText('GST invoice', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Multi-UOM Inventory' }).click();
-  await expect(page.locator('.atlas-workbench dd').getByText('28 coils', { exact: true })).toBeVisible();
+  await expect(page.locator('.atlas-workbench').getByText('Check available and reserved stock', { exact: true })).toBeVisible();
 });
 
 test('Industries opens on desktop hover and stays open while moving to its links', async ({ page }) => {
@@ -790,13 +790,18 @@ test('footer stays compact and walkthrough CTA remains readable on phones',async
  await cta.click();await expect(page.getByRole('dialog').getByLabel('Full name')).toBeVisible();
 });
 
-test('sample workspace updates stock, payments and downloads an honest report',async({page})=>{
- await page.goto('/');const preview=page.locator('.atlas-workbench');await preview.scrollIntoViewIfNeeded();
- await preview.getByRole('button',{name:'Multi-UOM Inventory'}).click();
- await preview.getByRole('button',{name:'Try reserving 1 coil'}).click();await expect(preview.getByText('5 reserved · 23 available')).toBeVisible();
- await preview.getByRole('button',{name:'Reset reservation'}).click();await expect(preview.getByText('4 reserved · 24 available')).toBeVisible();
- await preview.getByRole('button',{name:'Customer Receivables'}).click();await preview.getByRole('button',{name:'Try a ₹2,000 payment'}).click();await expect(preview.getByText('Sample balance updated to ₹1,800')).toBeVisible();
- await preview.getByRole('button',{name:'1-Click Excel Exports'}).click();const downloading=page.waitForEvent('download');await preview.getByRole('button',{name:'Download sample CSV'}).click();expect((await downloading).suggestedFilename()).toBe('atlas-sample-sales.csv');
+test('workflow guide has no sample transactions or downloads', async ({ page }) => {
+  await page.goto('/');
+  const preview = page.locator('.atlas-workbench');
+  for (const [view, step] of [
+    ['Multi-UOM Inventory', 'Check available and reserved stock'],
+    ['Customer Receivables', 'Record and allocate a payment'],
+    ['1-Click Excel Exports', 'Export the workbook'],
+  ]) {
+    await preview.getByRole('button', { name: view }).click();
+    await expect(preview.getByText(step, { exact: true })).toBeVisible();
+  }
+  await expect(preview.getByText(/SAMPLE-001|₹11,800|Download sample CSV/)).toHaveCount(0);
 });
 
 test('product storytelling explains one company portal with four included roles',async({page})=>{

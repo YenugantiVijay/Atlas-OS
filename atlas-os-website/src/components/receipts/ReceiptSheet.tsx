@@ -14,7 +14,7 @@ export interface ReceiptData {
   customer: string;
   method: string;
   reference?: string | null;
-  amount: number;
+  amount: number | null;
   currency: string;
 }
 
@@ -27,7 +27,7 @@ export function receiptLogoSource(url?: string | null) {
 
 function ReceiptCopy({ receipt, copy }: { receipt: ReceiptData; copy: string }) {
   const currency = /^[a-z]{3}$/i.test(receipt.currency) ? receipt.currency : 'INR';
-  const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(receipt.amount);
+  const amount = receipt.amount === null ? '—' : new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(receipt.amount);
   const paymentDate = new Date(receipt.date + 'T00:00:00Z');
   const date = Number.isNaN(paymentDate.getTime()) ? receipt.date
     : new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' }).format(paymentDate);
@@ -46,11 +46,11 @@ function ReceiptCopy({ receipt, copy }: { receipt: ReceiptData; copy: string }) 
         </div>
         <span className="atlas-receipt__copy">{copy}</span>
       </div>
-      <div className="atlas-receipt__identity"><strong>Payment receipt</strong><span>{receipt.number}</span></div>
+      <div className="atlas-receipt__identity"><strong>Payment receipt</strong><span>{receipt.number || '—'}</span></div>
       <dl className="atlas-receipt__details">
-        <div><dt>Received from</dt><dd>{receipt.customer}</dd></div>
-        <div><dt>Payment date</dt><dd>{date}</dd></div>
-        <div><dt>Payment method</dt><dd>{receipt.method.replace(/_/g, ' ')}</dd></div>
+        <div><dt>Received from</dt><dd>{receipt.customer || '—'}</dd></div>
+        <div><dt>Payment date</dt><dd>{date || '—'}</dd></div>
+        <div><dt>Payment method</dt><dd>{receipt.method.replace(/_/g, ' ') || '—'}</dd></div>
         {receipt.reference && <div><dt>Reference</dt><dd>{receipt.reference}</dd></div>}
       </dl>
       <div className="atlas-receipt__amount"><span>Amount received</span><strong>{amount}</strong></div>
