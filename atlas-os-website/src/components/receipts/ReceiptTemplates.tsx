@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ReceiptSheet, type ReceiptData } from './ReceiptSheet';
 
-const SAMPLE: ReceiptData = {
-  businessName: 'Your Business', businessAddress: 'Guntur, Andhra Pradesh', template: 'classic',
-  message: 'Thank you for your business.', number: 'RCPT-SAMPLE-001', date: '2026-11-13',
-  customer: 'Sample Customer', method: 'UPI', reference: 'UPI-SAMPLE', amount: 1325, currency: 'INR',
+const EMPTY_RECEIPT: ReceiptData = {
+  businessName: '', template: 'classic', number: '', date: '',
+  customer: '', method: '', amount: null, currency: 'INR',
 };
 
 export default function ReceiptTemplates() {
-  const [receipt, setReceipt] = useState(SAMPLE);
+  const [receipt, setReceipt] = useState(EMPTY_RECEIPT);
   const [counterCopy, setCounterCopy] = useState(false);
   const [error, setError] = useState('');
   const upload = useRef(0);
@@ -82,10 +81,10 @@ export default function ReceiptTemplates() {
       <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-white shadow-sm" aria-labelledby="receipt-preview-title">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-4 sm:px-6">
           <h2 id="receipt-preview-title" className="font-heading text-lg font-bold">Live receipt preview</h2>
-          <span className="text-sm font-medium text-content-secondary">Sample payment</span>
+          <span className="text-sm font-medium text-content-secondary">Blank template</span>
         </header>
-        <div className="bg-surface-secondary p-3 sm:p-6" aria-label="Sample payment receipt">
-          <ReceiptSheet receipt={{ ...receipt, businessName: receipt.businessName.trim() || SAMPLE.businessName }} counterCopy={counterCopy} />
+        <div className="bg-surface-secondary p-3 sm:p-6" aria-label="Payment receipt layout">
+          <ReceiptSheet receipt={{ ...receipt, businessName: receipt.businessName.trim() || 'Business name' }} counterCopy={counterCopy} />
         </div>
       </section>
     </div>

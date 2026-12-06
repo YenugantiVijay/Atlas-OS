@@ -123,20 +123,20 @@ test.describe('Atlas OS Official Website E2E Tests', () => {
     }
   });
 
-  test('2. Interactive workspace preview switches between sample workflows', async ({ page }) => {
+  test('2. Interactive workspace preview switches between workflow guides', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByText('Atlas OS workflow preview', { exact: true })).toBeVisible();
-    await expect(page.locator('.atlas-workbench dd').getByText('₹11,800', { exact: true })).toBeVisible();
+    await expect(page.locator('.atlas-workbench').getByText('Review sales and collections', { exact: true })).toBeVisible();
     await expect(page.getByText('Bharat Electricals & Hardware Ltd.', { exact: false })).toHaveCount(0);
 
     for (const [tab, state] of [
-      ['Commercial Invoicing', 'GST at 18%'],
-      ['Multi-UOM Inventory', '28 coils'],
-      ['Customer Receivables', 'Payment applied'],
-      ['1-Click Excel Exports', 'Excel (.xlsx)'],
+      ['Commercial Invoicing', 'Confirm place of supply'],
+      ['Multi-UOM Inventory', 'Check available and reserved stock'],
+      ['Customer Receivables', 'Record and allocate a payment'],
+      ['1-Click Excel Exports', 'Export the workbook'],
     ]) {
       await page.getByRole('button', { name: tab, exact: true }).click();
-      await expect(page.locator('.atlas-workbench dl').getByText(state, { exact: true })).toBeVisible();
+      await expect(page.locator('.atlas-workbench ol').getByText(state, { exact: true })).toBeVisible();
     }
   });
 

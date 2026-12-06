@@ -283,102 +283,6 @@ h1,h2,h3,.font-heading,.font-display {
   background:#d7f7ef;
   color:#11665e
 }
-.sample-document {
-  margin-top:24px;
-  border:1px solid #e2e9e8;
-  border-radius:12px;
-  overflow:hidden
-}
-.sample-document-heading {
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  background:#f8fafb;
-  padding:14px 18px;
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:.08em
-}
-.sample-document-heading>span:last-child {
-  font-weight:400;
-  letter-spacing:0
-}
-.sample-table-wrap {
-  overflow:auto
-}
-.sample-table {
-  width:100%;
-  border-collapse:collapse;
-  text-align:left;
-  white-space:nowrap;
-  font-size:12px
-}
-.sample-table th {
-  font-size:10px;
-  color:#647781;
-  font-weight:550;
-  padding:14px 16px;
-  border-bottom:1px solid #e7edec
-}
-.sample-table td {
-  padding:17px 16px;
-  border-bottom:1px solid #e7edec
-}
-.sample-status {
-  background:#e0f7ee;
-  color:#177657;
-  border-radius:20px;
-  padding:5px 9px;
-  font-size:10px
-}
-.sample-muted-row {
-  color:#6a7e83;
-  font-size:11px
-}
-.sample-chart {
-  height:130px;
-  display:flex;
-  gap:3%;
-  align-items:flex-end;
-  padding:15px 28px 0;
-  background:linear-gradient(#fff,#effbf8)
-}
-.sample-chart>span {
-  background:#77d4c2;
-  border-radius:5px 5px 0 0;
-  flex:1
-}
-.sample-chart>span:nth-child(3n) {
-  background:#c8b7ed
-}
-.sample-chart-caption {
-  font-size:10px;
-  color:#6a7e83;
-  padding:10px 18px
-}
-.sample-action-row {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:15px;
-  margin-top:22px;
-  font-size:12px;
-  color:#687d81
-}
-.sample-action {
-  padding:11px 16px;
-  background:#007f75;
-  color:#fff;
-  border-radius:9px;
-  font-weight:650
-}
-.sample-action:hover {
-  background:#006e65
-}
-.sample-action:focus-visible {
-  outline:3px solid #b0a1f2;
-  outline-offset:3px
-}
 .industries-section {
   background:#fff
 }
@@ -527,9 +431,6 @@ footer a:hover {
   }
   .home-card {
     border-radius:16px
-  }
-  .sample-document-heading {
-    font-size:9px
   }
   .industry-photo {
     box-shadow:6px 6px 0 #f8eeb1
