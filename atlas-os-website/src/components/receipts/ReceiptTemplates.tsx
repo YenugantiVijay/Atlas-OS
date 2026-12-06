@@ -83,7 +83,7 @@ export default function ReceiptTemplates() {
           <h2 id="receipt-preview-title" className="font-heading text-lg font-bold">Live receipt preview</h2>
           <span className="text-sm font-medium text-content-secondary">Blank template</span>
         </header>
-        <div className="bg-surface-secondary p-3 sm:p-6" aria-label="Payment receipt layout">
+        <div className="bg-surface-secondary p-3 sm:p-6">
           <ReceiptSheet receipt={{ ...receipt, businessName: receipt.businessName.trim() || 'Business name' }} counterCopy={counterCopy} />
         </div>
       </section>
